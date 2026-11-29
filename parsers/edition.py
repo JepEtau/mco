@@ -2,7 +2,7 @@ from __future__ import annotations
 from configparser import ConfigParser
 import sys
 import os
-import os.path
+from pathlib import Path
 from pprint import pprint
 import re
 from utils.p_print import *
@@ -22,7 +22,7 @@ def parser_edition_common(db_common: dict, filename: str, verbose=False):
     db_common = db['common']
 
     filename = absolute_path(filename)
-    if not os.path.exists(filename):
+    if not Path(filename).exists():
         sys.exit(f"[E] fichier de configuration manquant: {filename}")
     try:
         config_general = ConfigParser()
@@ -57,7 +57,7 @@ def parse_editions(verbose=False):
     available_editions = list()
 
     # Get directory path
-    if not os.path.isdir(inputs_dir):
+    if not Path(inputs_dir).is_dir():
         sys.exit(red(f"Error: parse_editions: mkv folder {inputs_dir} is not a valid folder"))
 
 
@@ -65,11 +65,11 @@ def parse_editions(verbose=False):
     #   append it to the global dictionary
     for folder in os.listdir(inputs_dir):
         # list of folders in mkv files
-        f_edition: str = os.path.join(inputs_dir, folder)
+        f_edition: str = str(Path(inputs_dir) / folder)
         if verbose:
             print(lightgrey(f"\t{folder}"))
 
-        if os.path.isdir(f_edition):
+        if Path(f_edition).is_dir():
             # Edition found
             if verbose:
                 print(f"found folder(edition)=%s" % (folder))
@@ -85,8 +85,8 @@ def parse_editions(verbose=False):
             # List episodes and their input files for each edition
             for filename in os.listdir(f_edition):
                 logger.debug(f"\tfilename= {filename}" % ())
-                filepath = os.path.join(inputs_dir, folder, filename)
-                if os.path.isfile(filepath):
+                filepath = str(Path(inputs_dir) / folder / filename)
+                if Path(filepath).is_file():
                     if verbose:
                         print("\tsearch ep no. from %s" % (filename))
                     if (tmp := re.search(
@@ -132,7 +132,7 @@ def parse_editions(verbose=False):
 
 
     # Get directory path
-    if not os.path.isdir(database_path):
+    if not Path(database_path).is_dir():
         sys.exit(red(f"Error: parse_editions: {database_path} is not a valid directory"))
 
 

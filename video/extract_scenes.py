@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os
+from pathlib import Path
 import time
 from pprint import pprint
 
@@ -146,8 +147,10 @@ def extract_scenes(
            basename: str = f"{k_ed}_{k_ep}_{k_ch}_{task_name}_{hashcode}"
 
         k_ep_or_g: str = k_ch if k_ch in ('g_debut', 'g_fin') else k_ep
-        concat_fp: str =os.path.join(
-            db[k_ep_or_g]['cache_path'], "concat", f"{basename}.txt"
+        concat_fp: str = str(
+            Path(
+                db[k_ep_or_g]['cache_path'], "concat", f"{basename}.txt"
+            )
         )
         os.makedirs(path_split(concat_fp)[0], exist_ok=True)
         with open(concat_fp, "w") as concat_file:
@@ -160,10 +163,12 @@ def extract_scenes(
             name=task_name,
             hash=hashcode,
             concat_file=concat_fp,
-            video_file=os.path.join(
-                db[k_ep_or_g]['cache_path'],
-                f"ed_{k_ed}",
-                f"{basename}{vcodec_to_extension[vsettings.codec]}"
+            video_file=str(
+                Path(
+                    db[k_ep_or_g]['cache_path'],
+                    f"ed_{k_ed}",
+                    f"{basename}{vcodec_to_extension[vsettings.codec]}"
+                )
             ),
         )
     print(f"Extracted scenes in {time.time() - start_time_full:.03f}s")
@@ -178,7 +183,7 @@ def extract_scenes(
 
             out_video_file: str = ch_video['task'].video_file
             modified_time: int = 0
-            if os.path.exists(out_video_file):
+            if Path(out_video_file).exists():
                 modified_time = os.stat(out_video_file).st_mode
 
             do_concatenate: bool = False
@@ -189,7 +194,7 @@ def extract_scenes(
                     f.write(f"file '{out_filepath}'\n")
 
                     if (
-                        not os.path.exists(out_filepath)
+                        not Path(out_filepath).exists()
                         or os.stat(out_filepath).st_mode > modified_time
                     ):
                         do_concatenate = True

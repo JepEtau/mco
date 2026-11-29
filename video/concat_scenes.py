@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from pprint import pprint
 
 from utils.mco_utils import run_simple_command
@@ -62,12 +63,14 @@ def concat_scenes(
 
     if len(scenes) > 1:
         # Create concat file
-        concat_dir = os.path.join(
-            cache_directory,
-            "concat"
+        concat_dir = str(
+            Path(
+                cache_directory,
+                "concat"
+            )
         )
         os.makedirs(concat_dir, exist_ok=True)
-        concat_fp = os.path.join(concat_dir, f"{prefix}_{hashcode}{suffix}.txt")
+        concat_fp = str(Path(concat_dir) / f"{prefix}_{hashcode}{suffix}.txt")
         concat_file = open(concat_fp, "w")
         for scene in scenes:
             # filepath = scene['path']
@@ -81,16 +84,16 @@ def concat_scenes(
         concat_file.close()
 
         # Output video file
-        os.makedirs(os.path.join(cache_directory, "video"), exist_ok=True)
+        os.makedirs(str(Path(cache_directory) / "video"), exist_ok=True)
         out_video_fp: str = ch_video['task'].video_file
 
         # _task_name: str = 'lr' if task.name == 'sim' else task.name
         # vsettings: VideoSettings = db['vsettings'][_task_name]
         # ext: str = vcodec_to_extension[vsettings.codec]
         # raise NotImplementedError
-        # out_video_fp: str = os.path.join(
-        #     cache_directory,
-        #     "video",
+        # out_video_fp: str = str(
+        #     Path(cache_directory) /
+        #     "video" /
         #     f"{prefix}{suffix}{lang_str}{ext}"
         # )
 
@@ -120,15 +123,19 @@ def concat_scenes(
             if not success:
                 raise RuntimeError(red("Failed to conactenate scenes"))
     else:
-        concat_fp = os.path.join(
-            cache_directory,
-            "concat",
-            f"{prefix}_{hashcode}{suffix}.txt"
+        concat_fp = str(
+            Path(
+                cache_directory,
+                "concat",
+                f"{prefix}_{hashcode}{suffix}.txt"
+            )
         )
-        out_video_fp: str = os.path.join(
-            cache_directory,
-            "video",
-            f"{prefix}_{hashcode}{suffix}{lang_str}.mkv"
+        out_video_fp: str = str(
+            Path(
+                cache_directory,
+                "video",
+                f"{prefix}_{hashcode}{suffix}{lang_str}.mkv"
+            )
         )
 
 

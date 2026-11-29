@@ -6,6 +6,7 @@ import re
 import sys
 from logger import log
 import os
+from pathlib import Path
 from pprint import pprint
 
 from utils.p_print import lightgreen
@@ -174,12 +175,12 @@ class DsrDatabase:
             print ("to save")
 
             k_ed, k_ep, k_ch, src_scene_no = src_scene_key.split(':')
-            dsr_fp = os.path.join(
-                db['common']['directories']['config'], k_ep, f"{k_ep}_dsr.ini"
+            dsr_fp = str(
+                Path(db['common']['directories']['config']) / k_ep / f"{k_ep}_dsr.ini"
             )
 
             # Parse the file
-            if os.path.exists(dsr_fp):
+            if Path(dsr_fp).exists():
                 config_dsr = ConfigParser(dict_type=OrderedDict)
                 config_dsr.read(dsr_fp)
             else:

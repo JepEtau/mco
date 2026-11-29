@@ -1,9 +1,10 @@
 import signal
 import os
+from pathlib import Path
 import sys
 
 sys.path.append(
-    os.path.abspath(os.path.join(os.getcwd(), os.pardir))
+    str(Path.cwd().parent.resolve())
 )
 
 from PySide6.QtWidgets import QApplication

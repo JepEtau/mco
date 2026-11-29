@@ -1,5 +1,6 @@
 import numpy as np
 import os
+from pathlib import Path
 import sys
 from utils.p_print import *
 from utils.path_utils import path_split
@@ -35,7 +36,7 @@ def generate_audio_track(
     fps = get_frame_rate()
     db_audio = db[k]['audio']
 
-    if os.path.exists(out_filepath) and not force:
+    if Path(out_filepath).exists() and not force:
         target_str: str = f"{k}:{chapter}" if episode is not None and chapter is not None else f"{k}"
         print(f"{target_str}: audio track already generated: {out_filepath}")
         return
@@ -112,11 +113,11 @@ def generate_audio_track(
                 # Import this segment from another episode
                 logger.debug("info: generate_audio_track: import from other episode")
                 k_ep_src = s['k_ep']
-                tmp_filepath: str = os.path.join(
-                    path_split(out_filepath)[0],
+                tmp_filepath: str = str(
+                    Path(path_split(out_filepath)[0]) /
                     f"{k_ep_src}_{k_ed}_audio.{ext}"
                 )
-                if not os.path.exists(tmp_filepath):
+                if not Path(tmp_filepath).exists():
                     tmp_filepath = extract_audio_track(
                         episode=k_ep_src,
                         edition=k_ed,

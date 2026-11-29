@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import subprocess
 import time
 from typing import Literal, TYPE_CHECKING
@@ -27,10 +28,10 @@ def makedirs(
     k = chapter if chapter in ('g_debut', 'g_fin') else k_ep
 
     if type == 'video':
-        directory = os.path.join(db[k]['cache_path'], 'video')
+        directory = str(Path(db[k]['cache_path']) / 'video')
 
     elif type == 'concat':
-        directory = os.path.join(db[k]['cache_path'], "concat")
+        directory = str(Path(db[k]['cache_path']) / "concat")
 
     else:
         raise ValueError(f"Wrong type: {type}")

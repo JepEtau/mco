@@ -1,24 +1,21 @@
 import os
+from pathlib import Path
 import sys
 from .path_utils import absolute_path
 from stat import S_IEXEC
 
 external_dir: str = absolute_path(
-        os.path.join(
-        os.path.dirname(os.path.realpath(__file__)),
-        os.pardir,
-        "external",
-    )
+    Path(__file__).resolve().parent.parent / "external"
 )
 
-if not os.path.exists(external_dir):
+if not Path(external_dir).exists():
     os.makedirs(external_dir, exist_ok=True)
-if not os.path.exists(os.path.join(external_dir, "ffmpeg")):
-    os.makedirs(os.path.join(external_dir, "ffmpeg"), exist_ok=True)
+if not (Path(external_dir) / "ffmpeg").exists():
+    os.makedirs(str(Path(external_dir) / "ffmpeg"), exist_ok=True)
 
 if sys.platform == "win32":
-    ffmpeg_exe = os.path.join(external_dir, "ffmpeg", "ffmpeg.exe")
-    ffprobe_exe = os.path.join(external_dir, "ffmpeg", "ffprobe.exe")
+    ffmpeg_exe = str(Path(external_dir) / "ffmpeg" / "ffmpeg.exe")
+    ffprobe_exe = str(Path(external_dir) / "ffmpeg" / "ffprobe.exe")
     python_exe = "python.exe"
     ffprobe_exe = absolute_path(ffprobe_exe)
     ffmpeg_exe = absolute_path(ffmpeg_exe)
@@ -26,8 +23,8 @@ if sys.platform == "win32":
     ml_model_dir = r"A:\ml_models"
 
 elif sys.platform == "linux":
-    ffmpeg_exe = os.path.join(external_dir, "ffmpeg", "ffmpeg")
-    ffprobe_exe = os.path.join(external_dir, "ffmpeg", "ffprobe")
+    ffmpeg_exe = str(Path(external_dir) / "ffmpeg" / "ffmpeg")
+    ffprobe_exe = str(Path(external_dir) / "ffmpeg" / "ffprobe")
     python_exe = "python"
 
     ffprobe_exe = absolute_path(ffprobe_exe)
@@ -47,8 +44,8 @@ else:
     sys.exit("[E] Platform/system not supported.")
 
 nnedi3_weights: str = "external/nnedi3/nnedi3_weights.bin"
-font_dir: str = os.path.join(external_dir, "fonts")
+font_dir: str = str(Path(external_dir) / "fonts")
 
-avs_dir = os.path.join(external_dir, "avs")
+avs_dir = str(Path(external_dir) / "avs")
 
 ml_model_dir = absolute_path(ml_model_dir)

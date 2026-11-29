@@ -1,6 +1,4 @@
 import os
-import os.path
-
 from pprint import pprint
 import sys
 from typing import Any

@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from importlib import metadata
 import os
+from pathlib import Path
 from pprint import pprint
 import re
 import requests
@@ -214,7 +215,7 @@ def install_py_package(package: PyPackage, ext_package: ExtPackage) -> bool:
 
     package.installed = True
     try:
-        shutil.rmtree(os.path.dirname(ext_package.tmp_file))
+        shutil.rmtree(Path(ext_package.tmp_file).parent)
     except:
         pass
     main_logger.debug(lightgrey(f"  {package.name} installed"))
@@ -247,13 +248,13 @@ def download_install_py_package(
         size=package.size,
         response=response,
         dirname="wheels",
-        tmp_file=os.path.join(temp_dir, "wheels", package.wheel)
+        tmp_file=str(Path(temp_dir) / "wheels" / package.wheel)
     )
 
     # Download package
     if (
-        os.path.exists(ext_package.tmp_file)
-        and os.path.getsize(ext_package.tmp_file) == ext_package.size
+        Path(ext_package.tmp_file).exists()
+        and Path(ext_package.tmp_file).stat().st_size == ext_package.size
     ):
         ext_package.downloaded = True
         main_logger.debug(lightgrey(f"  already downloaded"))

@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from pprint import pprint
 from parsers import (
     db,
@@ -49,19 +50,19 @@ def add_chapters(
 
     cache_directory: str = db[k_ep]['cache_path']
     input_filename = f"{k_ep}_no_chapters{suffix}{lang_str}.mkv"
-    input_filepath = os.path.join(cache_directory, input_filename)
+    input_filepath = str(Path(cache_directory) / input_filename)
 
     output_directory = db['common']['directories']['outputs']
     os.makedirs(output_directory, exist_ok=True)
     final_filename = f"{k_ep}{suffix}{lang_str}.mkv"
-    final_filepath = os.path.join(output_directory, final_filename)
+    final_filepath = str(Path(output_directory) / final_filename)
 
     print(lightgreen(f"Add chapters:"), lightcyan(f"{k_ep}"))
     print(f"\tFinal file: {final_filepath}")
 
     # Create file for chapters
     chapters_filepath = absolute_path(
-        os.path.join(
+        Path(
             cache_directory,
             "concat",
             f"{k_ep}_chapters{lang_str}.txt"

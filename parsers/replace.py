@@ -1,6 +1,5 @@
 from configparser import ConfigParser
 import os
-import os.path
 from pathlib import (
     Path,
     PosixPath,
@@ -118,13 +117,13 @@ def parse_replace_file(k_ep_or_g:str) -> None:
 
     # Open configuration file
     filepath: str = absolute_path(
-            os.path.join(
+        Path(
             db['common']['directories']['config'],
             k_ep_or_g,
             f"{k_ep_or_g}_replace.ini"
         )
     )
-    if not os.path.exists(filepath):
+    if not Path(filepath).exists():
         # print(f"warning: {filepath} does not exist, ignore")
         if (
             not k_ep_or_g.startswith("g_")

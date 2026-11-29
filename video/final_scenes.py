@@ -1,6 +1,7 @@
 import subprocess
 import sys
 import os
+from pathlib import Path
 import time
 from pprint import pprint
 
@@ -132,19 +133,21 @@ def final_scenes(
 
         vsettings: VideoSettings = db['vsettings']['final']
         ext: str = vcodec_to_extension[vsettings.codec]
-        out_video_file: str = os.path.join(cache_path, f"video", f"{basename}{ext}")
+        out_video_file: str = str(Path(cache_path) / "video" / f"{basename}{ext}")
         if k_ch == "doc":
-            out_video_file: str = os.path.join(
-                db['common']['directories']['cache_doc'],
-                k_ep,
-                task_name,
-                f"{basename}{ext}"
+            out_video_file = str(
+                Path(
+                    db['common']['directories']['cache_doc'],
+                    k_ep,
+                    task_name,
+                    f"{basename}{ext}"
+                )
             )
 
         ch_video['task'] = ProcessingTask(
             name=task_name,
             hash=hashcode,
-            concat_file=os.path.join(cache_path, "concat", f"{basename}.txt"),
+            concat_file=str(Path(cache_path) / "concat" / f"{basename}.txt"),
             video_file=out_video_file,
         )
 

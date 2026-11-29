@@ -1,6 +1,6 @@
 import argparse
 import fileinput
-import os.path
+from pathlib import Path
 import sys
 import signal
 
@@ -10,7 +10,7 @@ def main():
     parser.add_argument("--file", help="file to patch")
     arguments = parser.parse_args()
 
-    if not os.path.isfile(arguments.file):
+    if not Path(arguments.file).is_file():
         print(f"Error: file does not exist")
 
     for line in fileinput.input(arguments.file, inplace=True):

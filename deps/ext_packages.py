@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import os
+from pathlib import Path
 import requests
 import shutil
 from rich.progress import (
@@ -47,7 +48,7 @@ def download_package(
     progress: Progress| None = None,
     task_id: TaskID | None = None,
 ) -> bool:
-    tmp_dir: str = os.path.dirname(package.tmp_file)
+    tmp_dir: str = str(Path(package.tmp_file).parent)
     os.makedirs(tmp_dir, exist_ok=True)
 
     _retry: int = retry
@@ -75,7 +76,7 @@ def download_package(
         _retry = 0
 
     if package.last_modified:
-        open(os.path.join(tmp_dir, package.last_modified), 'w').close()
+        open(Path(tmp_dir) / package.last_modified, 'w').close()
 
     return  True
 
@@ -86,7 +87,7 @@ def install_ext_package(package: ExtPackage) -> bool:
     install_dir: str = package.install_dir
 
     extension: str = get_extension(package.tmp_file)
-    if os.path.exists(install_dir):
+    if Path(install_dir).exists():
         shutil.rmtree(install_dir)
     if extension == '.zip':
         import zipfile
@@ -94,15 +95,15 @@ def install_ext_package(package: ExtPackage) -> bool:
             f.extractall(install_dir)
 
     else:
-        if os.path.exists(install_dir):
+        if Path(install_dir).exists():
             shutil.rmtree(install_dir)
         os.makedirs(install_dir)
         shutil.move(package.tmp_file, install_dir)
 
     package.installed = True
-    open(os.path.join(install_dir, package.last_modified), 'w').close()
+    open(Path(install_dir) / package.last_modified, 'w').close()
     try:
-        shutil.rmtree(os.path.dirname(package.tmp_file))
+        shutil.rmtree(Path(package.tmp_file).parent)
     except:
         pass
     main_logger.info(lightgrey(f"  {package.name} installed"))
@@ -135,24 +136,24 @@ def download_install_ext_package(
     package.size=int(response.headers.get('Content-length', 0))
     package.response=response
     package.last_modified=last_modified
-    package.tmp_file=os.path.join(temp_dir, package.dirname, package.filename)
+    package.tmp_file = str(Path(temp_dir) / package.dirname / package.filename)
 
     # Check if installed
-    package.install_dir = os.path.join(external_dir, package.dirname)
-    if os.path.exists(os.path.join(package.install_dir, last_modified)):
+    package.install_dir = str(Path(external_dir) / package.dirname)
+    if (Path(package.install_dir) / last_modified).exists():
         package.installed = True
         main_logger.info(lightgrey(f"  already installed"))
         try:
-            shutil.rmtree(os.path.dirname(package.tmp_file))
+            shutil.rmtree(Path(package.tmp_file).parent)
         except:
             pass
         return True
 
     # Download package
     if (
-        os.path.exists(os.path.join(temp_dir, package.dirname, last_modified))
-        and os.path.exists(package.tmp_file)
-        and os.path.getsize(package.tmp_file) == package.size
+        (Path(temp_dir) / package.dirname / last_modified).exists()
+        and Path(package.tmp_file).exists()
+        and Path(package.tmp_file).stat().st_size == package.size
     ):
         package.downloaded = True
         main_logger.info(lightgrey(f"  already downloaded"))

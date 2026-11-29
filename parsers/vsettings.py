@@ -2,6 +2,7 @@ from __future__ import annotations
 from configparser import ConfigParser
 from dataclasses import dataclass, field
 import os
+from pathlib import Path
 from pprint import pprint
 from utils.p_print import *
 from utils.path_utils import absolute_path
@@ -41,7 +42,7 @@ def parse_video_settings(verbose: bool = False) -> None:
 
     # Get configuration file's directories
     vsettings_fp = absolute_path(
-        os.path.join(database_path, "video_settings.ini")
+        Path(database_path) / "video_settings.ini"
     )
 
     # Video settings

@@ -1,6 +1,7 @@
 import configparser
 from enum import IntEnum
 import os
+from pathlib import Path
 from pprint import pprint
 import re
 import sys
@@ -232,13 +233,13 @@ def parse_stabilize_file(k_ep: str, k_ch: str = '') -> None:
     # Open configuration file
     k_ep_or_g: str = k_ch if k_ch in credit_chapter_keys() else k_ep
     filepath = absolute_path(
-            os.path.join(
+        Path(
             db['common']['directories']['config'],
             k_ep_or_g,
             f"{k_ep_or_g}_stabilize.ini"
         )
     )
-    if not os.path.exists(filepath):
+    if not Path(filepath).exists():
         return
 
     # Parse the file

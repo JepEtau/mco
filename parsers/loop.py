@@ -1,6 +1,6 @@
 from configparser import ConfigParser
 import os
-import os.path
+from pathlib import Path
 from pprint import pprint
 import re
 
@@ -36,13 +36,13 @@ def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> Non
     # Open configuration file
     k_ep_or_g: str = k_ch if k_ch in credit_chapter_keys() else k_ep
     filepath = absolute_path(
-            os.path.join(
+        Path(
             db['common']['directories']['config'],
             k_ep_or_g,
             f"{k_ep_or_g}_loop.ini"
         )
     )
-    if not os.path.exists(filepath):
+    if not Path(filepath).exists():
         if verbose:
             print(f"[I] Loop configuration not found: {filepath}")
         return
@@ -66,7 +66,7 @@ def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> Non
                 f_no = src_scene['start']
                 if verbose:
                     print(yellow(
-                        f"[W] {os.path.basename(filepath)}: missing frame no."
+                        f"[W] {Path(filepath).name}: missing frame no."
                     ))
                     print(f"  {scene_no} -> {scene_no}_{f_no}")
 

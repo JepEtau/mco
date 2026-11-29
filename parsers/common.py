@@ -1,7 +1,7 @@
 from __future__ import annotations
 from configparser import ConfigParser
 import os
-import os.path
+from pathlib import Path
 from pprint import pprint
 import sys
 from .helpers import (
@@ -27,10 +27,10 @@ def parse_common_configuration(language:str=''):
     db_path = absolute_path(database_path)
 
     # Get configuration file's directories
-    filepath = os.path.join(db_path, "directories.ini")
+    filepath = str(Path(db_path) / "directories.ini")
     if verbose:
         print(f"{filepath}")
-    if not os.path.exists(filepath):
+    if not Path(filepath).exists():
         sys.exit(f"Error: missing file: {filepath}")
 
     config_directories = ConfigParser()
@@ -44,8 +44,8 @@ def parse_common_configuration(language:str=''):
             db_common[k_section][_option] = value
 
     # Get common configuration file
-    filepath = absolute_path(os.path.join(db_path, "common.ini"))
-    if not os.path.exists(filepath):
+    filepath = absolute_path(Path(db_path) / "common.ini")
+    if not Path(filepath).exists():
         sys.exit("[E] fichier de configuration manquant: %s" % (filepath))
     try:
         config_general = ConfigParser()
@@ -94,14 +94,14 @@ def parse_common_configuration(language:str=''):
 
 
     root_path: str = absolute_path(
-        os.path.join(__file__, os.pardir, os.pardir)
+        Path(__file__).resolve().parent.parent
     )
 
     # Clean
     for d, v in directories.items():
         for c in ['\"', '\r', '\n']:
             v = v.replace(c, '')
-        directories[d] = absolute_path(os.path.join(root_path, v))
+        directories[d] = absolute_path(Path(root_path) / v)
 
     # Use default values
     for d in (
@@ -111,8 +111,8 @@ def parse_common_configuration(language:str=''):
         'inputs',
         'outputs',
     ):
-        if not os.path.exists(directories[d]) or sys.platform == 'linux':
-            directories[d] = absolute_path(os.path.join(directories[f"{d}_default"]))
+        if not Path(directories[d]).exists() or sys.platform == 'linux':
+            directories[d] = absolute_path(directories[f"{d}_default"])
         try:
             del directories[f"{d}_default"]
         except:
@@ -120,8 +120,8 @@ def parse_common_configuration(language:str=''):
 
     if sys.platform == 'linux':
         d: str = 'cache_doc'
-        if not os.path.exists(directories[d]):
-            directories[d] = absolute_path(os.path.join(directories[f"{d}_default"]))
+        if not Path(directories[d]).exists():
+            directories[d] = absolute_path(directories[f"{d}_default"])
         try:
             del directories[f"{d}_default"]
         except:
@@ -135,7 +135,7 @@ def parse_common_configuration(language:str=''):
     ):
         os.makedirs(directories[k], exist_ok=True)
 
-    directories['images'] = os.path.join(directories['inputs'], "img")
+    directories['images'] = str(Path(directories['inputs']) / "img")
 
     # Others
     #===========================================================================
@@ -163,7 +163,7 @@ def parse_common_configuration(language:str=''):
         db_common['settings']['language'] = 'fr'
 
     # middle priority: 'en' file stored in database folder
-    if os.path.exists(os.path.normpath(os.path.abspath(os.path.join(database_path, 'en')))):
+    if (Path(database_path) / 'en').resolve().exists():
         db_common['settings']['language'] = 'en'
 
     # highest priority: argument

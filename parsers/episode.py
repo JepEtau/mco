@@ -2,7 +2,6 @@ from __future__ import annotations
 from collections import OrderedDict
 from configparser import ConfigParser
 import os
-import os.path
 from pathlib import (
     Path,
     PosixPath,
@@ -81,8 +80,8 @@ def db_init_episodes(k_ed, ep_min: int = 1, ep_max: int = 39, force: bool = True
         #     k_ep, 'video', k_ed, 'input')
 
         # Add path cache
-        db[k_ep]['cache_path'] = os.path.normpath(
-            os.path.join(db['common']['directories']['cache'], k_ep)
+        db[k_ep]['cache_path'] = str(
+            Path(db['common']['directories']['cache']) / k_ep
         )
 
 
@@ -114,13 +113,13 @@ def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
 
         # Open configuration file
         filepath: str = absolute_path(
-            os.path.join(
+            Path(
                 db['common']['directories']['config'],
                 k_ep,
                 f"{k_ep}.ini"
             )
         )
-        if not os.path.exists(filepath):
+        if not Path(filepath).exists():
             continue
 
         # Parse configuration
@@ -208,7 +207,7 @@ def parse_episode(k_ed: str, k_ep: str | int):
     logger.debug(lightgreen(f"parse_episode: {k_ed}:{k_ep}"))
 
     # Open configuration file
-    config_fp: str = absolute_path(os.path.join(
+    config_fp: str = absolute_path(Path(
         db['common']['directories']['config'],
         k_ep,
         f"{k_ep}_{k_ed}.ini"

@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import sys
 from parsers import (
     db,
@@ -43,7 +44,7 @@ def extract_audio_track(
     if force:
         logger.debug(f"Extract audio stream: {k_ed}:{k_src} from {in_filepath}")
 
-    if not os.path.exists(in_filepath):
+    if not Path(in_filepath).exists():
         sys.exit(f"Error: audio: input file is missing, edition: {k_ed}")
 
     # Output audio file
@@ -51,14 +52,14 @@ def extract_audio_track(
     os.makedirs(out_directory, exist_ok=True)
 
     out_filename: str = f"{k_src}_{k_ed}_audio.{db['common']['settings']['audio_format']}"
-    out_filepath = os.path.join(out_directory, out_filename)
+    out_filepath = str(Path(out_directory) / out_filename)
 
-    if os.path.exists(out_filepath):
+    if Path(out_filepath).exists():
         logger.debug("\talready extracted")
         return out_filepath
 
     extension = get_extension(in_filepath)
-    if extension == '.wav' and os.path.exists(in_filepath):
+    if extension == '.wav' and Path(in_filepath).exists():
         logger.debug(f"\tuse file: {in_filepath}")
         return in_filepath
 

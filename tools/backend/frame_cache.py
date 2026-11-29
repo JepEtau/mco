@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os
+from pathlib import Path
 import subprocess
 import sys
 import numpy as np
@@ -86,19 +87,19 @@ class FrameCache:
                     # Do not use FFv1 because slow to decode
                     in_video_fp = src_scene.in_scene['inputs'].progressive().filepath
                     directory, basename, extension = path_split(in_video_fp)
-                    in_video_fp = os.path.join(directory, f"{basename}{extension}")
+                    in_video_fp = str(Path(directory) / f"{basename}{extension}")
                     start = src_start
 
                 if task_name in ('upscale', 'hr', 'tf'):
                     in_video_fp: str = scene['task'].video_file
 
-                if not os.path.exists(in_video_fp):
+                if not Path(in_video_fp).exists():
                     if task_name == 'st':
                         in_video_fp = scene['task'].fallback_in_video_files['hr']
                     print(yellow(f"{in_video_fp} does not exist, fallback to"), in_video_fp)
 
                 print(f"  segment: {in_video_fp}, {start}, {src_scene.count}")
-                if not os.path.exists(in_video_fp):
+                if not Path(in_video_fp).exists():
                     raise ValueError(red(f"frame cache: missing {in_video_fp}"))
 
                 if in_video_fp not in self.video_infos:

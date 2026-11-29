@@ -1,6 +1,7 @@
 import logging
 import logging.config
-import os.path
+import os
+from pathlib import Path
 import re
 import platform
 from subprocess import call
@@ -105,7 +106,7 @@ class CustomHandler(logging.StreamHandler):
             call([_exe, "-g", _file + ":" + _lineNo])
 
 
-if os.path.isfile(_log_iniFilename):
+if Path(_log_iniFilename).is_file():
     log = logging.getLogger()
     log.setLevel(logging.INFO)
 

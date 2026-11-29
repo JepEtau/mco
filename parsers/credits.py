@@ -3,7 +3,6 @@ from collections import OrderedDict
 from configparser import ConfigParser
 import sys
 import os
-import os.path
 from pathlib import (
     Path,
     PosixPath,
@@ -36,21 +35,23 @@ def parse_credit_target():
     for k_chapter_g in credit_chapter_keys():
 
         # Open configuration file
-        filepath = os.path.join(
-            db['common']['directories']['config'],
-            k_chapter_g,
-            f"{k_chapter_g}.ini"
+        filepath = str(
+            Path(
+                db['common']['directories']['config'],
+                k_chapter_g,
+                f"{k_chapter_g}.ini"
+            )
         )
         if filepath.startswith("~/"):
-            filepath = os.path.join(PosixPath(Path.home()), filepath[2:])
-        if not os.path.exists(filepath):
+            filepath = str(Path.home() / filepath[2:])
+        if not Path(filepath).exists():
             if verbose:
                 print("Warning: %s.parse_generiques_target: missing file: %s, continue" % (__name__, filepath))
             continue
 
         # Initialize structure for this generique
         db[k_chapter_g] = {
-            'cache_path': os.path.join(db['common']['directories']['cache'], k_chapter_g),
+            'cache_path': str(Path(db['common']['directories']['cache']) / k_chapter_g),
         }
 
         db[k_chapter_g]['audio'] = ChapterAudio(
@@ -165,13 +166,13 @@ def parse_generiques(k_ed: str, verbose=False):
     for k_chapter_g in credit_chapter_keys():
         # Open db file
         filepath = absolute_path(
-            os.path.join(
+            Path(
                 db['common']['directories']['config'],
                 k_chapter_g,
                 f"{k_chapter_g}_{k_ed}.ini"
             )
         )
-        if not os.path.exists(filepath):
+        if not Path(filepath).exists():
             if verbose:
                 print(f"Warning: {__name__}.parse_generiques: missing file: {filepath}, continue")
             continue

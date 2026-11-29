@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import numpy as np
 import soundfile as sf
 from scipy.io import wavfile
@@ -93,7 +94,7 @@ def get_output_filepath(
     db_audio = db[k_ep_or_ch]['audio']
 
     # Working dir, maybe customized
-    out_directory = os.path.join(db['common']['directories']['audio'])
+    out_directory = str(Path(db['common']['directories']['audio']))
 
     # Create the audio directory
     os.makedirs(out_directory, exist_ok=True)
@@ -101,7 +102,7 @@ def get_output_filepath(
     # Output filename
     suffix = f"_{db_audio['lang']}" if db_audio['lang'] != 'fr' else ''
     out_filename = f"{k_ep_or_ch}_audio{suffix}.{db['common']['settings']['audio_format']}"
-    out_filepath = os.path.join(out_directory, out_filename)
+    out_filepath = str(Path(out_directory) / out_filename)
 
     logger.debug(f"  {k_ep_or_ch}, {out_filepath}")
     return k_ep_or_ch, out_filepath

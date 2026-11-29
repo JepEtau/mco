@@ -3,6 +3,7 @@ from hashlib import md5
 import collections
 import configparser
 import os
+from pathlib import Path
 from pprint import pprint
 
 
@@ -10,9 +11,9 @@ def create_hash_file(db, ep: str) -> str:
     hashes_dir: str = db['common']['directories']['hashes']
     os.makedirs(hashes_dir, exist_ok=True)
 
-    hash_log_file: str = os.path.join(hashes_dir, f"{ep}_hash.ini")
+    hash_log_file: str = str(Path(hashes_dir) / f"{ep}_hash.ini")
 
-    if os.path.exists(hash_log_file):
+    if Path(hash_log_file).exists():
         config_filter_hash = configparser.ConfigParser(dict_type=collections.OrderedDict)
         config_filter_hash.read(hash_log_file)
     else:

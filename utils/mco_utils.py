@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os
+from pathlib import Path
 from pprint import pprint
 import subprocess
 import sys
@@ -72,12 +73,12 @@ def scene_id_str(scene: Scene) -> str:
 def get_fallback_in_video_fp(scene: Scene) -> str:
     task: ProcessingTask = scene['task']
     in_video_fp: str = task.in_video_file
-    if not os.path.exists(in_video_fp):
+    if not Path(in_video_fp).exists():
         for _task_name in reversed(TASK_NAMES):
             if _task_name not in task.fallback_in_video_files:
                 continue
             in_video_fp = task.fallback_in_video_files[_task_name]
-            if _task_name == 'hr' or os.path.exists(in_video_fp):
+            if _task_name == 'hr' or Path(in_video_fp).exists():
                 break
 
 
@@ -87,7 +88,7 @@ def is_up_to_date(scene: Scene, display_msg: bool = False) -> bool:
     if TASK_NAMES.index(task.name) <= TASK_NAMES.index('hr'):
         for s in scene['src'].scenes():
             in_video_fp: str = s.in_scene['inputs'].progressive().filepath
-            if not os.path.exists(in_video_fp):
+            if not Path(in_video_fp).exists():
                 raise FileExistsError(red(f"Missing input file: {in_video_fp}"))
 
     out_video_fp: str = scene['task'].video_file
@@ -104,7 +105,7 @@ def is_up_to_date(scene: Scene, display_msg: bool = False) -> bool:
     if task.name in ('hr', 'upscale') and sys.platform == 'linux':
         check_metdata = False
 
-    if os.path.exists(out_video_fp):
+    if Path(out_video_fp).exists():
         dst_frame_count: int = calculate_scene_frame_count(scene)
         # dst_frame_count = scene['dst']['count']
         print(yellow(f"is_up_to_date: dst frame_count: {dst_frame_count}"))
@@ -148,22 +149,22 @@ def is_final_up_to_date(scene: Scene, display_msg: bool = False) -> bool:
     if TASK_NAMES.index(task.name) <= TASK_NAMES.index('hr'):
         for s in scene['src'].scenes():
             in_video_fp: str = s.in_scene['inputs'].progressive().filepath
-            if not os.path.exists(in_video_fp):
+            if not Path(in_video_fp).exists():
                 raise FileExistsError(red(f"Missing input file: {in_video_fp}"))
     else:
         in_video_fp: str = task.in_video_file
 
     # print(lightcyan("input file:"), in_video_fp)
-    if not os.path.exists(in_video_fp):
+    if not Path(in_video_fp).exists():
         raise FileExistsError(red(f"{in_video_fp}: No such file or directory"))
 
     out_video_fp: str = task.video_file
-    if not os.path.exists(out_video_fp):
+    if not Path(out_video_fp).exists():
         if display_msg:
             print(lightgreen(f"        render, reason:"), "output has not been generated yet")
         return False
 
-    if os.path.getmtime(in_video_fp) > os.path.getmtime(out_video_fp):
+    if Path(in_video_fp).stat().st_mtime > Path(out_video_fp).stat().st_mtime:
         if display_msg:
             print(lightgreen(f"        render, reason:"), "input is newer")
         return False
@@ -313,83 +314,83 @@ def get_cache_path(scene: Scene, compare: bool = False) -> str:
     # Put all images in a single folder for start/end credits
 
     if k_ch_dst in ('g_debut', 'g_fin'):
-        return os.path.join(cache_dir, k_ch_dst)
+        return str(Path(cache_dir) / k_ch_dst)
 
     if k_ch_dst in ('g_asuivre', 'g_doc'):
         # if out:
-        #     return os.path.join(
-        #         cache_dir,
-        #         scene['k_ep'],
-        #         k_ch_dst,
+        #     return str(
+        #         Path(cache_dir) /
+        #         scene['k_ep'] /
+        #         k_ch_dst /
         #         f"{scene['no']:03}"
         #     )
-        return os.path.join(
-            cache_dir,
-            scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep'],
-            k_ch_dst,
+        return str(
+            Path(cache_dir) /
+            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']) /
+            k_ch_dst /
             f"{scene['no']:03}"
         )
 
     if k_ch_dst == 'doc':
         if task_name == 'initial':
             if 'dst' in scene:
-                return os.path.join(
-                    cache_dir,
-                    scene['dst']['k_ep'],
+                return str(
+                    Path(cache_dir) /
+                    scene['dst']['k_ep']
                 )
 
             else:
                 # Extract doc for scene identification (src scene)
-                return os.path.join(
-                    cache_dir,
-                    scene['k_ep'],
+                return str(
+                    Path(cache_dir) /
+                    scene['k_ep'] /
                     f"ed_{scene['k_ed']}"
                 )
         else:
-            return os.path.join(
-                cache_dir,
-                scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep'],
+            return str(
+                Path(cache_dir) /
+                (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep'])
             )
 
     # # If last task is geometry, use the dst structure
     # if task_name == 'final':
-    #     output_path: str = os.path.join(
-    #         cache_dir,
-    #         scene['dst']['k_ep'],
-    #         k_ch_dst,
+    #     output_path: str = str(
+    #         Path(cache_dir) /
+    #         scene['dst']['k_ep'] /
+    #         k_ch_dst /
     #         f"{scene['no']:03}"
     #     )
 
     if task_name in ('initial', 'extract'):
         # Work in the src directory
-        output_path = os.path.join(
-            cache_dir,
-            scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep'],
-            f"ed_{scene['dst']['k_ed'] if 'dst' in scene else scene['k_ed']}",
+        output_path = str(
+            Path(cache_dir) /
+            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']) /
+            f"ed_{scene['dst']['k_ed'] if 'dst' in scene else scene['k_ed']}"
         )
 
     elif task_name == 'lr':
-        output_path = os.path.join(
-            cache_dir,
-            scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep'],
-            "lr_compare" if compare else "lr"
+        output_path = str(
+            Path(cache_dir) /
+            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']) /
+            ("lr_compare" if compare else "lr")
         )
 
     elif task_name == 'upscale':
         # Work in the src directory
-        output_path = os.path.join(
-            cache_dir,
-            scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep'],
-            task_name,
+        output_path = str(
+            Path(cache_dir) /
+            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']) /
+            task_name /
             f"{scene['no']:03}"
         )
 
     else:
         # Otherwise, use the src directory
         #  because these frames are used by multiple episodes
-        output_path: str = os.path.join(
-            cache_dir,
-            scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']
+        output_path: str = str(
+            Path(cache_dir) /
+            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep'])
         )
 
     return output_path
@@ -440,40 +441,40 @@ def get_out_directory(scene: Scene):
         scene['task'].name in 'lr'
         and not do_watermark(scene)
     ):
-        return os.path.join(
-            get_cache_path(scene),
+        return str(
+            Path(get_cache_path(scene)) /
             task_to_dirname['initial']
         )
 
     # Put all images in a single folder for 'génériques'
     if scene['k_ch'] in ('g_debut', 'g_fin'):
-        return os.path.join(cache_dir, scene['k_ch'], s_no_str, dirname)
+        return str(Path(cache_dir) / scene['k_ch'] / s_no_str / dirname)
 
     if scene['k_ch'] in ('g_reportage', 'g_asuivre'):
-        output_path = os.path.join(
-            cache_dir,
-            scene['k_ep'],
-            scene['k_ch'],
-            s_no_str,
-            dirname,
+        output_path = str(
+            Path(cache_dir) /
+            scene['k_ep'] /
+            scene['k_ch'] /
+            s_no_str /
+            dirname
         )
 
     if task_name == 'final' or do_watermark(scene):
-        output_path = os.path.join(
-            cache_dir,
-            scene['dst']['k_ep'],
-            scene['dst']['k_ch'],
-            s_no_str,
-            dirname,
+        output_path = str(
+            Path(cache_dir) /
+            scene['dst']['k_ep'] /
+            scene['dst']['k_ch'] /
+            s_no_str /
+            dirname
         )
 
     elif task_name == 'initial':
         # Work in the src directory
-        output_path = os.path.join(
-            cache_dir,
-            scene['k_ep'],
-            scene['k_ch'],
-            s_no_str,
+        output_path = str(
+            Path(cache_dir) /
+            scene['k_ep'] /
+            scene['k_ch'] /
+            s_no_str /
             dirname
         )
 
@@ -481,11 +482,11 @@ def get_out_directory(scene: Scene):
         # Work in the src directory
         raise NotImplementedError(red("changed src no format"))
         _s_no_str = scene_no_str(scene['src'])
-        output_path = os.path.join(
-            cache_dir,
-            scene['k_ep'],
-            scene['k_ch'],
-            _s_no_str,
+        output_path = str(
+            Path(cache_dir) /
+            scene['k_ep'] /
+            scene['k_ch'] /
+            _s_no_str /
             dirname
         )
     return output_path

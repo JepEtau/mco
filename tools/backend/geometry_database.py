@@ -6,6 +6,7 @@ import re
 import sys
 from logger import log
 import os
+from pathlib import Path
 from pprint import pprint
 
 from utils.p_print import lightgreen, red
@@ -290,11 +291,11 @@ class GeometryDatabase:
 
 
         # Chapter: use destination episode
-        ch_geometry_fp = os.path.join(
-            db['common']['directories']['config'], k_ep, f"{k_ep}_geometry.ini"
+        ch_geometry_fp = str(
+            Path(db['common']['directories']['config']) / k_ep / f"{k_ep}_geometry.ini"
         )
         if k_ch not in ('g_asuivre', 'g_doc'):
-            if os.path.exists(ch_geometry_fp):
+            if Path(ch_geometry_fp).exists():
                 config_geometry = ConfigParser(dict_type=OrderedDict)
                 config_geometry.read(ch_geometry_fp)
             else:
@@ -319,13 +320,13 @@ class GeometryDatabase:
             # pprint(db[k_ep]['video']['target'][k_ch])
             pprint(scene)
             _k_ep = scene['src'].primary_scene()['k_ed_ep_ch_no'][1]
-            ch_geometry_fp = os.path.join(
-                db['common']['directories']['config'], _k_ep, f"{_k_ep}_geometry.ini"
+            ch_geometry_fp = str(
+                Path(db['common']['directories']['config']) / _k_ep / f"{_k_ep}_geometry.ini"
             )
 
 
-        scene_geometry_fp = os.path.join(
-            db['common']['directories']['config'], k, f"{k}_geometry.ini"
+        scene_geometry_fp = str(
+            Path(db['common']['directories']['config']) / k / f"{k}_geometry.ini"
         )
 
         print(scene_geometry_fp)
@@ -337,7 +338,7 @@ class GeometryDatabase:
 
 
         # Parse the file
-        if os.path.exists(scene_geometry_fp):
+        if Path(scene_geometry_fp).exists():
             config_geometry = ConfigParser(dict_type=OrderedDict)
             config_geometry.read(scene_geometry_fp)
         else:

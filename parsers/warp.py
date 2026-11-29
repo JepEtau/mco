@@ -1,7 +1,6 @@
 from configparser import ConfigParser
 from dataclasses import dataclass, field
 import os
-import os.path
 from pathlib import (
     Path,
     PosixPath,
@@ -110,7 +109,7 @@ def parse_warp_file(k_ep_or_g:str) -> None:
 
     # Open configuration file
     filepath: str = absolute_path(
-            os.path.join(
+        Path(
             db['common']['directories']['config'],
             k_ep_or_g,
             f"{k_ep_or_g}_warp.ini"

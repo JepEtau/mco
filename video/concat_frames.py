@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from pprint import pprint
 import sys
 
@@ -27,9 +28,9 @@ from utils.tools import ffmpeg_exe
 
 
 def get_silence_filepath(k_ep: str, chapter: str, task: TaskName) -> str:
-    return os.path.join(
-        db[k_ep]['cache_path'],
-        "video",
+    return str(
+        Path(db[k_ep]['cache_path']) /
+        "video" /
         f"{k_ep}_{chapter}_silence_{task}.mkv"
     )
 
@@ -86,7 +87,7 @@ def get_video_filename(scene: Scene, task_name: TaskName = '') -> str:
     sys.exit("get_video_filename")
 
     return absolute_path(
-        os.path.join(cache_dir, folder_name, f"{basename}{suffix}.mkv")
+        Path(cache_dir, folder_name, f"{basename}{suffix}.mkv")
     )
 
 
@@ -142,10 +143,13 @@ def generate_video_concat_file(
         makedirs(k_ep, k_ch, 'concat')
 
         # Open concatenation file
-        concat_fp = os.path.join(
-            db[k_ep_or_g]['cache_path'],
-            "concat",
-            f"{suffix}{lang_str}.txt")
+        concat_fp = str(
+            Path(
+                db[k_ep_or_g]['cache_path'],
+                "concat",
+                f"{suffix}{lang_str}.txt"
+            )
+        )
         concat_file = open(concat_fp, "w")
         print(green(f"  concatenation video file:"), concat_fp)
 
@@ -155,9 +159,9 @@ def generate_video_concat_file(
             concat_file.write(f"file \'{ch_video['task'].video_file}\' \n")
             audio = db[k_ep_or_g]['audio']
             # if 'silence' in audio and audio['silence'] > 0:
-            #     silence_fp: str = os.path.join(
-            #         db[k_ep_or_g]['cache_path'],
-            #         "video",
+            #     silence_fp: str = str(
+            #         Path(db[k_ep_or_g]['cache_path']) /
+            #         "video" /
             #         f"{k_ep_or_g}_silence.mkv"
             #     )
             #     concat_file.write(f"file \'{silence_fp}\' \n")

@@ -1,5 +1,6 @@
 import sys
 import os
+from pathlib import Path
 from pprint import pprint
 from scene.consolidate import consolidate_scene
 from utils.mco_types import Scene, ChapterVideo
@@ -85,7 +86,7 @@ def consolidate_scenes(
                     if tn not in scene['task'].fallback_in_video_files:
                         continue
                     fp: str = scene['task'].fallback_in_video_files[tn]
-                    if os.path.exists(fp) and os.path.islink(fp):
+                    if Path(fp).exists() and Path(fp).is_symlink():
                         print(lightcyan(f"remove symlink"), f"{fp}")
                         os.unlink(fp)
 
@@ -94,10 +95,10 @@ def consolidate_scenes(
                         continue
                     fp: str = scene['task'].fallback_in_video_files[tn]
                     print(f"fp: {fp}")
-                    if not os.path.exists(fp):
+                    if not Path(fp).exists():
                         src_fp: str = scene['task'].fallback_in_video_files[previous[tn]]
-                        print(lightcyan(f"create a symlink: "), f"{os.path.split(src_fp)[-1]} <- {os.path.split(fp)[-1]}")
-                        if not os.path.exists(src_fp):
+                        print(lightcyan(f"create a symlink: "), f"{Path(src_fp).name} <- {Path(fp).name}")
+                        if not Path(src_fp).exists():
                             raise FileNotFoundError(red(f"{src_fp}"))
                         os.symlink(src_fp, fp)
 

@@ -6,6 +6,7 @@ import re
 import sys
 from logger import log
 import os
+from pathlib import Path
 from pprint import pprint
 
 from utils.p_print import lightgreen
@@ -238,8 +239,8 @@ class DeshakeDatabase:
 
         k_ep: str = scene['dst']['k_ep']
         k: str = k_ch if k_ch in ('g_debut', 'g_fin') else k_ep
-        deshake_fp = os.path.join(
-            db['common']['directories']['config'], k, f"{k}_deshake.ini"
+        deshake_fp = str(
+            Path(db['common']['directories']['config']) / k / f"{k}_deshake.ini"
         )
 
         print(deshake_fp)
@@ -250,7 +251,7 @@ class DeshakeDatabase:
         print(f"section: {k_ch}")
 
         # Parse the file
-        if os.path.exists(deshake_fp):
+        if Path(deshake_fp).exists():
             config_deshake = ConfigParser(dict_type=OrderedDict)
             config_deshake.read(deshake_fp)
         else:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 from configparser import ConfigParser
 import os
+from pathlib import Path
 from pprint import pprint
 import re
 import sys
@@ -75,7 +76,7 @@ def get_ed_to_src_scene(
 def parse_target_chapter(k_ep: str, k_ch: Chapter) -> list[SrcScene]:
     # Open configuration file
     filepath: str = absolute_path(
-        os.path.join(
+        Path(
             db['common']['directories']['config'],
             k_ep,
             f"{k_ep}.ini"

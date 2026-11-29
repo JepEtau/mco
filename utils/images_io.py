@@ -51,10 +51,10 @@ def load_image_fp32(filepath: Path | str) -> np.ndarray:
 def write_image(filepath: Path | str, img: np.ndarray) -> None:
     # Support uint8 only as these functions aare used for debugging purpose
     # no nedd to improve this
-    extension = os.path.splitext(filepath)[1]
+    extension = Path(filepath).suffix
     try:
         _, img_buffer = cv2.imencode(
-            f".{extension}",
+            f".{extension.lstrip('.')}",
             np_to_uint8(img)
         )
         with open(filepath, "wb") as buffered_writer:
@@ -85,12 +85,10 @@ def write_images(
 
 
 def get_image_list(directory: str | Path, extension: str = '.png') -> list[str]:
-    directory = os.path.normpath(
-        os.path.realpath(absolute_path(str(directory)))
-    )
+    directory = str(Path(absolute_path(str(directory))).resolve())
     # fastest for simple filtering
     return [
-        os.path.join(directory, f)
+        str(Path(directory) / f)
         for f in sorted(os.listdir(directory)) if f.endswith(extension)
     ]
 
@@ -102,4 +100,4 @@ def get_image_list(directory: str | Path, extension: str = '.png') -> list[str]:
         recursive=False,
         include_hidden=False
     )
-    return [os.path.join(directory, f) for f in sorted(files)]
+    return [str(Path(directory) / f) for f in sorted(files)]

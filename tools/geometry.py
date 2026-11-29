@@ -1,12 +1,13 @@
 from argparse import ArgumentParser
 import os
+from pathlib import Path
 import signal
 import sys
 
 from PySide6.QtWidgets import QApplication
 
 sys.path.append(
-    os.path.abspath(os.path.join(os.getcwd(), os.pardir))
+    str(Path.cwd().parent.resolve())
 )
 from parsers import TASK_NAMES
 

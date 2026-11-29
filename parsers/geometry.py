@@ -5,7 +5,7 @@ import re
 import sys
 import configparser
 import os
-import os.path
+from pathlib import Path
 from pprint import pprint
 from typing import Any
 
@@ -176,7 +176,7 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
         ch_video = db[k_ep_or_g]['video']['target'][k_ch]
         _k_ed, _k_ep, _k_ch, _ = ch_video['scenes'][0]['src'].primary_scene()['k_ed_ep_ch_no']
         filepath = absolute_path(
-                os.path.join(
+            Path(
                 db['common']['directories']['config'],
                 _k_ep,
                 f"{_k_ep}_geometry.ini"
@@ -184,14 +184,14 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
         )
     else:
         filepath = absolute_path(
-                os.path.join(
+            Path(
                 db['common']['directories']['config'],
                 k_ep_or_g,
                 f"{k_ep_or_g}_geometry.ini"
             )
         )
 
-    if not os.path.exists(filepath):
+    if not Path(filepath).exists():
         return
 
 

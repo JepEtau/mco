@@ -98,7 +98,7 @@ class CommonController(QObject, metaclass=QMeta):
         episode_and_parts: dict[str, list] = {}
         for no in range(1, 40):
             k_ep = ep_key(no)
-            # if os.path.exists(os.path.join(path_cache, k_ep)):
+            # if (Path(path_cache) / k_ep).exists():
             episode_and_parts[k_ep] = list(all_chapter_keys())
 
         episode_and_parts['ep01'].remove('prec')

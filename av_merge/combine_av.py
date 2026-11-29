@@ -2,6 +2,7 @@ import re
 import subprocess
 import sys
 import os
+from pathlib import Path
 from pprint import pprint
 from parsers import (
     db,
@@ -78,12 +79,12 @@ def combine_av_tracks(
     suffix = '' if task == '' or task == 'final' else f"_{task}"
 
     audio_video_filepath: str = (
-        os.path.join(cache_path, f"{k_ep_or_g}{suffix}{language}.mkv")
+        str(Path(cache_path) / f"{k_ep_or_g}{suffix}{language}.mkv")
         if k_ep_or_g in ('g_debut', 'g_fin')
-        else os.path.join(cache_path, f"{k_ep_or_g}_av{suffix}{language}.mkv")
+        else str(Path(cache_path) / f"{k_ep_or_g}_av{suffix}{language}.mkv")
     )
 
-    # if os.path.exists(audio_video_filepath) and not force and not simulation:
+    # if Path(audio_video_filepath).exists() and not force and not simulation:
     #     return
 
     # Get nb of frames from video stream
@@ -91,10 +92,12 @@ def combine_av_tracks(
         ch_video: ChapterVideo = get_chapter_video(k_ep, k_ch)
         video_fp: str = ch_video['task'].video_file
     else:
-        video_fp = os.path.join(
-            cache_path,
-            "video",
-            f"{k_ep_or_g}_video{language}.mkv"
+        video_fp = str(
+            Path(
+                cache_path,
+                "video",
+                f"{k_ep_or_g}_video{language}.mkv"
+            )
         )
 
     video_frames_count: int = 0
@@ -106,9 +109,11 @@ def combine_av_tracks(
         pass
 
     # Get equivalent nb of frames from audio stream
-    audio_fp = os.path.join(
-        db['common']['directories']['audio'],
-        f"{k_ep_or_g}_audio{language}.{db['common']['settings']['audio_format']}"
+    audio_fp = str(
+        Path(
+            db['common']['directories']['audio'],
+            f"{k_ep_or_g}_audio{language}.{db['common']['settings']['audio_format']}"
+        )
     )
     audio_frames_count: int = 0
     try:
@@ -160,13 +165,13 @@ def concatenate_all(
 
     cache_directory = db[k_ep]['cache_path']
     output_filename = f"{k_ep}_no_chapters{suffix}{lang_str}.mkv"
-    output_filepath = os.path.join(cache_directory, output_filename)
+    output_filepath = str(Path(cache_directory) / output_filename)
     main_logger.debug(f"A/V file (without chapters): {output_filepath}")
 
     # Create concat file
     makedirs(k_ep)
     concat_fp: str = absolute_path(
-        os.path.join(
+        Path(
             cache_directory,
             "concat",
             f"{k_ep}.txt"
@@ -174,13 +179,13 @@ def concatenate_all(
     )
     concat_file = open(concat_fp, "w")
 
-    p = os.path.join(db['g_debut']['cache_path'], f"g_debut{suffix}{lang_str}.mkv")
+    p = str(Path(db['g_debut']['cache_path']) / f"g_debut{suffix}{lang_str}.mkv")
     concat_file.write(f"file \'{p}\' \n")
 
-    p = os.path.join(cache_directory, f"{k_ep}_av{suffix}{lang_str}.mkv")
+    p = str(Path(cache_directory) / f"{k_ep}_av{suffix}{lang_str}.mkv")
     concat_file.write(f"file \'{p}\' \n")
 
-    p = os.path.join(db['g_fin']['cache_path'], f"g_fin{suffix}{lang_str}.mkv")
+    p = str(Path(db['g_fin']['cache_path']) / f"g_fin{suffix}{lang_str}.mkv")
     concat_file.write(f"file \'{p}\' \n")
 
     concat_file.close()

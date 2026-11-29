@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from hashlib import md5
 import json
 import os
+from pathlib import Path
 from pprint import pprint
 from PySide6.QtWidgets import QGraphicsEllipseItem
 import re
@@ -220,13 +221,13 @@ def parse_dsr_file(k_ep_or_g: str, verbose: bool = False):
 
     # Open configuration file
     filepath = absolute_path(
-            os.path.join(
+        Path(
             db['common']['directories']['config'],
             k_ep_or_g,
             f"{k_ep_or_g}_dsr.ini"
         )
     )
-    if not os.path.exists(filepath):
+    if not Path(filepath).exists():
         return
 
     if verbose:

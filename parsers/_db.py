@@ -1,8 +1,8 @@
 from utils.path_utils import absolute_path
-import os
+from pathlib import Path
 
 database_path = absolute_path(
-    os.path.join(__file__, os.pardir, os.pardir, "db")
+    Path(__file__).resolve().parent.parent / "db"
 )
 
 db = dict()

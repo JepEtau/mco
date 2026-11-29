@@ -1,6 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
-import os
+from pathlib import Path
 from pprint import pprint
 import sys
 
@@ -30,7 +30,7 @@ class Image:
 class Images:
     def __init__(self, scene: Scene) -> None:
         self._images: list[Image]
-        # directory: str = os.path.join(scene['cache'], dirname)
+        # directory: str = str(Path(scene['cache']) / dirname)
         self._scene = scene
 
         in_dirname, in_hashcode = get_dirname(scene, False)
@@ -66,7 +66,7 @@ class Images:
         #     imgs: list[str] = []
         #     for no in range(scene['start'], scene['start'] + scene['count']):
         #         out_no: int = frame_replace[no] if no in frame_replace else no
-        #         imgs.append(os.path.join(directory, filename_template % (out_no)))
+        #         imgs.append(str(Path(directory) / (filename_template % (out_no))))
         #     return imgs
         in_base: str = scene['cache']
         out_base: str = scene['cache']
@@ -89,8 +89,8 @@ class Images:
         self._images = list([
             Image(
                 no=no,
-                in_fp=os.path.join(in_base, in_dirname, in_filename_template % (no)),
-                out_fp=os.path.join(out_base, out_dirname, out_filename_template % (no))
+                in_fp=str(Path(in_base) / in_dirname / (in_filename_template % (no))),
+                out_fp=str(Path(out_base) / out_dirname / (out_filename_template % (no)))
             )
 
             for no in range(start, start + count)
@@ -137,8 +137,8 @@ class Images:
     #     if scene['task'].name == 'hr':
     #         Image(
     #             no=no,
-    #             in_fp=os.path.join(in_base, in_dirname, in_filename_template % (no)),
-    #             out_fp=os.path.join(out_base, out_dirname, out_filename_template % (no))
+    #             in_fp=str(Path(in_base) / in_dirname / (in_filename_template % (no))),
+    #             out_fp=str(Path(out_base) / out_dirname / (out_filename_template % (no)))
     #         )
 
     #         for no in range(scene['start'], scene['start'] + scene['count'])

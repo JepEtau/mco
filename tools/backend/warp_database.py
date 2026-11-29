@@ -4,6 +4,7 @@ from configparser import ConfigParser
 from copy import deepcopy
 from logger import log
 import os
+from pathlib import Path
 from pprint import pprint
 from utils.mco_types import Scene
 from typing import TYPE_CHECKING
@@ -166,12 +167,12 @@ class WarpDatabase:
             k_ed, k_ep, k_ch, src_scene_no = src_scene_key.split(':')
             # k = k_ch if k_ch in credit_chapter_keys() else k_ep
             k = k_ep
-            warp_fp = os.path.join(
-                db['common']['directories']['config'], k, f"{k}_warp.ini"
+            warp_fp = str(
+                Path(db['common']['directories']['config']) / k / f"{k}_warp.ini"
             )
 
             # Parse the file
-            if os.path.exists(warp_fp):
+            if Path(warp_fp).exists():
                 config_warp = ConfigParser(dict_type=OrderedDict)
                 config_warp.read(warp_fp)
             else:
