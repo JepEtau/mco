@@ -6,15 +6,20 @@ from pprint import pprint
 import re
 import sys
 from typing import Any, Literal
-
+from denc import (
+    VideoStream,
+    FieldOrder,
+    PIXEL_FORMATS,
+)
+from hytils import lightgrey, red
 from utils.logger import main_logger
-from utils.media import FieldOrder, FrameRate, VideoInfo
-from utils.p_print import *
-from utils.path_utils import absolute_path, get_extension
-from utils.pxl_fmt import PIXEL_FORMAT
 from utils.time_conversions import frame_to_sexagesimal
 from utils.tools import ffmpeg_exe, avs_dir, nnedi3_weights
-from parsers import db, calc_hash
+from parsers import (
+    db,
+    calc_hash,
+    directories
+)
 
 g_deint_algorithms = [
     'nnedi',
@@ -93,15 +98,14 @@ class QtgmcSettings:
 
 def get_template_script(k_ep: str, k_ed: str) -> str:
     # Find AviSynth+ template. Priorities: edition, episode, global
-    db_directories: dict[str, str] = db['common']['directories']
-    ep_db_dir: str = os.path.join(db_directories['config'], k_ep)
+    ep_db_dir: str = directories.config / k_ep
     template_script: str = ''
     for script in (
-        os.path.join(ep_db_dir, f"{k_ep}_{k_ed}_deint.avs"),
-        os.path.join(ep_db_dir, f"{k_ep}_deint.avs"),
-        os.path.join(db_directories['config'], f"deint.avs")
+        ep_db_dir / f"{k_ep}_{k_ed}_deint.avs",
+        ep_db_dir / f"{k_ep}_deint.avs",
+        directories.config / f"deint.avs"
     ):
-        if os.path.exists(script):
+        if script.is_file(follow_symlinks=True):
             template_script = script
             break
 
@@ -112,8 +116,8 @@ def get_template_script(k_ep: str, k_ed: str) -> str:
 
 
 def generate_avs_script(
-    in_video_info: VideoInfo,
-    out_video_info: VideoInfo,
+    in_video_info: VideoStream,
+    out_video_info: VideoStream,
     settings: QtgmcSettings
 ) -> Path | str:
     script = """
@@ -136,9 +140,10 @@ def generate_avs_script(
     vi = out_video_info
 
     field_order: str = ""
-    if in_video_info['field_order'] in (FieldOrder.TOP_FIELD_FIRST, FieldOrder.TOP_FIELD_BOTTOM):
+
+    if in_video_info.field_order in (FieldOrder.TOP_FIELD_FIRST, FieldOrder.TOP_FIELD_BOTTOM):
         field_order = "AssumeTFF()"
-    elif in_video_info['field_order'] in (FieldOrder.BOTTOM_FIELD_FIRST, FieldOrder.BOTTOM_FIELD_TOP):
+    elif in_video_info.field_order in (FieldOrder.BOTTOM_FIELD_FIRST, FieldOrder.BOTTOM_FIELD_TOP):
         field_order = "AssumeBFF()"
 
     trim: str = ""
@@ -184,8 +189,8 @@ def generate_avs_script(
         else ""
     )
 
-    if out_video_info['pix_fmt']:
-        v = PIXEL_FORMAT[in_video_info['pix_fmt']]
+    if out_video_info.pix_fmt:
+        v = PIXEL_FORMATS[in_video_info.pix_fmt]
     print(v)
     sys.exit()
     convert = "ConvertToRGB24"
@@ -199,14 +204,7 @@ def generate_avs_script(
         convert=convert
     )
 
-    script_filepath = absolute_path(
-            os.path.join(
-            os.path.dirname(os.path.realpath(__file__)),
-            os.pardir,
-            os.pardir,
-            "deinterlace.avs"
-        )
-    )
+    script_filepath = Path(__file__).resolve().parents[2] / "deinterlace.avs"
     with open(script_filepath, mode='w') as script_file:
         for line in script.split('\n'):
             script_file.write(f"{line.strip()}\n".replace("__t__", "    "))
@@ -218,17 +216,14 @@ def generate_avs_script(
 def create_ffmpeg_command(self) -> str:
     params = self.parameters
 
-    vi: VideoInfo = self.video_info()
-    in_filepath: str = absolute_path(vi['filepath'])
-    out_filepath: str = absolute_path(vi['out_filepath'])
-
+    vi: VideoStream = self.video_info()
     ffmpeg_command = [
         ffmpeg_exe,
         "-hide_banner",
         "-loglevel", "info",
         '-f', 'rawvideo',
-        '-i', in_filepath,
-        '-o', out_filepath
+        '-i', str(vi['filepath']),
+        '-o', str(vi['out_filepath'])
     ]
 
 
@@ -245,7 +240,7 @@ def create_ffmpeg_command(self) -> str:
         )
 
     # Output filepath
-    ffmpeg_command.append(out_filepath)
+    ffmpeg_command.append(str(vi['out_filepath']))
     if params.overwrite:
         ffmpeg_command.append('-y')
 
@@ -259,7 +254,7 @@ def create_ffmpeg_command(self) -> str:
 def generate_avs_script(
     in_script_filepath: str,
     out_script_filepath: str,
-    in_video_info: VideoInfo,
+    in_video_info: VideoStream,
     trim_start: int = 0,
     trim_count: int = -1,
 ) -> str:

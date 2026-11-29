@@ -4,10 +4,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from pprint import pprint
 from hytils import darkgrey
-from utils.path_utils import absolute_path
 from .db import directories
 from ._types import TASK_NAMES
-
+from denc import (
+    VideoCodec,
+    PixFmt,
+)
 
 
 @dataclass
@@ -21,11 +23,11 @@ class ColorSettings:
 
 @dataclass
 class VideoSettings:
-    codec: str
+    codec: VideoCodec
     codec_options: list[str]
     pix_fmt: str
     pad: int = 0
-    frame_rate: int = 0
+    frame_rate: float = 0
     size: tuple[int, int] | None = None
     metadata: dict[str, str] = field(default_factory=dict)
 
@@ -78,9 +80,9 @@ def parse_video_settings(verbose: bool = False) -> None:
         dbvs[task] = VideoSettings(
             size=size,
             frame_rate=common_settings['frame_rate'],
-            codec=vsettings.get('codec', ''),
+            codec=VideoCodec(vsettings['codec']),
             codec_options=options.split(' ') if options else [],
-            pix_fmt=vsettings.get('pix_fmt', ''),
+            pix_fmt=PixFmt(vsettings.get('pix_fmt', 'yuv420p')),
             pad=int(vsettings.get('pad', '0')),
         )
 

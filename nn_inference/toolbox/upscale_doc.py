@@ -12,20 +12,15 @@ import time
 
 import numpy as np
 
+from hytils import lightcyan
 from scene.consolidate import consolidate_scene
-from scene.filters import clean_fcomplex, get_ffmpeg_pad_filter
 from scene.src_scene import SrcScene
 from utils.mco_types import ChapterVideo, Scene
-from utils.mco_utils import ffmpeg_metadata
-from utils.media import (
-    extract_media_info_mco,
+from utils.media import extract_media_info_mco
+from denc import (
     vcodec_to_extension,
-    str_to_video_codec,
-    VideoInfo,
 )
-from utils.p_print import *
 from utils.path_utils import absolute_path, path_split
-from utils.pxl_fmt import PIXEL_FORMAT
 from utils.time_conversions import (
     FrameRate,
     frame_to_s,
@@ -214,7 +209,7 @@ def upscale_doc_scene(
             *ffmpeg_filter,
 
             "-pix_fmt", vsettings.pix_fmt,
-            "-vcodec", str_to_video_codec[vsettings.codec].value,
+            "-vcodec", vsettings.codec.value,
             *vsettings.codec_options,
             # *metadata,
             "-an",

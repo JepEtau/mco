@@ -1,5 +1,5 @@
-from dataclasses import dataclass
 import os
+from pathlib import Path
 from pprint import pprint
 import random
 import re
@@ -12,6 +12,7 @@ import signal
 import sys
 import time
 
+from hytils import lightcyan, red, yellow
 from utils.mco_utils import calculate_scene_frame_count, scene_id_str
 DVR_PLUGIN_LOADED = False
 from pydvr import (
@@ -38,6 +39,9 @@ try:
 except:
     pass
 
+from denc import (
+    VideoStream
+)
 from parsers import (
     Chapter,
     ep_key,
@@ -46,20 +50,12 @@ from parsers import (
     ProcessingTask,
     pprint_scene_mapping,
 )
-from utils.media import (
-    extract_media_info_mco,
-    VideoCodec,
-    str_to_video_codec,
-    VideoInfo,
-)
+from utils.media import extract_media_info_mco
 from scene.consolidate import consolidate_scene
 from utils.mco_types import Scene, ChapterVideo
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger
-from utils.p_print import *
-from utils.path_utils import (
-    path_split,
-)
+
 
 dvr = None
 
@@ -178,7 +174,7 @@ def main():
         print(f"\n<<<<<<<<<<<<<<<<<<<<< {k_ch} >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
 
     # Scenes to process: dict[in_fp: out_fp]
-    video_to_update_fp: dict[str, str] = {}
+    video_to_update_fp: dict[str, Path] = {}
 
     # Walk through target scenes
     scenes: list[Scene] = ch_video['scenes']
@@ -201,23 +197,23 @@ def main():
             pprint(scene)
             print(lightcyan("==============================================================================="))
 
-        in_video_fp: str = scene['task'].in_video_file
-        out_video_fp: str = scene['task'].video_file
+        in_video_fp: Path = scene['task'].in_video_file
+        out_video_fp: Path = scene['task'].video_file
 
         do_append: bool = False
-        if not os.path.exists(in_video_fp):
+        if not in_video_fp.exists():
             raise ValueError(red(f"Missing input file: {in_video_fp}"))
         if (
-            not os.path.exists(out_video_fp)
+            not out_video_fp.exists()
             or os.path.getmtime(in_video_fp) > os.path.getmtime(out_video_fp)
         ):
             do_append = True
 
         else:
             dst_frame_count: int = calculate_scene_frame_count(scene)
-            in_video_info: VideoInfo | None =  None
+            in_video_info: VideoStream | None =  None
             try:
-                in_video_info = extract_media_info_mco(in_video_fp)['video']
+                in_video_info = extract_media_info_mco(in_video_fp).video
                 print(f"  input video file: {in_video_info['frame_count']} frames")
                 if in_video_info['frame_count'] != dst_frame_count:
                     raise ValueError(f"Error: {scene_id}, input file has wrong number of frames")
@@ -225,9 +221,9 @@ def main():
                 raise ValueError(f"Error: {scene_id}, not valid input file")
 
             print(yellow(f"Scene to generate: {dst_frame_count} frames"))
-            out_video_info: VideoInfo | None =  None
+            out_video_info: VideoStream | None =  None
             try:
-                out_video_info = extract_media_info_mco(out_video_fp)['video']
+                out_video_info = extract_media_info_mco(out_video_fp).video
                 print(f"  output video file: {out_video_info['frame_count']} frames")
                 if out_video_info['frame_count'] != dst_frame_count:
                     do_append = True
@@ -267,13 +263,14 @@ def main():
         for item in timeline.video_track_items():
             in_video_fp: str = item.media_clip.filepath
             if in_video_fp in video_to_update_fp:
-                out_video_fp: str = video_to_update_fp[in_video_fp]
+                out_video_fp: Path = video_to_update_fp[in_video_fp]
                 print(f"Add {out_video_fp} to render queue: [{item.start_frame}..{item.last_frame}]")
                 try:
                     os.remove(out_video_fp)
                 except:
                     pass
-                out_dir, basename, _ = path_split(out_video_fp)
+                out_dir = out_video_fp.parent
+                basename = out_video_fp.stem
 
                 render.new_settings()
                 render.set_mark_range(item.start_frame, item.last_frame)

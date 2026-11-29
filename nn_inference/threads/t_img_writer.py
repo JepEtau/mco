@@ -5,11 +5,11 @@ from queue import Queue
 from threading import Event
 import torch
 from torch import Tensor
+from hytils import purple
 from nn_inference.resource_mgr import McoFrame, BaseThread
 from nn_inference.toolbox.dh_transfers import dtoh_transfer
 from utils.images_io import write_image
 from typing import Callable
-from utils.p_print import *
 from nn_inference.model_mgr import ModelManager
 from nnarchs import (
     tensor_to_img,

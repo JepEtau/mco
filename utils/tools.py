@@ -4,9 +4,7 @@ import sys
 from .path_utils import absolute_path
 from stat import S_IEXEC
 
-external_dir: str = absolute_path(
-    Path(__file__).resolve().parent.parent / "external"
-)
+external_dir: str = Path(__file__).resolve().parent.parent / "external"
 
 if not Path(external_dir).exists():
     os.makedirs(external_dir, exist_ok=True)
@@ -20,7 +18,7 @@ if sys.platform == "win32":
     ffprobe_exe = absolute_path(ffprobe_exe)
     ffmpeg_exe = absolute_path(ffmpeg_exe)
     mkvmerge_exe = r"C:\Program Files\MKVToolNix\mkvmerge.exe"
-    ml_model_dir = r"A:\ml_models"
+    ml_model_dir = Path(r"A:\ml_models").resolve()
 
 elif sys.platform == "linux":
     ffmpeg_exe = str(Path(external_dir) / "ffmpeg" / "ffmpeg")
@@ -38,14 +36,12 @@ elif sys.platform == "linux":
         pass
 
     mkvmerge_exe = "mkvmerge"
-    ml_model_dir = "~/ml_models"
+    ml_model_dir = Path("~/ml_models").resolve()
 
 else:
     sys.exit("[E] Platform/system not supported.")
 
 nnedi3_weights: str = "external/nnedi3/nnedi3_weights.bin"
-font_dir: str = str(Path(external_dir) / "fonts")
+font_dir: str = external_dir / "fonts"
+avs_dir = external_dir / "avs"
 
-avs_dir = str(Path(external_dir) / "avs")
-
-ml_model_dir = absolute_path(ml_model_dir)

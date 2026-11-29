@@ -2,7 +2,8 @@ import time
 import numpy as np
 import torch
 from torch import Tensor
-from utils.p_print import red
+
+from hytils import red
 
 
 def htod_transfer(

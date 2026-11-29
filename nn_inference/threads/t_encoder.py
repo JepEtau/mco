@@ -20,17 +20,13 @@ from nn_inference.model_mgr import ModelManager
 from nn_inference.resource_mgr import McoFrame, BaseThread
 from nn_inference.toolbox.filtering import get_encoder_ffmpeg_filters
 from processing.effects import apply_upscale_effects
-from scene.filters import do_watermark, get_ffmpeg_pad_filter, clean_fcomplex
+from scene.filters import get_ffmpeg_pad_filter, clean_fcomplex
 from scene.src_scene import SrcScene
 from utils.mco_types import McoFrame, Scene
 from utils.mco_utils import (
     ffmpeg_metadata,
     calculate_scene_frame_count,
 )
-from utils.media import str_to_video_codec
-from utils.p_print import *
-from utils.path_utils import path_split
-from utils.pxl_fmt import PIXEL_FORMAT
 from utils.tools import ffmpeg_exe
 from nnarchs import (
     is_cuda_available,

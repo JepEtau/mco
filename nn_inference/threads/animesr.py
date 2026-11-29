@@ -5,7 +5,6 @@ from typing import Literal
 import torch
 from nn_inference.model_mgr import ModelManager
 from nn_inference.resource_mgr import McoFrame, Singleton
-from utils.p_print import *
 from nnarchs import (
     NnModel,
 )

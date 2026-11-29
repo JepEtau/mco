@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 import gc
 import os
+from pathlib import Path
 from pprint import pprint
 import time
 from typing import Literal
 import numpy as np
 
+from hytils import lightcyan, red
 from nnarchs import (
     Hdtype,
     nnlib,
@@ -26,7 +28,6 @@ if is_tensorrt_available():
 
 
 import torch
-from utils.p_print import *
 
 from utils.path_utils import absolute_path, os_path_basename, path_split
 from utils.tools import ml_model_dir
@@ -48,7 +49,7 @@ def _nested_dict_set(d: dict, o: object, *keys) -> None:
 @dataclass
 class ModelInfo:
     name: str
-    path: str
+    path: Path
     dtype: Hdtype
     xprovider: Literal['cuda', 'trt']
     key: str = ""
@@ -148,25 +149,17 @@ class ModelManager:
         self._device = device
 
 
-    def register(
-        self,
-        model: str,
-    ) -> str | None:
+    def register(self, model: str) -> str | None:
         infos = model.split(':')
         name: str = infos[0]
-        path: str = absolute_path(os.path.join(ml_model_dir, name))
+        model_path: Path = ml_model_dir / name
         # Patch filename to facilitate tests
-        name = f"{name}"
-        path = f"{path}"
-        if (
-            (not name.endswith('.pth')
-            and not name.endswith('.safetensors')
-            )
-            and os.path.exists(f"{path}.pth")
-        ):
-            name = f"{name}.pth"
-            path = f"{path}.pth"
-        print(path)
+        if not name.endswith('.pth') and not name.endswith('.safetensors'):
+            for ext in ('.pth', '.safetensors'):
+                _mpath = ml_model_dir / f"{name}{ext}"
+                if _mpath.exists():
+                    model_path = _mpath
+                    break
 
         dtype: Idtype = 'fp16'
         if 'fp32' in infos[1:]:
@@ -189,8 +182,8 @@ class ModelManager:
 
         if _model is None:
             _model = ModelInfo(
-                name=os_path_basename(name),
-                path=path,
+                name=name,
+                path=model_path,
                 dtype=dtype,
                 xprovider=xprovider,
                 key=model_key,
@@ -199,14 +192,11 @@ class ModelManager:
             _nested_dict_set(self._models, _model, name, xprovider, dtype)
             self._models_by_keys[model_key] = self._models[name][xprovider][dtype]
 
-            print(lightcyan(f"Open model:"), f"{path}")
-            try:
-                _model.model = nnlib.open(
-                    path,
-                    device='cuda' if is_cuda_available() else 'cpu'
-                )
-            except:
-                raise ValueError(red(f"Failed opening {path}"))
+            print(lightcyan(f"Open model:"), f"{model_path}")
+            _model.model = nnlib.open(
+                model_path=model_path,
+                device='cuda' if is_cuda_available() else 'cpu'
+            )
 
             if _model.model.framework.type != NnFrameworkType.ONNX:
                 if xprovider == 'trt' and _model.model.arch.to_onnx is None:

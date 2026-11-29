@@ -1,15 +1,16 @@
 from dataclasses import dataclass
 import gc
-import logging
 import math
 from pprint import pprint
-import sys
 import time
-import numpy as np
 import torch
-from nn_inference.model_mgr import ModelManager
 
-from nn_inference.threads.t_progress import ProgressThread
+from denc import (
+    ProgressThread,
+    PIXEL_FORMATS,
+)
+from hytils import darkgrey
+from nn_inference.model_mgr import ModelManager
 from nn_inference.resource_mgr import ResourceManager
 from nn_inference.threads.t_cpu_decoder import CpuDecoderThread
 from nn_inference.threads.t_cpu_encoder import CpuEncoderThread
@@ -33,11 +34,7 @@ from nn_inference import (
 )
 from parsers import Filter
 from utils.mco_types import Scene
-from utils.p_print import *
-from utils.pxl_fmt import PIXEL_FORMAT
-from utils.mco_utils import (
-    calculate_scene_frame_count,
-)
+from utils.mco_utils import calculate_scene_frame_count
 
 
 @dataclass
@@ -173,7 +170,8 @@ class UpscalePipeline(object):
 
         # We can include all models because inpaint models have a scale of 1:1
         out_nbytes = math.prod(shape) * vi.img_shape[2]
-        if PIXEL_FORMAT[scene['task'].video_settings.pix_fmt]['bpp'] > 8:
+        pxl_fmt = scene['task'].video_settings.pix_fmt
+        if PIXEL_FORMATS[pxl_fmt]['bpp'] > 8:
             out_nbytes *= 2
         if out_nbytes > out_max_nbytes:
             out_max_nbytes = out_nbytes

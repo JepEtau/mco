@@ -5,7 +5,6 @@ from parsers import (
     DsrPatch,
 )
 from utils.mco_types import Scene
-from utils.p_print import red
 
 
 def generate_dsr_mask(

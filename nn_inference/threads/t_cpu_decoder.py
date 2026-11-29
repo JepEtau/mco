@@ -9,6 +9,7 @@ from threading import Event, Lock
 import time
 from typing import TYPE_CHECKING
 
+from hytils import lightgreen
 from nn_inference.threads.t_helpers import get_encoder_step_no, get_first_nnmodel_step_no
 from nn_inference.toolbox.cuda_filters import save_tensor_for_ccor_
 from nn_inference.toolbox.filtering import get_decoder_ffmpeg_filters
@@ -26,8 +27,6 @@ from nn_inference.resource_mgr import McoFrame, BaseThread
 from nn_inference.model_mgr import ModelManager
 
 from utils.mco_types import Scene, Inputs
-from utils.media import FShape
-from utils.p_print import *
 from utils.time_conversions import (
     FrameRate,
     frame_to_s,

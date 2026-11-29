@@ -9,23 +9,22 @@ from threading import Event
 import torch
 from typing import Callable
 
+from hytils import purple
+from denc import (
+    PIXEL_FORMATS,
+)
 from parsers import VideoSettings
 from nn_inference.resource_mgr import McoFrame, BaseThread
 from nn_inference.toolbox.filtering import get_encoder_ffmpeg_filters
 from processing.effects import apply_upscale_effects
-from processing.frame_cache import FrameCache
-from nnarchs import is_cuda_available
-from scene.filters import do_watermark, get_ffmpeg_pad_filter, clean_fcomplex
+from scene.filters import get_ffmpeg_pad_filter, clean_fcomplex
 from scene.src_scene import SrcScene
 from utils.mco_types import McoFrame, Scene
 from utils.mco_utils import (
     ffmpeg_metadata,
     calculate_scene_frame_count,
 )
-from utils.media import str_to_video_codec
-from utils.p_print import *
 from utils.path_utils import path_split
-from utils.pxl_fmt import PIXEL_FORMAT
 from utils.tools import ffmpeg_exe
 
 
@@ -99,11 +98,9 @@ class CpuEncoderThread(BaseThread):
 
                     src_scene: SrcScene = None
                     vsettings: VideoSettings = scene['task'].video_settings
-                    if vsettings.codec not in str_to_video_codec:
-                        sys.exit(red(f"{vsettings.codec} is not supported"))
 
                     # stdin pixel format
-                    if PIXEL_FORMAT[vsettings.pix_fmt]['bpp'] > 8:
+                    if PIXEL_FORMATS[vsettings.pix_fmt]['bpp'] > 8:
                         stdin_pixfmt = 'rgb48'
                         stdin_dtype = np.uint16
                         stdin_torch_dtype: torch.dtype = torch.uint16

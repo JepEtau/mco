@@ -8,7 +8,6 @@ from .color_correction import ColorCorrection
 from .darker_thinner import DarkerThinner
 
 from nn_inference.resource_mgr import McoFrame
-from utils.p_print import *
 
 
 def gaussian_noise_(

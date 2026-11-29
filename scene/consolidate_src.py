@@ -1,15 +1,12 @@
 from __future__ import annotations
 from copy import deepcopy
-import os
+from pathlib import Path
 from pprint import pprint
-import sys
 from typing import OrderedDict
 from processing.deint import calc_deint_hash, get_qtgmc_args, get_template_script
 
 from utils.mco_utils import get_scene_cache_dir
-from utils.p_print import *
 from utils.path_utils import absolute_path, path_split
-from utils.media import vcodec_to_extension
 from .filters import get_filters
 
 from typing import TYPE_CHECKING
@@ -23,7 +20,11 @@ from parsers import (
     VideoSettings,
     TaskName,
     scene_no_str,
-    get_ed_to_src_scene,
+    directories,
+    task_video_settings,
+)
+from denc import (
+    vcodec_to_extension
 )
 from utils.mco_types import Scene, Inputs
 
@@ -84,29 +85,23 @@ def consolidate_src_scene(
             else "watermark"
         )
 
-
     # Inputs
     scene['cache'] = get_scene_cache_dir(scene)
     scene['inputs'] = deepcopy(db[k_ep]['video'][k_ed][k_ch]['inputs'])
     scene_inputs: Inputs = scene['inputs']
-    scene_inputs.progressive().cache = db['common']['directories']['cache_progressive']
-
+    scene_inputs.progressive().cache = directories.cache.progressive
 
     # Set the progressive filepath
     basename: str = path_split(scene_inputs.interlaced.filepath)[1]
-    vsettings: VideoSettings = db['vsettings']['deinterlace']
+    vsettings: VideoSettings = task_video_settings['deinterlace']
     ext: str = vcodec_to_extension[vsettings.codec]
     filename: str = f"{basename}_{deint_hashcode}{ext}"
-    progressive_fp: str = os.path.join(
-        db['common']['directories']['cache_progressive'],
-        filename
-    )
+    progressive_fp: Path = directories.cache.progressive / filename
     scene_inputs.progressive().filepath = progressive_fp
 
     # Input video filepath
     if task_name in ('hr', 'upscale'):
         scene['task'].in_video_file = scene_inputs.progressive().filepath
-
 
     # Output video settings
     _vsettings_key: TaskName = (
@@ -117,7 +112,7 @@ def consolidate_src_scene(
     if compare:
         _vsettings_key = 'compare'
 
-    vsettings: VideoSettings = db['vsettings'].get(_vsettings_key, None)
+    vsettings: VideoSettings = task_video_settings.get(_vsettings_key, None)
     if vsettings is not None:
         scene['task'].video_settings = deepcopy(vsettings)
         vsettings = scene['task'].video_settings
@@ -125,10 +120,11 @@ def consolidate_src_scene(
         raise ValueError(f"VideoSettings not defined for task: {_vsettings_key}")
 
     # Output video filename
+    cache_path: Path
     if k_ch in ('g_debut', 'g_fin'):
-        cache_path: str = db[k_ch]['cache_path']
+        cache_path = db[k_ch]['cache_path']
     else:
-        cache_path: str = get_scene_cache_dir(scene, compare=compare)
+        cache_path = get_scene_cache_dir(scene, compare=compare)
 
     if task_name == 'lr':
         if compare:
@@ -148,12 +144,7 @@ def consolidate_src_scene(
         suffix += f"_{task_name}"
 
     ext: str = vcodec_to_extension[vsettings.codec]
-    scene['task'].video_file = absolute_path(
-        os.path.join(
-            cache_path,
-            f"{basename}{suffix}{ext}"
-        )
-    )
+    scene['task'].video_file = cache_path / f"{basename}{suffix}{ext}"
 
     if verbose:
         print(lightgreen("Consolidate scene:"))

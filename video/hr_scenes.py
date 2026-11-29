@@ -8,7 +8,11 @@ from pprint import pprint
 import time
 
 import torch
-from nn_inference.threads.t_progress import ProgressThread
+from denc import (
+    ProgressThread,
+    vcodec_to_extension,
+)
+from hytils import darkgrey, lightcyan, lightgreen, red, yellow
 from nn_inference.model_mgr import ModelManager
 from nn_inference.resource_mgr import ResourceManager
 from nn_inference.threads.t_decoder import VideoStreamInfo
@@ -32,8 +36,6 @@ from utils.mco_utils import (
     extract_media_info_mco,
     calculate_scene_frame_count,
 )
-from utils.media import vcodec_to_extension
-from utils.p_print import *
 from parsers import (
     db,
     Chapter,
@@ -44,6 +46,7 @@ from parsers import (
     Filter,
     calc_hash,
     VideoSettings,
+    task_video_settings,
 )
 from nn_inference import (
     nnlogger,
@@ -186,26 +189,7 @@ def upscale_scenes(
 
                     in_media_path = progressive_input.filepath
                     if in_media_path not in cached_video_info:
-                        in_video_info = extract_media_info_mco(in_media_path)['video']
-                        # Force output to rgb
-                        d_c_order = 'rgb'
-                        if in_video_info['bpp'] > 8:
-                            d_dtype = np.uint16
-                            pix_fmt = f"{d_c_order}48"
-                        else:
-                            d_dtype = np.uint8
-                            pix_fmt = f"{d_c_order}24"
-                        stdin_img_nbytes = math.prod(in_video_info['shape']) * np.dtype(d_dtype).itemsize
-
-                        cached_video_info[in_media_path] = VideoStreamInfo(
-                            img_dtype=d_dtype,
-                            img_c_order=d_c_order,
-                            img_shape=in_video_info['shape'],
-                            img_nbytes=stdin_img_nbytes,
-                            pix_fmt=pix_fmt,
-                            frame_rate=in_video_info['frame_rate_r'],
-                            metadata=in_video_info['metadata'],
-                        )
+                        cached_video_info[in_media_path] = extract_media_info_mco(in_media_path).video
                         scene['task'].video_settings.metadata.update(cached_video_info[in_media_path].metadata)
                     progressive_input.info = cached_video_info[in_media_path]
 
@@ -218,7 +202,7 @@ def upscale_scenes(
             else db[k_ep]['cache_path']
         )
 
-        ch_vsettings: VideoSettings = db['vsettings'][task_name]
+        ch_vsettings: VideoSettings = task_video_settings[task_name]
         ext: str = vcodec_to_extension[ch_vsettings.codec]
         ch_video['task'] = ProcessingTask(
             name=task_name,

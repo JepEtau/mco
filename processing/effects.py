@@ -1,23 +1,21 @@
 from enum import Enum
 import math
 import os
+from pathlib import Path
 import subprocess
-import sys
 from typing import Literal
 from warnings import warn
 import numpy as np
 import cv2
 from pprint import pprint
+from hytils import red
 from parsers._types import ProcessingTask
 from parsers.helpers import get_frame_rate
 from scene.consolidate import consolidate_scene
 from scene.src_scene import SrcScene
-from utils.images_io import load_image_fp32, write_image
-from utils.mco_utils import calculate_scene_frame_count
-from utils.media import VideoInfo, extract_media_info_mco, FShape
+from utils.images_io import load_image_fp32
+from utils.media import extract_media_info_mco
 from utils.np_dtypes import np_to_float32, np_to_uint16, np_to_uint8
-from utils.p_print import *
-from utils.logger import main_logger
 from utils.mco_types import McoFrame, Scene
 from PIL import Image
 from parsers import (
@@ -25,6 +23,7 @@ from parsers import (
     Effect,
     Effects,
     get_loop_nframes,
+    directories,
 )
 from utils.time_conversions import FrameRate, frame_to_s, frame_to_sexagesimal
 from utils.tools import ffmpeg_exe
@@ -34,12 +33,8 @@ cached_frame: McoFrame | None = None
 cached_overlay: McoFrame | None = None
 
 
-def title_filepath() -> str:
-    filepath: str = os.path.join(
-        db['common']['directories']['images'],
-        f"title_{db['common']['settings']['language']}.png"
-    )
-    return filepath
+def title_filepath() -> Path:
+    return directories.images / f"title_{db['common']['settings']['language']}.png"
 
 
 def apply_final_effects(

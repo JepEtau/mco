@@ -11,6 +11,7 @@ import torch
 from torch import Tensor
 from typing import TYPE_CHECKING
 
+from hytils import lightgreen, red
 from nn_inference.toolbox.cuda_filters import save_tensor_for_ccor_
 from nn_inference.toolbox.dh_transfers import (
     htod_transfer,
@@ -42,8 +43,6 @@ from nnarchs import (
 from nn_inference.model_mgr import ModelManager
 from nn_inference.resource_mgr import McoFrame, BaseThread
 from utils.mco_types import Scene, Inputs
-from utils.media import ChannelOrder, FShape
-from utils.p_print import *
 from utils.time_conversions import (
     FrameRate,
     frame_to_s,

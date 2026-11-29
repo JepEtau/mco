@@ -17,7 +17,6 @@ from .cv2_filters import (
     cv2_bilateral_,
     cv2_nlmeans_,
 )
-from utils.p_print import *
 from .gpu_resize import (
     gpu_resize_,
     gpu_resize_to_,

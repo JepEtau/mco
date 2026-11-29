@@ -4,7 +4,6 @@ import queue
 from queue import Queue
 from threading import Event
 from typing import Literal
-from utils.p_print import *
 
 from nn_inference.model_mgr import ModelManager
 from nn_inference.threads.torch_inference import perform_torch_inference

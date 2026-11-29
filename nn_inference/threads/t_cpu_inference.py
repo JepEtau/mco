@@ -8,8 +8,8 @@ from typing import Literal
 
 import cv2
 import numpy as np
+from hytils import blue
 from nn_inference.toolbox.cuda_filters import save_tensor_for_ccor_
-from utils.p_print import *
 
 from nn_inference.resource_mgr import McoFrame, BaseThread
 from nn_inference.threads.t_cpu_decoder import CpuDecoderThread

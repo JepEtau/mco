@@ -28,6 +28,7 @@ from parsers import (
     calc_hash,
     Effects,
     Effect,
+    task_video_settings,
 )
 from utils.mco_utils import get_scene_cache_dir
 from .src_scene import SrcScene
@@ -191,7 +192,7 @@ def consolidate_scene(
     elif task_name == 'cg':
         _task_name = 'tf'
 
-    in_vsettings: VideoSettings = db['vsettings'].get(_task_name, None)
+    in_vsettings: VideoSettings = task_video_settings.get(_task_name, None)
     if in_vsettings is not None:
         task.video_settings = deepcopy(in_vsettings)
         vsettings = task.video_settings
@@ -200,7 +201,7 @@ def consolidate_scene(
 
     # elif task_name_index > TASK_NAMES.index('upscale'):
     else:
-        task.video_settings = deepcopy(db['vsettings'].get(task_name, None))
+        task.video_settings = deepcopy(task_video_settings.get(task_name, None))
         task.video_settings.pad = 0
 
     # pprint(task)
@@ -309,12 +310,13 @@ def consolidate_scene(
         s_no_str: str = scene_no_str(scene)
 
         # Output video filename
+        cache_path: Path
         if k_ch in ('g_debut', 'g_fin'):
-            cache_path: str = db[k_ch]['cache_path']
+            cache_path = db[k_ch]['cache_path']
             basename = f"{k_ch}_{s_no_str}__{in_k_ed}_{in_k_ep}"
 
         else:
-            cache_path: str = db[k_ep]['cache_path']
+            cache_path = db[k_ep]['cache_path']
             basename = f"{k_ep}_{k_ch}_{s_no_str}__{in_k_ed}"
 
         suffix: str = ""
@@ -354,8 +356,8 @@ def consolidate_scene(
         if task_name == 'upscale':
             cache_path = cache_path / f"{task_name}"
             if k_ch not in credit_chapter_keys():
-                cache_path = os.path.join(cache_path, f"{scene['dst']['k_ch']}")
-            task.video_file = os.path.join(cache_path, f"{basename}{suffix}{ext}")
+                cache_path = cache_path / f"{scene['dst']['k_ch']}"
+            task.video_file = cache_path / f"{basename}{suffix}{ext}"
 
 
         # Input video file
@@ -376,22 +378,17 @@ def consolidate_scene(
             # Input basename/cache
             #   use the src cache for prec/asuivre
             cache_path = scene['cache']
-
-            task.in_video_file = os.path.join(
-                cache_path,
-                f"{prev_task_name}",
-                f"{basename}_{suffix}{prev_task_name}{in_ext}"
-            )
+            task.in_video_file = cache_path / f"{prev_task_name}" / f"{basename}_{suffix}{prev_task_name}{in_ext}"
 
             # Add fallback input video filename bc some tasks may be not processed
             task.fallback_in_video_files = {
-                'hr': os.path.join(cache_path, f"hr", f"{basename}_hr{in_ext}"),
-                'st': os.path.join(cache_path, f"st", f"{basename}_hr_st{in_ext}"),
-                'tf': os.path.join(cache_path, f"tf", f"{basename}_tf{in_ext}"),
+                'hr': cache_path / "hr" / f"{basename}_hr{in_ext}",
+                'st': cache_path / "st" / f"{basename}_hr_st{in_ext}",
+                'tf': cache_path / "tf" / f"{basename}_tf{in_ext}",
             }
 
-            in_video_fp: str = task.in_video_file
-            if not os.path.exists(in_video_fp) and task_name not in ('cg', ):
+            in_video_fp = task.in_video_file
+            if not in_video_fp.exists() and task_name not in ('cg', ):
                 for i in range(
                     TASK_NAMES.index(task.name),
                     TASK_NAMES.index('hr') - 1,
@@ -404,7 +401,7 @@ def consolidate_scene(
                     if _task_name not in task.fallback_in_video_files:
                         continue
                     in_video_fp = task.fallback_in_video_files[_task_name]
-                    if _task_name == 'hr' or os.path.exists(in_video_fp):
+                    if _task_name == 'hr' or in_video_fp.exists():
                         break
                 task.in_video_file = in_video_fp
 

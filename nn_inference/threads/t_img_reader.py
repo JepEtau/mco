@@ -6,12 +6,12 @@ from threading import Event, Lock
 import time
 from typing import Any, TypedDict
 import torch
+from hytils import lightgreen
 from nnarchs import (
     flip_r_b_channels,
     to_nchw,
 )
 from ..resource_mgr import McoFrame, BaseThread
-from utils.p_print import *
 from utils.images_io import load_image
 
 
