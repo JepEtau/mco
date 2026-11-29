@@ -1,9 +1,9 @@
 from __future__ import annotations
-from ._db import db
-
+from .db import db
+from .video_settings import task_video_settings
 
 def get_frame_rate() -> float:
-    return float(db['vsettings']['common']['frame_rate'])
+    return float(task_video_settings['final'].frame_rate)
 
 
 def nested_dict_set(d: dict, keys: tuple[str], o: object) -> None:

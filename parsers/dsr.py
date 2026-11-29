@@ -2,18 +2,16 @@ from __future__ import annotations
 import configparser
 from dataclasses import dataclass, field
 from hashlib import md5
-import json
-import os
 from pathlib import Path
 from pprint import pprint
 from PySide6.QtWidgets import QGraphicsEllipseItem
 import re
 from typing import Literal, TYPE_CHECKING, Self
 
+from hytils import blue, lightcyan, lightgrey, yellow
+
 from .hash import calc_hash
-from utils.p_print import *
-from utils.path_utils import absolute_path
-from ._db import db
+from .db import db, directories
 from ._keys import all_chapter_keys
 from .scenes import get_scene_from_frame_no
 from .filters import parser_strip
@@ -220,14 +218,8 @@ def parse_dsr_file(k_ep_or_g: str, verbose: bool = False):
         print(lightgrey(f"parse_dsr_file: {k_ep_or_g}"))
 
     # Open configuration file
-    filepath = absolute_path(
-        Path(
-            db['common']['directories']['config'],
-            k_ep_or_g,
-            f"{k_ep_or_g}_dsr.ini"
-        )
-    )
-    if not Path(filepath).exists():
+    filepath = directories.config / k_ep_or_g / f"{k_ep_or_g}_dsr.ini"
+    if not filepath.exists():
         return
 
     if verbose:

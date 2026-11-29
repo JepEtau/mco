@@ -1,12 +1,8 @@
 from __future__ import annotations
-from copy import deepcopy
-import os
-from pprint import pprint
+from pathlib import Path
 import re
-import sys
-from warnings import warn
+from hytils import lightcyan
 from utils.mco_types import Scene
-from utils.media import vcodec_to_extension
 from parsers import (
     db,
     VideoSettings,
@@ -17,8 +13,7 @@ from parsers import (
     parse_target_chapter,
     Chapter,
 )
-from utils.p_print import *
-from utils.path_utils import absolute_path
+from denc import vcodec_to_extension
 
 # Task order:
 #   initial -> hr -> cg -> final
@@ -97,18 +92,10 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
     suffix = get_upscale_suffix(scene=scene, compare=compare)
 
     # Cache path, in/out files
-    in_cache_doc: str = os.path.abspath(
-        os.path.join(
-            db['common']['directories']['cache_doc'],
-            os.pardir,
-            k_ch,
-            k_ep
-        )
-    )
+    in_cache_doc: Path = db['common']['directories']['cache_doc'].parent / k_ch / k_ep
     out_cache_doc = in_cache_doc
     in_basename: str = f"{k_ep}_{k_ch}_{s_no_str}__{primary_src_scene['k_ed_ep_ch_no'][0]}"
     out_basename = in_basename
-
 
     # Specific to g_doc (asuivre should follow the same way)
     if scene['dst']['k_ch'] == 'g_doc':
@@ -117,20 +104,12 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
         out_basename = in_basename
 
         # Cache path
-        in_cache_doc = os.path.abspath(os.path.join(in_cache_doc, os.pardir))
+        in_cache_doc = in_cache_doc.parent
         out_cache_doc = in_cache_doc
         if task_name in ('sim_lr', 'final'):
-            out_cache_doc: str = os.path.abspath(
-                os.path.join(
-                    db['common']['directories']['cache_doc'],
-                    os.pardir,
-                    k_ch
-                )
-            )
+            out_cache_doc: Path = db['common']['directories']['cache_doc'].parent / k_ch
             _k_ed, _k_ep, _k_ch, _no = primary_src_scene['k_ed_ep_ch_no']
             out_basename: str = f"{k_ep}_{k_ch}_{s_no_str}__{_k_ed}"
-
-
 
     # Input file for this task
     prev_task_name: TaskName = _doc_previous_task[task_name]
@@ -147,12 +126,7 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
         if task_name not in ('upscale', 'hr')
         else ""
     )
-    task.in_video_file = os.path.join(
-        in_cache_doc,
-        f"{prev_task_name}",
-        f"{in_basename}{suffix}{in_ext}"
-    )
-
+    task.in_video_file = in_cache_doc / f"{prev_task_name}" / f"{in_basename}{suffix}{in_ext}"
 
     # Output file
     suffix = "hr_" if task_name == 'cg' else ""
@@ -164,29 +138,18 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
         if 'mco_doc' in scene_filters['hr'].sequence:
             suffix2 += f"_tpz"
 
-    task.video_file = absolute_path(
-        os.path.join(
-            out_cache_doc,
-            task_name,
-            f"{out_basename}_{suffix}{task_name}{suffix2}{ext}"
-        )
-    )
+    task.video_file = out_cache_doc / task_name / f"{out_basename}_{suffix}{task_name}{suffix2}{ext}"
 
     if scene['dst']['k_ch'] == 'g_doc' and task_name == 'final':
-        task.video_file = absolute_path(
-            os.path.join(
-                db['common']['directories']['cache_doc'],
-                os.pardir,
-                k_ch,
-                task_name,
-                f"{out_basename}_{suffix}{task_name}{ext}"
-            )
+        task.video_file = (
+            db['common']['directories']['cache_doc'].parent
+            / k_ch / task_name / f"{out_basename}_{suffix}{task_name}{ext}"
         )
 
         # Fallback to tf if not mco_doc
         if not 'mco_doc' in scene_filters['hr'].sequence:
-            task.fallback_in_video_files['tf'] = task.in_video_file.replace("_hr_", "_tf_")
-            if not os.path.exists(task.in_video_file):
+            task.fallback_in_video_files['tf'] = Path(str(task.in_video_file.replace("_hr_", "_tf_")))
+            if not task.in_video_file.exists():
                 task.in_video_file = task.fallback_in_video_files['tf']
 
 
@@ -219,11 +182,7 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
 
 
     # Cache path, in/out files
-    in_cache_doc: str = os.path.abspath(
-        os.path.join(
-            db['common']['directories']['cache_doc'], os.pardir, k_ch_dst, k_ep_dst
-        )
-    )
+    in_cache_doc: Path = db['common']['directories']['cache_doc'].parent / k_ch_dst / k_ep_dst
     out_cache_doc = in_cache_doc
     in_basename: str = f"{k_ep_dst}_{k_ch_dst}_{s_no_str}__{primary_src_scene['k_ed_ep_ch_no'][0]}"
     out_basename = in_basename
@@ -236,13 +195,11 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
         out_basename = in_basename
 
         # Cache path
-        in_cache_doc = os.path.abspath(os.path.join(in_cache_doc, os.pardir))
+        in_cache_doc = in_cache_doc.parent
         out_cache_doc = in_cache_doc
         if task_name in ('final', 'sim_lr'):
-            out_cache_doc: str = os.path.abspath(
-                os.path.join(
-                    db['common']['directories']['cache_doc'], os.pardir, k_ch_dst, k_ep_dst
-                )
+            out_cache_doc: Path = (
+                db['common']['directories']['cache_doc'].parent / k_ch_dst / k_ep_dst
             )
             _k_ed, _k_ep, _k_ch, _no = primary_src_scene['k_ed_ep_ch_no']
             out_basename: str = f"{k_ep_dst}_{k_ch_dst}_{s_no_str}__{_k_ed}"
@@ -253,10 +210,8 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
     suffix = "hr_" if task_name in ('final', ) else ""
     in_vsettings: VideoSettings = db['vsettings']['hr']
     in_ext: str = vcodec_to_extension[in_vsettings.codec]
-    task.in_video_file = os.path.join(
-        in_cache_doc,
-        f"{prev_task_name}",
-        f"{in_basename}_{suffix}{prev_task_name}{in_ext}"
+    task.in_video_file = (
+        in_cache_doc / f"{prev_task_name}" / f"{in_basename}_{suffix}{prev_task_name}{in_ext}"
     )
 
 
@@ -264,29 +219,16 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
     suffix = "hr_" if task_name == 'cg' else ""
     ext: str = vcodec_to_extension[vsettings.codec]
 
-    task.video_file = absolute_path(
-        os.path.join(
-            out_cache_doc,
-            task_name,
-            f"{out_basename}_{suffix}{task_name}{ext}"
-        )
-    )
+    task.video_file = out_cache_doc / task_name / f"{out_basename}_{suffix}{task_name}{ext}"
 
     # Store the g_asuivre of all episodes in the same directory
     if (
         k_ch_dst == 'g_asuivre'
         and task_name in ('sim_lr', 'final',)
     ):
-        task.video_file = absolute_path(
-            os.path.join(
-                db['common']['directories']['cache_doc'],
-                os.pardir,
-                k_ch_dst,
-                task_name,
-                f"{out_basename}_{suffix}{task_name}{ext}"
-            )
+        task.video_file = (
+            db['common']['directories']['cache_doc'].parent / k_ch_dst / task_name / f"{out_basename}_{suffix}{task_name}{ext}"
         )
-    # No fallback
 
 
 
@@ -364,13 +306,11 @@ def set_prec_asuivre_filepath_(scene: Scene, compare: bool = False) -> None:
     if task_name == 'final' and lang != 'fr':
         suffix += f"_{lang}"
 
-    task.video_file = absolute_path(
-        os.path.join(out_cache_path, f"{task_name}", f"{out_basename}{suffix}{ext}")
-    )
+    task.video_file = out_cache_path / f"{task_name}" / f"{out_basename}{suffix}{ext}"
     if task_name == 'upscale':
-        cache_path: str = absolute_path(os.path.join(out_cache_path, f"{task_name}"))
-        cache_path = os.path.join(cache_path, f"{scene['dst']['k_ch']}")
-        task.video_file = os.path.join(cache_path, f"{out_basename}{suffix}{ext}")
+        cache_path: Path = out_cache_path / f"{task_name}"
+        cache_path = cache_path / f"{scene['dst']['k_ch']}"
+        task.video_file = cache_path / f"{out_basename}{suffix}{ext}"
 
 
     # Input video file
@@ -389,21 +329,19 @@ def set_prec_asuivre_filepath_(scene: Scene, compare: bool = False) -> None:
         in_ext: str = vcodec_to_extension[in_vsettings.codec]
 
         # Input basename/cache
-        task.in_video_file = os.path.join(
-            in_cache_path,
-            f"{prev_task_name}",
-            f"{in_basename}_{suffix}{prev_task_name}{in_ext}"
+        task.in_video_file = (
+            in_cache_path / f"{prev_task_name}" / f"{in_basename}_{suffix}{prev_task_name}{in_ext}"
         )
 
         # Add fallback input video filename bc some tasks may be not processed
         task.fallback_in_video_files = {
-            'hr': os.path.join(in_cache_path, f"hr", f"{in_basename}_hr{in_ext}"),
-            'st': os.path.join(in_cache_path, f"st", f"{in_basename}_hr_st{in_ext}"),
-            'tf': os.path.join(in_cache_path, f"tf", f"{in_basename}_tf{in_ext}"),
+            'hr': in_cache_path / f"hr" / f"{in_basename}_hr{in_ext}",
+            'st': in_cache_path / f"st" / f"{in_basename}_hr_st{in_ext}",
+            'tf': in_cache_path / f"tf" / f"{in_basename}_tf{in_ext}",
         }
 
-        in_video_fp: str = task.in_video_file
-        if not os.path.exists(in_video_fp) and task_name not in ('cg', ):
+        in_video_fp: Path = task.in_video_file
+        if not in_video_fp.exists() and task_name not in ('cg', ):
             for i in range(
                 TASK_NAMES.index(task.name),
                 TASK_NAMES.index('hr') - 1,
@@ -416,6 +354,6 @@ def set_prec_asuivre_filepath_(scene: Scene, compare: bool = False) -> None:
                 if _task_name not in task.fallback_in_video_files:
                     continue
                 in_video_fp = task.fallback_in_video_files[_task_name]
-                if _task_name == 'hr' or os.path.exists(in_video_fp):
+                if _task_name == 'hr' or in_video_fp.exists():
                     break
             task.in_video_file = in_video_fp

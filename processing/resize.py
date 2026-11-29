@@ -4,12 +4,6 @@ import cv2
 import numpy as np
 from PIL import Image
 from utils.np_dtypes import np_to_float32
-from utils.p_print import *
-# from .image.np_dtypes import (
-#     np_to_float16,
-#     np_to_uint8,
-#     np_to_float32
-# )
 
 
 LibavResizeAlgorithm: dict = {
@@ -119,18 +113,3 @@ def pillow_resize(
         return np_to_float32(cv2.merge(o_ch))
 
 
-
-def libav_resize(
-    img: np.ndarray,
-    out_w: int,
-    out_h: int,
-    interpolation: str | int
-) -> np.ndarray:
-    # vframe = VideoFrame.from_ndarray(np_to_uint16(img), format='rgb48be')
-    vframe = VideoFrame.from_ndarray(img, format='gbrpf32le')
-    vframe = vframe.reformat(
-        out_w,
-        out_h,
-        interpolation=interpolation
-    )
-    return vframe.to_ndarray(format='gbrpf32le')

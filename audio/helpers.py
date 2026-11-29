@@ -1,21 +1,19 @@
-import os
 from pathlib import Path
 import numpy as np
 import soundfile as sf
 from scipy.io import wavfile
 import subprocess
 import time
+from hytils import lightgreen, lightgrey
 from parsers import (
     db,
     logger,
     ep_key,
     get_frame_rate,
-    Chapter,
 )
-from utils.p_print import *
 
 
-def read_audio(filepath: str) -> tuple[int, int, np.ndarray, float]:
+def read_audio(filepath: Path) -> tuple[int, int, np.ndarray, float]:
     logger.debug(lightgreen(f"{__name__}: {filepath}"))
 
     sample_rate, audio_buffer = wavfile.read(filepath)
@@ -45,7 +43,7 @@ def read_audio(filepath: str) -> tuple[int, int, np.ndarray, float]:
 
 
 def write_audio(
-    filepath: str,
+    filepath: Path,
     stereo_channels: np.ndarray,
     sample_rate = 48000
 ) -> None:
@@ -82,7 +80,7 @@ def run_ffmpeg_command(command: list[str]) -> bool:
 def get_output_filepath(
     episode: str | int | None = None,
     chapter: str | None = None,
-) -> tuple[str, str]:
+) -> tuple[str, Path]:
     k_ep_or_ch: str = ''
     if chapter in ('g_debut', 'g_fin') or episode is None:
         k_ep_or_ch = chapter
@@ -94,15 +92,13 @@ def get_output_filepath(
     db_audio = db[k_ep_or_ch]['audio']
 
     # Working dir, maybe customized
-    out_directory = str(Path(db['common']['directories']['audio']))
-
-    # Create the audio directory
-    os.makedirs(out_directory, exist_ok=True)
+    out_directory: Path = db['common']['directories']['audio']
+    out_directory.mkdir(parents=True, exist_ok=True)
 
     # Output filename
     suffix = f"_{db_audio['lang']}" if db_audio['lang'] != 'fr' else ''
     out_filename = f"{k_ep_or_ch}_audio{suffix}.{db['common']['settings']['audio_format']}"
-    out_filepath = str(Path(out_directory) / out_filename)
+    out_filepath = out_directory / out_filename
 
     logger.debug(f"  {k_ep_or_ch}, {out_filepath}")
     return k_ep_or_ch, out_filepath

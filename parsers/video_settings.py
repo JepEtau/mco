@@ -1,15 +1,11 @@
 from __future__ import annotations
 from configparser import ConfigParser
 from dataclasses import dataclass, field
-import os
 from pathlib import Path
 from pprint import pprint
-from utils.p_print import *
+from hytils import darkgrey
 from utils.path_utils import absolute_path
-from ._db import (
-    db,
-    database_path,
-)
+from .db import directories
 from ._types import TASK_NAMES
 
 
@@ -35,33 +31,26 @@ class VideoSettings:
 
 
 
-
 def parse_video_settings(verbose: bool = False) -> None:
     if verbose:
         print(darkgrey("[I] parse_video_settings"))
 
-    # Get configuration file's directories
-    vsettings_fp = absolute_path(
-        Path(database_path) / "video_settings.ini"
-    )
-
     # Video settings
-    db['vsettings'] = {}
-    dbvs: dict = db['vsettings']
+    dbvs: dict = {}
 
     # Parse the file
     config = ConfigParser()
-    config.read(vsettings_fp)
+    config.read(directories.config / "video_settings.ini")
 
     # common
     k_section: str = 'common'
-    dbvs[k_section] = {}
+    common_settings = {}
     for option in config.options(k_section):
         v = config.get(k_section, option)
         try:
-            dbvs[k_section][option] = int(v)
+            common_settings[option] = int(v)
         except:
-            dbvs[k_section][option] = v
+            common_settings[option] = v
 
     # For each task...
     for task in TASK_NAMES:
@@ -88,12 +77,15 @@ def parse_video_settings(verbose: bool = False) -> None:
         # add to the database
         dbvs[task] = VideoSettings(
             size=size,
-            frame_rate=dbvs['common']['frame_rate'],
+            frame_rate=common_settings['frame_rate'],
             codec=vsettings.get('codec', ''),
             codec_options=options.split(' ') if options else [],
             pix_fmt=vsettings.get('pix_fmt', ''),
             pad=int(vsettings.get('pad', '0')),
         )
 
-    if verbose:
-        pprint(db['vsettings'])
+    return dbvs
+
+
+task_video_settings: dict[str, VideoSettings] = parse_video_settings()
+pprint(task_video_settings)

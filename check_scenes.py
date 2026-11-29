@@ -1,13 +1,12 @@
 from argparse import ArgumentParser
 import gc
 import logging
-import os
-from pprint import pprint
+from pathlib import Path
 import signal
 import sys
+from hytils import red
 from parsers import (
     Chapter,
-    db,
     ep_key,
     parse_database,
     TaskName,
@@ -18,9 +17,8 @@ from scene.consolidate import consolidate_scene
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
 from utils.mco_types import ChapterVideo, Scene
-from utils.mco_utils import calculate_scene_frame_count, is_up_to_date
+from utils.mco_utils import calculate_scene_frame_count
 from utils.media import extract_media_info_mco
-from utils.p_print import *
 try:
     import winsound
 except ImportError:
@@ -75,8 +73,8 @@ def main():
         consolidate_scene(scene, task_name=task_name)
 
         # Out vidoe file
-        out_video_fp: str = scene['task'].video_file
-        if not os.path.isfile(out_video_fp):
+        out_video_fp: Path = scene['task'].video_file
+        if not out_video_fp.exist():
             print(red(f"scene no. {scene['no']}: missing file: {out_video_fp}"))
             continue
 

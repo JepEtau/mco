@@ -1,4 +1,6 @@
-from ._db import db
+from .db import db, directories
+from .video_settings import task_video_settings
+
 from .database import (
     parse_database,
     get_dependencies,
@@ -57,8 +59,6 @@ from .geometry import (
     ChapterGeometry,
     SceneGeometry,
     DetectInnerRectParams,
-    FINAL_HEIGHT,
-    FINAL_WIDTH,
 )
 
 from .warp import (
@@ -78,7 +78,7 @@ from .scenes import (
     scene_key,
 )
 
-from .vsettings import (
+from .video_settings import (
     VideoSettings,
     ColorSettings,
 )
@@ -105,6 +105,8 @@ from .prec_asuivre_target import (
 
 __all__ = [
     "db",
+    "directories",
+    "task_video_settings",
     "clean_ffmpeg_filter",
     "logger",
     "parse_database",

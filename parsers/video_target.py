@@ -1,14 +1,11 @@
 from __future__ import annotations
 from configparser import ConfigParser
-from pprint import pprint
 import re
 import sys
-from warnings import warn
 
+from hytils import lightgreen, lightgrey, red
 from utils.mco_types import ChapterVideo,  Scene, VideoSrc
 from ._keys import (
-    ep_key,
-    all_chapter_keys,
     non_credit_chapter_keys,
     main_chapter_keys,
     Chapter,
@@ -19,8 +16,7 @@ from .helpers import (
     nested_dict_set,
 )
 from .logger import logger
-from utils.p_print import *
-from ._db import db
+from .db import db
 from .geometry import ChapterGeometry
 
 
@@ -84,7 +80,6 @@ def create_ch_target_video(k_ep: str, k_ch: str) -> None:
 
 
 def parse_video_target(
-    db,
     k_ep: str,
     config: ConfigParser,
     k_section,

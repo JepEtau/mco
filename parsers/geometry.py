@@ -1,22 +1,17 @@
 from __future__ import annotations
-from copy import deepcopy
 from dataclasses import dataclass, field
 import re
-import sys
 import configparser
-import os
 from pathlib import Path
 from pprint import pprint
-from typing import Any
 
+from hytils import lightgreen, red
 from scene.src_scene import SrcScene
-from utils.p_print import *
-from utils.mco_types import ChapterVideo, Scene
-from utils.path_utils import absolute_path
+from utils.mco_types import ChapterVideo
 
 from ._keys import all_chapter_keys
 from .logger import logger
-from ._db import db
+from .db import db, directories
 from .hash import calc_hash
 
 from processing.resize_to_4_3 import (
@@ -24,14 +19,13 @@ from processing.resize_to_4_3 import (
     TransformationValues,
     calculate_transformation_values,
 )
-
-FINAL_HEIGHT: int = 1080
-FINAL_WIDTH: int = int(FINAL_HEIGHT * 4 / 3)
+from .video_settings import task_video_settings
 
 
 @dataclass
 class ChapterGeometry:
     width: int = 1440
+
 
 
 @dataclass(slots=True)
@@ -41,7 +35,6 @@ class DetectInnerRectParams:
     erode_kernel: int = 5
     erode_iterations: int = 1
     do_add_borders: bool = True
-
 
 
 
@@ -66,6 +59,7 @@ class SceneGeometry:
         self._defined: bool = False
         self._in_size: tuple[int, int] | None = None
         self.transformation: TransformationValues | None = None
+        self.final_width, self.final_height = task_video_settings['final'].size
 
 
     @property
@@ -93,7 +87,7 @@ class SceneGeometry:
         # Maximum width this scene can have. Width of the resized crop rectangle
         c_t, c_b, c_l, c_r = self.get_crop()
         c_h, c_w = self._in_size[0] - (c_t + c_b), self._in_size[1] - (c_l + c_r)
-        return int(c_w * FINAL_HEIGHT / c_h)
+        return int(c_w * self.final_height / c_h)
 
 
     def set_in_size(self, in_size: tuple[int, int]) -> None:
@@ -107,7 +101,7 @@ class SceneGeometry:
             crop=self.get_crop(),
             keep_ratio=self.keep_ratio,
             fit_to_width=self.fit_to_width,
-            final_height=FINAL_HEIGHT,
+            final_height=self.final_height,
             scene_width=self.chapter.width if ch_width is None else ch_width,
         )
 
@@ -119,7 +113,7 @@ class SceneGeometry:
             self.transformation = calculate_transformation_values(
                 in_w=self._in_size[1],
                 in_h=self._in_size[0],
-                out_w=FINAL_WIDTH,
+                out_w=self.final_width,
                 params=to_43_params,
                 verbose=False
             )
@@ -175,23 +169,12 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
         # raise ValueError(f"k_ep_or_g: {k_ep_or_g}, k_ch: {k_ch}")
         ch_video = db[k_ep_or_g]['video']['target'][k_ch]
         _k_ed, _k_ep, _k_ch, _ = ch_video['scenes'][0]['src'].primary_scene()['k_ed_ep_ch_no']
-        filepath = absolute_path(
-            Path(
-                db['common']['directories']['config'],
-                _k_ep,
-                f"{_k_ep}_geometry.ini"
-            )
-        )
-    else:
-        filepath = absolute_path(
-            Path(
-                db['common']['directories']['config'],
-                k_ep_or_g,
-                f"{k_ep_or_g}_geometry.ini"
-            )
-        )
+        filepath = directories.config / _k_ep / f"{_k_ep}_geometry.ini"
 
-    if not Path(filepath).exists():
+    else:
+        filepath = directories.config / k_ep_or_g / f"{k_ep_or_g}_geometry.ini"
+
+    if not filepath.exists():
         return
 
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 from copy import deepcopy
 from pprint import pprint
 import sys
-from utils.p_print import *
+from hytils import orange, red, yellow
 from parsers import (
     db,
     scene_key,

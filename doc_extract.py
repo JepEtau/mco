@@ -115,7 +115,7 @@ def main():
     consolidate_src_scene(scene=scene)
 
     # Input
-    in_video_path: str = absolute_path(scene['inputs'].progressive().filepath)
+    in_video_path: str = scene['inputs'].progressive().filepath
     vsettings: VideoSettings = db['vsettings']['initial']
 
     # Output video filename

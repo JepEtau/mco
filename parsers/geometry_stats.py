@@ -2,19 +2,20 @@ from __future__ import annotations
 from pprint import pprint
 from typing import TYPE_CHECKING
 from warnings import warn
-
 import numpy as np
 
+import denc
+from denc import MediaStream, VideoStream
+from hytils import red
 from processing.resize_to_4_3 import TransformationValues
-from utils.media import VideoInfo, extract_media_info_mco
-from utils.p_print import *
 
 from .geometry import SceneGeometry
-from ._db import db
+from .db import db
 
 if TYPE_CHECKING:
     from utils.mco_types import Scene
-    from .vsettings import VideoSettings
+    from .video_settings import VideoSettings
+
 
 
 class SceneGeometryStat:
@@ -119,7 +120,8 @@ class ChGeometryStats:
             pprint(scene)
         if fp not in self._sizes.keys():
             try:
-                in_vi: VideoInfo = extract_media_info_mco(fp)['video']
+                file_media: MediaStream = denc.open(fp)
+                in_vi: VideoStream = file_media.video
             except:
                 warn(red(f"Failed opening {fp}"))
                 # raise

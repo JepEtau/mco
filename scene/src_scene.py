@@ -1,14 +1,13 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
-from pprint import pprint
 from typing import Any
+from hytils import red
 from utils.mco_types import Scene
 from parsers import (
     db,
 )
 from typing import TYPE_CHECKING
 
-from utils.p_print import *
 if TYPE_CHECKING:
     from parsers import (
         TaskName,
@@ -444,7 +443,7 @@ class SrcScenes:
         for s in self._scenes:
             if 'warp' in s.in_scene and len(s.in_scene['warp'].keys()) > 0:
                 warps: dict[int, Warp] = s.in_scene['warp']
-                hashes = ','.join([f"{k}:{v}" for k, v in warps.items()])                
+                hashes = ','.join([f"{k}:{v}" for k, v in warps.items()])
         return hashes
 
 

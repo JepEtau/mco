@@ -1,12 +1,10 @@
 from configparser import ConfigParser
-import os
 from pathlib import Path
 from pprint import pprint
 import re
 
-from utils.path_utils import absolute_path
-from utils.p_print import *
-from ._db import db
+from hytils import darkgrey, lightcyan, red, yellow
+from .db import db, directories
 from .effects import (
     Effects,
     Effect,
@@ -35,14 +33,8 @@ def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> Non
 
     # Open configuration file
     k_ep_or_g: str = k_ch if k_ch in credit_chapter_keys() else k_ep
-    filepath = absolute_path(
-        Path(
-            db['common']['directories']['config'],
-            k_ep_or_g,
-            f"{k_ep_or_g}_loop.ini"
-        )
-    )
-    if not Path(filepath).exists():
+    filepath: Path = directories.config / k_ep_or_g / f"{k_ep_or_g}_loop.ini"
+    if not filepath.exists():
         if verbose:
             print(f"[I] Loop configuration not found: {filepath}")
         return
@@ -65,11 +57,8 @@ def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> Non
                 src_scene: Scene = db[k_ep]['video'][k_ed][k_ch]['scenes'][scene_no]
                 f_no = src_scene['start']
                 if verbose:
-                    print(yellow(
-                        f"[W] {Path(filepath).name}: missing frame no."
-                    ))
+                    print(yellow(f"[W] {filepath.name}: missing frame no."))
                     print(f"  {scene_no} -> {scene_no}_{f_no}")
-
 
             # Get scene_no from frame_no
             src_scene: Scene = get_scene_from_frame_no(

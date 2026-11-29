@@ -1,8 +1,9 @@
 from __future__ import annotations
 from configparser import ConfigParser
-from pprint import pprint
 import re
 import sys
+
+from hytils import red
 from ._keys import (
     ep_key,
     main_chapter_keys
@@ -11,9 +12,8 @@ from .helpers import(
     nested_dict_set,
     get_frame_rate,
 )
-from ._db import db
+from .db import db
 from utils.time_conversions import frame_to_ms
-from utils.p_print import *
 from utils.mco_types import AudioSrc, ChapterAudio
 
 # TODO: refactoring, what are the differences between generique and other chapters ?

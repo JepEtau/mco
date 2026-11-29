@@ -1,15 +1,13 @@
 from __future__ import annotations
 from configparser import ConfigParser
 import sys
-import os
 from pathlib import Path
 from pprint import pprint
 import re
-from utils.p_print import *
-from utils.path_utils import absolute_path, get_extension
+from hytils import lightgreen, lightgrey, red, yellow
 from ._keys import ep_key
 from .logger import logger
-from ._db import db, database_path
+from .db import db, database_path, directories
 
 
 #===========================================================================
@@ -17,12 +15,10 @@ from ._db import db, database_path
 #   Parse common configuration file
 #
 #===========================================================================
-def parser_edition_common(db_common: dict, filename: str, verbose=False):
-
+def parser_edition_common(db_common: dict, filename: Path, verbose=False):
     db_common = db['common']
 
-    filename = absolute_path(filename)
-    if not Path(filename).exists():
+    if not filename.exists():
         sys.exit(f"[E] fichier de configuration manquant: {filename}")
     try:
         config_general = ConfigParser()
@@ -44,61 +40,57 @@ def parser_edition_common(db_common: dict, filename: str, verbose=False):
 #   Get editions from folder
 #
 #===========================================================================
-def parse_editions(verbose=False):
+def parse_editions(verbose: bool = False):
     db_common = db['common']
-    verbose = False
 
-    logger.debug(lightgreen(f"parse editions:"))
+    logger.debug(lightgreen(f"parse edition folder"))
 
-    inputs_dir = db_common['directories']['inputs']
+    inputs_dir: Path = directories.inputs
     if 'editions' not in db:
-        db['editions'] = dict()
+        db['editions'] = {}
     db_editions = db['editions']
-    available_editions = list()
+    available_editions = []
 
     # Get directory path
-    if not Path(inputs_dir).is_dir():
+    if not inputs_dir.is_dir():
         sys.exit(red(f"Error: parse_editions: mkv folder {inputs_dir} is not a valid folder"))
-
 
     # List directories and files
     #   append it to the global dictionary
-    for folder in os.listdir(inputs_dir):
+    for folder in inputs_dir.iterdir():
         # list of folders in mkv files
-        f_edition: str = str(Path(inputs_dir) / folder)
-        if verbose:
-            print(lightgrey(f"\t{folder}"))
+        f_edition: Path = inputs_dir / folder
+        logger.debug(lightgrey(f"\t{folder}"))
 
-        if Path(f_edition).is_dir():
+        if f_edition.is_dir():
             # Edition found
-            if verbose:
-                print(f"found folder(edition)=%s" % (folder))
-            db_editions[folder] = {
+            # logger.debug(f"    found folder(edition)={folder}")
+            edition_name: str = folder.name
+            db_editions[edition_name] = {
                 'inputs': {
                     'video': {},
                     'audio': {},
                 }
             }
 
-            inputs = db_editions[folder]['inputs']
+            inputs = db_editions[edition_name]['inputs']
 
             # List episodes and their input files for each edition
-            for filename in os.listdir(f_edition):
-                logger.debug(f"\tfilename= {filename}" % ())
-                filepath = str(Path(inputs_dir) / folder / filename)
-                if Path(filepath).is_file():
-                    if verbose:
-                        print("\tsearch ep no. from %s" % (filename))
+            for filepath in f_edition.iterdir():
+                filename = filepath.name
+                if filepath.is_file():
+                    # logger.debug(f"    search ep no. from {filename}")
                     if (tmp := re.search(
                         re.compile(r"^([a-z_a-z0-9]+)_ep([0-9]{2})(?:-([0-9]{2}))?"),
-                        filename)
+                        str(filename))
                     ):
-                        if tmp.group(1) == folder:
+                        tmp: re.Match
+                        if tmp.group(1) == edition_name:
                             # single episode or first episode in this file
                             ep_no = int(tmp.group(2))
                             k_ep = ep_key(ep_no)
                             # Video with or w/out audio
-                            extension: str = get_extension(filename)
+                            extension: str = filepath.suffix
                             if extension in (".mkv", ".mpg"):
                                 inputs['video'][k_ep] = filepath
                                 if k_ep not in inputs['audio']:
@@ -114,32 +106,22 @@ def parse_editions(verbose=False):
                                             # use this file by default as the audio src
                                             inputs['audio'][k_ep] = filepath
                             # Audio
-                            elif filename.endswith(".wav"):
+                            elif extension == ".wav":
                                 inputs['audio'][k_ep] = filepath
                                 if tmp.group(3) is not None:
                                     # multiple episode in this file
                                     for i in range(ep_no+1, int(tmp.group(3))+1):
                                         inputs['audio'][ep_key(i)] = filepath
                         else:
-                            print("Error: prefix differs from edition %s vs %s" % (tmp.group(1), folder))
+                            logger.error(red(f"Error: prefix differs from edition {tmp.group(1)} vs {folder}"))
 
             # Add to the list of available editions
-            available_editions.append(folder)
-
-    if verbose:
-        print(lightgreen("Editions:"))
-        pprint(db_editions)
-
+            available_editions.append(edition_name)
 
     # Get directory path
-    if not Path(database_path).is_dir():
+    if not database_path.is_dir():
         sys.exit(red(f"Error: parse_editions: {database_path} is not a valid directory"))
-
-
-    if verbose:
-        print(lightgreen("Available editions:"), available_editions)
-        print(lightgreen("Discard editions:"), db_common['editions']['discard'])
-
+    logger.info(lightgreen("Discard editions:") + f"{db_common['editions']['discard']}")
 
     # Remove editions that should not be parsed
     for k_ed in db_common['editions']['discard']:
@@ -149,12 +131,8 @@ def parse_editions(verbose=False):
         except:
             pass
 
-    if verbose:
-        print(lightgreen("Editions:"))
-        pprint(db_editions.keys())
-
     # Consolidate editions
-    db_editions['available']  = list()
+    db_editions['available'] = []
     for k_ed in available_editions:
         edition = db_editions[k_ed]
 
@@ -165,3 +143,4 @@ def parse_editions(verbose=False):
 
         db_editions['available'].append(k_ed)
 
+    logger.info(lightgreen("Available editions:") + f"{db_editions['available']}")

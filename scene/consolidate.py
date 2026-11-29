@@ -1,9 +1,7 @@
 from __future__ import annotations
 from copy import deepcopy
-import os
+from pathlib import Path
 from pprint import pprint
-import re
-import sys
 from warnings import warn
 from scene.helpers import (
     set_doc_filepath_,
@@ -15,7 +13,6 @@ from parsers.hash import calc_hash
 from utils.mco_types import (
     ChapterVideo, Scene,
 )
-from utils.media import vcodec_to_extension
 from parsers import (
     db,
     Filter,
@@ -32,20 +29,20 @@ from parsers import (
     Effects,
     Effect,
 )
-from utils.mco_utils import (
-    get_cache_path,
-)
-from utils.p_print import *
-from utils.path_utils import absolute_path
+from utils.mco_utils import get_scene_cache_dir
 from .src_scene import SrcScene
+from denc import (
+    vcodec_to_extension
+)
+from hytils import yellow
 
 
 def is_scene_stabilized(scene: Scene) -> bool | None:
     try:
-        st_fp: str = scene['task'].fallback_in_video_files['st']
+        st_fp: Path = scene['task'].fallback_in_video_files['st']
     except:
         return None
-    return os.path.isfile(st_fp) and not os.path.islink(st_fp)
+    return st_fp.is_file() and not st_fp.is_symlink()
 
 
 
@@ -89,7 +86,7 @@ def consolidate_scene(
 
 
     # Cache directory
-    scene['cache'] = get_cache_path(scene)
+    scene['cache'] = get_scene_cache_dir(scene)
     # os.path.join(db['common']['directories']['cache'], k_ep, k_ch, "%03d" % (scene['no']))
 
     # Effects
@@ -353,11 +350,9 @@ def consolidate_scene(
         if task_name == 'final' and lang != 'fr':
             suffix += f"_{lang}"
 
-        task.video_file = absolute_path(
-            os.path.join(cache_path, f"{task_name}", f"{basename}{suffix}{ext}")
-        )
+        task.video_file = cache_path / f"{task_name}" / f"{basename}{suffix}{ext}"
         if task_name == 'upscale':
-            cache_path: str = absolute_path(os.path.join(cache_path, f"{task_name}"))
+            cache_path = cache_path / f"{task_name}"
             if k_ch not in credit_chapter_keys():
                 cache_path = os.path.join(cache_path, f"{scene['dst']['k_ch']}")
             task.video_file = os.path.join(cache_path, f"{basename}{suffix}{ext}")

@@ -2,9 +2,10 @@ from __future__ import annotations
 from collections import OrderedDict
 from pprint import pprint
 import sys
+import time
 from typing import Any, Literal
-from utils.p_print import *
 
+from hytils import lightcyan, lightgrey, purple
 from .common import parse_common_configuration
 from .credits import (
     parse_credit_target,
@@ -38,9 +39,9 @@ from ._keys import (
     non_credit_chapter_keys,
 )
 from .loop import parse_loop_file
-from ._db import db
+from .db import db
 from .p_print import pprint_episode, pprint_g_debut_fin
-from .vsettings import parse_video_settings
+from .video_settings import parse_video_settings
 
 
 def parse_database(
@@ -58,25 +59,33 @@ def parse_database(
 
 
     k_ep = f"ep{episode:02}" if isinstance(episode, int) else episode
-    logger.debug(lightcyan(f"parse database", f"target: {k_ep}" if k_ep != "ep00" else ""))
+    logger.debug(lightcyan(f"parse database, target: ") + f"{k_ep if k_ep != "ep00" else ''}")
 
     # Parse and merge dictionaries -> common configuration
     parse_common_configuration(language=lang)
-    parse_video_settings(verbose=False)
+    parse_video_settings(verbose=verbose)
+    pprint(db)
 
     # Parse editions: folders, files and additional settings: dimension
-    parse_editions()
+    start_time = time.time()
+    parse_editions(verbose=False)
+    logger.info(purple(f"Parsed editions in ") +f"{1000 * (time.time()-start_time):.01f}ms")
 
     # Initialize dictionary for episodes per edition
     for k in db['editions']['available']:
         db_init_episodes(k_ed=k)
 
+    start_time = time.time()
     for k in db['editions']['available']:
         parse_generiques(k_ed=k, verbose=False)
+    logger.info(purple(f"Parsed generiques in ") +f"{1000 * (time.time()-start_time):.01f}ms")
+
 
     # Parse targets
+    start_time = time.time()
     parse_episodes_target()
     parse_credit_target()
+    logger.info(purple(f"Parsed targets in ") +f"{1000 * (time.time()-start_time):.01f}ms")
 
     # Create a dict of dependencies for generiques
     dependencies: dict[str, list] = {}

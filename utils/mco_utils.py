@@ -6,18 +6,19 @@ import subprocess
 import sys
 import time
 from warnings import warn
+from denc import (
+    VideoCodec,
+)
+from hytils import darkgrey, red, yellow
 from scene.filters import do_watermark
 from utils.mco_types import ChapterVideo, Scene
 from utils.media import (
     extract_media_info_mco,
-    VideoCodec,
-    str_to_video_codec,
-    VideoInfo,
 )
-from utils.p_print import *
 from parsers import (
     VideoSettings,
     db,
+    directories,
     task_to_dirname,
     TaskName,
     TASK_NAMES,
@@ -302,20 +303,21 @@ def nested_dict_set(d: dict, o: object, *keys) -> None:
 
 
 
-def get_cache_path(scene: Scene, compare: bool = False) -> str:
+def get_scene_cache_dir(scene: Scene, compare: bool = False) -> Path:
     task_name: TaskName = scene['task'].name
-    cache_dir: str = (
-        db['common']['directories']['cache']
+    cache_dir = (
+        directories.cache.root
         if 'dst' not in scene or scene['dst']['k_ch'] != 'doc'
-        else db['common']['directories']['cache_doc']
+        else directories.cache.doc
     )
     k_ch_dst: str = scene['dst']['k_ch'] if 'dst' in scene else scene['k_ch']
 
     # Put all images in a single folder for start/end credits
 
     if k_ch_dst in ('g_debut', 'g_fin'):
-        return str(Path(cache_dir) / k_ch_dst)
+        return cache_dir / k_ch_dst
 
+    _folder = scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']
     if k_ch_dst in ('g_asuivre', 'g_doc'):
         # if out:
         #     return str(
@@ -324,33 +326,17 @@ def get_cache_path(scene: Scene, compare: bool = False) -> str:
         #         k_ch_dst /
         #         f"{scene['no']:03}"
         #     )
-        return str(
-            Path(cache_dir) /
-            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']) /
-            k_ch_dst /
-            f"{scene['no']:03}"
-        )
+        return cache_dir / _folder / k_ch_dst / f"{scene['no']:03}"
 
     if k_ch_dst == 'doc':
         if task_name == 'initial':
             if 'dst' in scene:
-                return str(
-                    Path(cache_dir) /
-                    scene['dst']['k_ep']
-                )
-
+                return cache_dir / scene['dst']['k_ep']
             else:
                 # Extract doc for scene identification (src scene)
-                return str(
-                    Path(cache_dir) /
-                    scene['k_ep'] /
-                    f"ed_{scene['k_ed']}"
-                )
+                return cache_dir / scene['k_ep'] / f"ed_{scene['k_ed']}"
         else:
-            return str(
-                Path(cache_dir) /
-                (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep'])
-            )
+            return cache_dir / _folder
 
     # # If last task is geometry, use the dst structure
     # if task_name == 'final':
@@ -361,39 +347,26 @@ def get_cache_path(scene: Scene, compare: bool = False) -> str:
     #         f"{scene['no']:03}"
     #     )
 
+    _folder: str = scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']
     if task_name in ('initial', 'extract'):
         # Work in the src directory
-        output_path = str(
-            Path(cache_dir) /
-            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']) /
-            f"ed_{scene['dst']['k_ed'] if 'dst' in scene else scene['k_ed']}"
+        directory = (
+            cache_dir / _folder / f"ed_{scene['dst']['k_ed'] if 'dst' in scene else scene['k_ed']}"
         )
 
     elif task_name == 'lr':
-        output_path = str(
-            Path(cache_dir) /
-            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']) /
-            ("lr_compare" if compare else "lr")
-        )
+        directory = cache_dir / _folder / f"{"lr_compare" if compare else "lr"}"
 
     elif task_name == 'upscale':
         # Work in the src directory
-        output_path = str(
-            Path(cache_dir) /
-            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep']) /
-            task_name /
-            f"{scene['no']:03}"
-        )
+        directory = cache_dir / _folder / task_name / f"{scene['no']:03}"
 
     else:
         # Otherwise, use the src directory
         #  because these frames are used by multiple episodes
-        output_path: str = str(
-            Path(cache_dir) /
-            (scene['dst']['k_ep'] if 'dst' in scene else scene['k_ep'])
-        )
+        directory = cache_dir / _folder
 
-    return output_path
+    return directory
 
 
 def get_dirname(scene: Scene, out: bool = False) -> tuple[str, str]:
@@ -431,52 +404,31 @@ def get_dirname(scene: Scene, out: bool = False) -> tuple[str, str]:
     return dirname, scene['filters'][task_name].hash
 
 
-def get_out_directory(scene: Scene):
+def get_out_directory(scene: Scene) -> Path:
     task_name: TaskName = scene['task'].name
     dirname: str = task_to_dirname[task_name]
-    cache_dir: str = db['common']['directories']['cache']
+    cache_dir: Path = db['common']['directories']['cache']
     s_no_str = scene_no_str(scene)
 
     if (
         scene['task'].name in 'lr'
         and not do_watermark(scene)
     ):
-        return str(
-            Path(get_cache_path(scene)) /
-            task_to_dirname['initial']
-        )
+        return get_scene_cache_dir(scene) / task_to_dirname['initial']
 
     # Put all images in a single folder for 'génériques'
     if scene['k_ch'] in ('g_debut', 'g_fin'):
-        return str(Path(cache_dir) / scene['k_ch'] / s_no_str / dirname)
+        return cache_dir / scene['k_ch'] / s_no_str / dirname
 
     if scene['k_ch'] in ('g_reportage', 'g_asuivre'):
-        output_path = str(
-            Path(cache_dir) /
-            scene['k_ep'] /
-            scene['k_ch'] /
-            s_no_str /
-            dirname
-        )
+        output_path = cache_dir / scene['k_ep'] / scene['k_ch'] / s_no_str / dirname
 
     if task_name == 'final' or do_watermark(scene):
-        output_path = str(
-            Path(cache_dir) /
-            scene['dst']['k_ep'] /
-            scene['dst']['k_ch'] /
-            s_no_str /
-            dirname
-        )
+        output_path = cache_dir / scene['dst']['k_ep'] / scene['dst']['k_ch'] / s_no_str / dirname
 
     elif task_name == 'initial':
         # Work in the src directory
-        output_path = str(
-            Path(cache_dir) /
-            scene['k_ep'] /
-            scene['k_ch'] /
-            s_no_str /
-            dirname
-        )
+        output_path = cache_dir / scene['k_ep'] / scene['k_ch'] / s_no_str / dirname
 
     else:
         # Work in the src directory

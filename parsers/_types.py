@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, Literal, get_args
 from ._keys import ep_key
 
 if TYPE_CHECKING:
-    from .vsettings import VideoSettings
+    from .video_settings import VideoSettings
 
 
 class Db:
@@ -87,12 +87,12 @@ filter_name_to_dirname: dict[str, TaskName] = {
 class ProcessingTask:
     name: TaskName
     hash: str = ''
-    concat_file: str = ''
-    video_file: str = ''
+    concat_file: Path = Path()
+    video_file: Path = Path()
     do_generate: bool = True
     video_settings: VideoSettings | None = None
-    in_video_file: str = ''
-    fallback_in_video_files: dict[TaskName, str] = field(default_factory=dict)
+    in_video_file: Path = Path()
+    fallback_in_video_files: dict[TaskName, Path] = field(default_factory=dict)
 
 
 @dataclass

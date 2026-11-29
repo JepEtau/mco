@@ -1,14 +1,12 @@
 from __future__ import annotations
 import sys
-from copy import deepcopy
 from pprint import pprint
-from warnings import warn
 
-from .geometry import ChapterGeometry, parse_geometry_file
+from hytils import darkgrey, green, lightcyan, lightgreen, lightgrey, red, yellow
+from .geometry import parse_geometry_file
 
 from .logger import logger
 from .helpers import get_frame_rate
-from utils.p_print import *
 from utils.time_conversions import ms_to_frame
 from utils.mco_types import (
     ChapterAudio, RefScene, Scene, ChapterVideo,
@@ -16,9 +14,8 @@ from utils.mco_types import (
 from scene.src_scene import (
     SrcScenes
 )
-from ._db import db
+from .db import db
 from ._keys import Chapter, ep_key, scene_no_str
-from .effects import Effect, Effects
 
 
 

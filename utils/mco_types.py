@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
+from pathlib import Path
 from pprint import pprint
 from typing import Any, Literal, Optional, TypedDict, TYPE_CHECKING, overload
 
@@ -48,7 +49,7 @@ class InterlacedInput:
 
 @dataclass
 class ProgressiveInput:
-    filepath: str = ""
+    filepath: Path = Path()
     cache: str = ""
     enable: bool = ""
     start: int = ""

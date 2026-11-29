@@ -3,8 +3,8 @@ import logging
 from pprint import pprint
 import signal
 import sys
+from hytils import blue, lightcyan, red
 from parsers import (
-    TASK_NAMES,
     parse_database,
     logger,
     db,
@@ -14,7 +14,6 @@ from parsers import (
     ProcessingTask,
     TaskName,
     pprint_scene_mapping,
-    get_frame_rate,
 )
 from parsers._helpers import get_chapter_audio
 from scene.consolidate import consolidate_scene
@@ -25,7 +24,6 @@ from utils.mco_types import (
     Scene,
     ChapterVideo,
 )
-from utils.p_print import *
 from video.consolidate_scenes import get_chapter_video
 
 

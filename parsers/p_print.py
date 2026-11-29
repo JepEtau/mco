@@ -2,12 +2,13 @@
 from __future__ import annotations
 from pprint import pprint
 
+from hytils import green, lightcyan, lightgreen, yellow
+
 from ._keys import main_chapter_keys
 from utils.mco_types import ChapterVideo, Scene
 from .helpers import get_frame_rate
-from utils.p_print import *
 from utils.time_conversions import ms_to_frame
-from ._db import db
+from .db import db
 from parsers.effects import Effects
 
 
@@ -51,7 +52,7 @@ def pprint_episode(k_ep) -> dict[str, tuple[int]]:
         print(lightcyan("  %s" % (k_ch.ljust(14))), end='')
 
         if ch_video['count'] < 1:
-            print("%s%s" % ("0".rjust(12), "0".rjust(8)))
+            print(f"{"0".rjust(12)}, {"0".rjust(8)}")
             continue
 
         # print(red(db_video['count']))
@@ -112,7 +113,7 @@ def pprint_episode(k_ep) -> dict[str, tuple[int]]:
 
         # audio silence
         if show_silence:
-            tmp_str = "%.02f" % (db_audio['silence']/1000)
+            tmp_str = f"{db_audio['silence']/1000:.02f}"
             print(f"{tmp_str.rjust(12)}", end='')
 
         # -> padded (A)
@@ -245,12 +246,12 @@ def pprint_g_debut_fin() -> dict[str, tuple[int]]:
 
 
         # avsync audio
-        tmp_str = "%.02f" % (audio_track['avsync']/1000)
+        tmp_str = f"{audio_track['avsync']/1000:.02f}"
         print(f"{tmp_str.rjust(12)}", end='')
 
         # silence audio
         if show_silence:
-            tmp_str = "%.02f" % (audio_track['silence']/1000)
+            tmp_str = f"{audio_track['silence']/1000:.02f}"
             print(f"{tmp_str.rjust(12)}", end='')
 
         # -> padded (A)

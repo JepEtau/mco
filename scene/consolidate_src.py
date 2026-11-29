@@ -6,7 +6,7 @@ import sys
 from typing import OrderedDict
 from processing.deint import calc_deint_hash, get_qtgmc_args, get_template_script
 
-from utils.mco_utils import get_cache_path
+from utils.mco_utils import get_scene_cache_dir
 from utils.p_print import *
 from utils.path_utils import absolute_path, path_split
 from utils.media import vcodec_to_extension
@@ -86,7 +86,7 @@ def consolidate_src_scene(
 
 
     # Inputs
-    scene['cache'] = get_cache_path(scene)
+    scene['cache'] = get_scene_cache_dir(scene)
     scene['inputs'] = deepcopy(db[k_ep]['video'][k_ed][k_ch]['inputs'])
     scene_inputs: Inputs = scene['inputs']
     scene_inputs.progressive().cache = db['common']['directories']['cache_progressive']
@@ -128,7 +128,7 @@ def consolidate_src_scene(
     if k_ch in ('g_debut', 'g_fin'):
         cache_path: str = db[k_ch]['cache_path']
     else:
-        cache_path: str = get_cache_path(scene, compare=compare)
+        cache_path: str = get_scene_cache_dir(scene, compare=compare)
 
     if task_name == 'lr':
         if compare:

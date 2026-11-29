@@ -1,21 +1,8 @@
 from configparser import ConfigParser
-from dataclasses import dataclass, field
-import os
-from pathlib import (
-    Path,
-    PosixPath,
-)
-from pprint import pprint
-from warnings import warn
-
-from .hash import calc_hash
-from utils.path_utils import absolute_path
-
+from dataclasses import dataclass
+from hytils import blue, lightgreen
 from .scenes import get_scene_from_frame_no
-from .helpers import nested_dict_set
-from utils.p_print import *
-from ._db import db
-from ._keys import Chapter, ep_no
+from .db import directories
 
 from typing import TYPE_CHECKING, Literal
 if TYPE_CHECKING:
@@ -99,26 +86,14 @@ class Warp:
 
 
 def parse_warp_file(k_ep_or_g:str) -> None:
-    """ Parse configuration file
-    """
     verbose = False
-
     if verbose:
         print(lightgreen(f"parse_warp_file: {k_ep_or_g}"))
 
-
-    # Open configuration file
-    filepath: str = absolute_path(
-        Path(
-            db['common']['directories']['config'],
-            k_ep_or_g,
-            f"{k_ep_or_g}_warp.ini"
-        )
-    )
-
-    # Parse the file
+    filepath: str = directories.config / k_ep_or_g / f"{k_ep_or_g}_warp.ini"
     config = ConfigParser()
     config.read(filepath)
+
     for k_section in config.sections():
         if verbose:
             print(blue(f"\tk_section:{k_section}"))

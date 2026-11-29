@@ -1,9 +1,8 @@
 import re
 import subprocess
 import sys
-import os
 from pathlib import Path
-from pprint import pprint
+from hytils import lightcyan, lightgreen, red
 from parsers import (
     db,
     ep_key,
@@ -16,8 +15,6 @@ from audio import get_audio_frame_count
 from utils.mco_types import ChapterVideo
 from utils.mco_utils import run_simple_command
 from utils.mco_path import makedirs
-from utils.p_print import *
-from utils.path_utils import absolute_path
 from utils.tools import ffprobe_exe, ffmpeg_exe
 from video.consolidate_scenes import get_chapter_video
 
@@ -72,33 +69,24 @@ def combine_av_tracks(
     print(lightcyan("Combine audio and video tracks:"), f"{k_ep_or_g}")
 
     # Output filepath
-    cache_path = db[k_ep_or_g]['cache_path']
+    cache_path: Path = db[k_ep_or_g]['cache_path']
 
     language: str = db[k_ep_or_g]['audio']['lang']
     language = '' if language == 'fr' else f"_{language}"
     suffix = '' if task == '' or task == 'final' else f"_{task}"
 
     audio_video_filepath: str = (
-        str(Path(cache_path) / f"{k_ep_or_g}{suffix}{language}.mkv")
+        cache_path / f"{k_ep_or_g}{suffix}{language}.mkv"
         if k_ep_or_g in ('g_debut', 'g_fin')
-        else str(Path(cache_path) / f"{k_ep_or_g}_av{suffix}{language}.mkv")
+        else cache_path / f"{k_ep_or_g}_av{suffix}{language}.mkv"
     )
-
-    # if Path(audio_video_filepath).exists() and not force and not simulation:
-    #     return
 
     # Get nb of frames from video stream
     if k_ep_or_g in ('g_debut', 'g_fin'):
         ch_video: ChapterVideo = get_chapter_video(k_ep, k_ch)
-        video_fp: str = ch_video['task'].video_file
+        video_fp = ch_video['task'].video_file
     else:
-        video_fp = str(
-            Path(
-                cache_path,
-                "video",
-                f"{k_ep_or_g}_video{language}.mkv"
-            )
-        )
+        video_fp = cache_path / "video" / f"{k_ep_or_g}_video{language}.mkv"
 
     video_frames_count: int = 0
     try:
@@ -109,12 +97,8 @@ def combine_av_tracks(
         pass
 
     # Get equivalent nb of frames from audio stream
-    audio_fp = str(
-        Path(
-            db['common']['directories']['audio'],
-            f"{k_ep_or_g}_audio{language}.{db['common']['settings']['audio_format']}"
-        )
-    )
+    audio_dir: Path = db['common']['directories']['audio']
+    audio_fp =  audio_dir / f"{k_ep_or_g}_audio{language}.{db['common']['settings']['audio_format']}"
     audio_frames_count: int = 0
     try:
         if not simulation:
@@ -136,11 +120,11 @@ def combine_av_tracks(
         ffmpeg_exe,
         "-hide_banner",
         "-loglevel", "warning",
-        "-i", video_fp,
-        "-i", audio_fp,
+        "-i", str(video_fp),
+        "-i", str(audio_fp),
         "-c:v", "copy",
         "-c:a", "copy",
-        "-y", audio_video_filepath
+        "-y", str(audio_video_filepath)
     ]
 
     main_logger.debug(' '.join(ffmpeg_command))
@@ -163,20 +147,13 @@ def concatenate_all(
 
     suffix = '' if task == '' or task == 'final' else f"_{task}"
 
-    cache_directory = db[k_ep]['cache_path']
-    output_filename = f"{k_ep}_no_chapters{suffix}{lang_str}.mkv"
-    output_filepath = str(Path(cache_directory) / output_filename)
+    cache_directory: Path = db[k_ep]['cache_path']
+    output_filepath = cache_directory / f"{k_ep}_no_chapters{suffix}{lang_str}.mkv"
     main_logger.debug(f"A/V file (without chapters): {output_filepath}")
 
     # Create concat file
     makedirs(k_ep)
-    concat_fp: str = absolute_path(
-        Path(
-            cache_directory,
-            "concat",
-            f"{k_ep}.txt"
-        )
-    )
+    concat_fp = cache_directory / "concat" / f"{k_ep}.txt"
     concat_file = open(concat_fp, "w")
 
     p = str(Path(db['g_debut']['cache_path']) / f"g_debut{suffix}{lang_str}.mkv")
@@ -197,9 +174,9 @@ def concatenate_all(
         "-loglevel", "error",
         "-f", "concat",
         "-safe", "0",
-        "-i", concat_fp,
+        "-i", str(concat_fp),
         "-c", "copy",
-        "-y", output_filepath
+        "-y", str(output_filepath)
     ]
 
     main_logger.debug(' '.join(ffmpeg_command))

@@ -1,18 +1,12 @@
 from configparser import ConfigParser
-import os
-from pathlib import (
-    Path,
-    PosixPath,
-)
+from pathlib import Path
 from pprint import pprint
-from warnings import warn
 
-from utils.path_utils import absolute_path
+from hytils import blue, darkgrey, lightcyan, lightgreen, red, yellow
 
 from .scenes import get_scene_from_frame_no
 from .helpers import nested_dict_set
-from utils.p_print import *
-from ._db import db
+from .db import db, directories
 from ._keys import Chapter, ep_no
 
 from typing import TYPE_CHECKING
@@ -116,14 +110,8 @@ def parse_replace_file(k_ep_or_g:str) -> None:
 
 
     # Open configuration file
-    filepath: str = absolute_path(
-        Path(
-            db['common']['directories']['config'],
-            k_ep_or_g,
-            f"{k_ep_or_g}_replace.ini"
-        )
-    )
-    if not Path(filepath).exists():
+    filepath: Path = directories.config / k_ep_or_g / f"{k_ep_or_g}_replace.ini"
+    if not filepath.exists():
         # print(f"warning: {filepath} does not exist, ignore")
         if (
             not k_ep_or_g.startswith("g_")

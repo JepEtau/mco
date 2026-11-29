@@ -1,15 +1,13 @@
 from __future__ import annotations
 from configparser import ConfigParser
 from copy import deepcopy
-from pprint import pprint
 import re
 import sys
 from typing import Literal
 from warnings import warn
-from utils.p_print import *
 from utils.mco_types import ChapterVideo, Scene
 from scene.src_scene import SrcScenes
-from ._db import db
+from .db import db
 from ._keys import (
     ep_key, all_chapter_keys, main_chapter_keys, ep_key, Chapter
 )

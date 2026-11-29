@@ -1,13 +1,10 @@
 from __future__ import annotations
 from configparser import ConfigParser
-import os
 from pathlib import Path
 from pprint import pprint
 import re
 import sys
-from utils.p_print import red
-from utils.path_utils import absolute_path
-from ._db import db
+from .db import db
 from ._keys import Chapter, all_chapter_keys, ep_key, main_chapter_keys
 from scene.src_scene import SrcScenes, SrcScene, Scene
 
@@ -75,16 +72,8 @@ def get_ed_to_src_scene(
 
 def parse_target_chapter(k_ep: str, k_ch: Chapter) -> list[SrcScene]:
     # Open configuration file
-    filepath: str = absolute_path(
-        Path(
-            db['common']['directories']['config'],
-            k_ep,
-            f"{k_ep}.ini"
-        )
-    )
-
     config = ConfigParser()
-    config.read(filepath)
+    config.read(db['common']['directories']['config'] / k_ep / f"{k_ep}.ini")
 
     db_scenes: list[Scene] = []
 

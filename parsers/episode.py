@@ -1,15 +1,13 @@
 from __future__ import annotations
+from .db import db, directories
 from collections import OrderedDict
 from configparser import ConfigParser
-import os
-from pathlib import (
-    Path,
-    PosixPath,
-)
+from pathlib import Path
 import sys
 from pprint import pprint
 from typing import Literal
 
+from hytils import lightcyan, lightgreen, lightgrey, orange, red, yellow
 from utils.mco_types import (
     ChapterVideo,
     Inputs,
@@ -39,9 +37,6 @@ from ._keys import (
     ep_key
 )
 from .helpers import nested_dict_set
-from utils.p_print import *
-from utils.path_utils import absolute_path
-from ._db import db
 
 
 #===========================================================================
@@ -80,9 +75,7 @@ def db_init_episodes(k_ed, ep_min: int = 1, ep_max: int = 39, force: bool = True
         #     k_ep, 'video', k_ed, 'input')
 
         # Add path cache
-        db[k_ep]['cache_path'] = str(
-            Path(db['common']['directories']['cache']) / k_ep
-        )
+        db[k_ep]['cache_path'] = directories.cache.root / k_ep
 
 
 
@@ -112,14 +105,8 @@ def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
 
 
         # Open configuration file
-        filepath: str = absolute_path(
-            Path(
-                db['common']['directories']['config'],
-                k_ep,
-                f"{k_ep}.ini"
-            )
-        )
-        if not Path(filepath).exists():
+        filepath: Path = directories.config / k_ep / f"{k_ep}.ini"
+        if not filepath.exists():
             continue
 
         # Parse configuration
@@ -127,6 +114,7 @@ def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
         config = ConfigParser()
         config.read(filepath)
         for k_section in config.sections():
+            k_section: str
 
             # Audio
             #----------------------------------------------------
@@ -153,18 +141,11 @@ def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
 
                 if language == db_audio_target['lang'] or k_section == 'video':
                     # print(lightcyan(f"parse target video section: {k_ep}, {k_section}"))
-                    parse_video_target(
-                        db,
-                        k_ep=k_ep,
-                        config=config,
-                        k_section=k_section,
-                    )
+                    parse_video_target(k_ep=k_ep, config=config, k_section=k_section)
 
             # scenes
             #----------------------------------------------------
             elif k_section.startswith('scenes'):
-
-
                 language = 'fr'
                 try:
                     k_section_chapter, language = k_section.split('.')
@@ -203,15 +184,10 @@ def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
 def parse_episode(k_ed: str, k_ep: str | int):
     verbose = False
     k_ep: str = ep_key(k_ep)
-
     logger.debug(lightgreen(f"parse_episode: {k_ed}:{k_ep}"))
 
     # Open configuration file
-    config_fp: str = absolute_path(Path(
-        db['common']['directories']['config'],
-        k_ep,
-        f"{k_ep}_{k_ed}.ini"
-    ))
+    config_fp: str = directories.config / k_ep / f"{k_ep}_{k_ed}.ini"
 
     # If the input video file has not been found, do not parse the config file
     if k_ed not in db[k_ep]['video']:
@@ -220,7 +196,6 @@ def parse_episode(k_ed: str, k_ep: str | int):
 
     # Video db for this edition
     db_video = db[k_ep]['video'][k_ed]
-
 
     # Create default dict for inputs
     input_filepath =  ''
@@ -246,7 +221,8 @@ def parse_episode(k_ed: str, k_ep: str | int):
     config = ConfigParser()
     config.read(config_fp)
     for k_section in config.sections():
-        logger.debug(lightgrey("\tsection: %s" % (k_section)))
+        k_section: str
+        logger.debug(lightgrey(f"\tsection: {k_section}"))
 
         # De-interlace
         #----------------------------------------------------

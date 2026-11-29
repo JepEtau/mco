@@ -4,12 +4,13 @@ import os
 from pathlib import Path
 from pprint import pprint
 import sys
+
+from hytils import lightcyan
+from .directories import Directories
 from .helpers import (
     nested_dict_set,
 )
-from utils.p_print import *
-from utils.path_utils import absolute_path
-from ._db import (
+from .db import (
     db,
     database_path,
 )
@@ -24,34 +25,18 @@ def parse_common_configuration(language:str=''):
 
     db['common'] = dict()
     db_common: dict[str, str | list[str]] = db['common']
-    db_path = absolute_path(database_path)
 
-    # Get configuration file's directories
-    filepath = str(Path(db_path) / "directories.ini")
-    if verbose:
-        print(f"{filepath}")
-    if not Path(filepath).exists():
-        sys.exit(f"Error: missing file: {filepath}")
-
-    config_directories = ConfigParser()
-    config_directories.read(filepath)
-
-    # Get directories
-    for k_section in config_directories.sections():
-        db_common[k_section] = dict()
-        for _option in config_directories.options(k_section):
-            value = config_directories.get(k_section, _option)
-            db_common[k_section][_option] = value
 
     # Get common configuration file
-    filepath = absolute_path(Path(db_path) / "common.ini")
+    filepath = database_path / "common.ini"
     if not Path(filepath).exists():
-        sys.exit("[E] fichier de configuration manquant: %s" % (filepath))
+        sys.exit(f"[E] fichier de configuration manquant: {filepath}")
     try:
         config_general = ConfigParser()
         config_general.read(filepath)
 
         for k_section in config_general.sections():
+            k_section: str
             if k_section.startswith('video_format'):
                 continue
 
@@ -70,72 +55,70 @@ def parse_common_configuration(language:str=''):
             v = v.replace(c, '')
         db_common['settings'][k] = v
 
-    # Directories
-    directories: dict[str, str] = db_common['directories']
-    directories['config'] = database_path
-    for d in (
-        'config',
-        'inputs',
-        'outputs',
-        'cache',
-        'cache_progressive',
-        'cache_progressive_default',
-        'cache_default',
-        'cache_doc',
-        'cache_doc_default',
-        'hashes',
-        'audio',
-        'audio_default',
-    ):
-        v: str = directories[d]
-        for c in ['\"', '\r', '\n']:
-            v = v.replace(c, '')
-        directories[d] = v
+    # # Directories
+    # directories: dict[str, Path] = db_common['directories']
+    # directories['config'] = database_path
+    # for d in (
+    #     'config',
+    #     'inputs',
+    #     'outputs',
+    #     'cache',
+    #     'cache_progressive',
+    #     'cache_progressive_default',
+    #     'cache_default',
+    #     'cache_doc',
+    #     'cache_doc_default',
+    #     'hashes',
+    #     'audio',
+    #     'audio_default',
+    # ):
+    #     v: str = directories[d]
+    #     for c in ['\"', '\r', '\n']:
+    #         v = v.replace(c, '')
+    #     directories[d] = Path(v)
 
 
-    root_path: str = absolute_path(
-        Path(__file__).resolve().parent.parent
-    )
+    # root_path: Path = Path(__file__).resolve().parent.parent
 
-    # Clean
-    for d, v in directories.items():
-        for c in ['\"', '\r', '\n']:
-            v = v.replace(c, '')
-        directories[d] = absolute_path(Path(root_path) / v)
+    # # Clean
+    # for d, v in directories.items():
+    #     for c in ['\"', '\r', '\n']:
+    #         v = v.replace(c, '')
+    #     directories[d] = root_path / v
 
-    # Use default values
-    for d in (
-        'cache',
-        'cache_progressive',
-        'audio',
-        'inputs',
-        'outputs',
-    ):
-        if not Path(directories[d]).exists() or sys.platform == 'linux':
-            directories[d] = absolute_path(directories[f"{d}_default"])
-        try:
-            del directories[f"{d}_default"]
-        except:
-            pass
+    # # Use default values
+    # for d in (
+    #     'cache',
+    #     'cache_progressive',
+    #     'audio',
+    #     'inputs',
+    #     'outputs',
+    # ):
+    #     if not directories[d].exists() or sys.platform == 'linux':
+    #         directories[d] = directories[f"{d}_default"]
+    #     try:
+    #         del directories[f"{d}_default"]
+    #     except:
+    #         pass
 
-    if sys.platform == 'linux':
-        d: str = 'cache_doc'
-        if not Path(directories[d]).exists():
-            directories[d] = absolute_path(directories[f"{d}_default"])
-        try:
-            del directories[f"{d}_default"]
-        except:
-            pass
+    # if sys.platform == 'linux':
+    #     d: str = 'cache_doc'
+    #     if not directories[d].exists():
+    #         directories[d] = directories[f"{d}_default"]
+    #     try:
+    #         del directories[f"{d}_default"]
+    #     except:
+    #         pass
 
-    for k in (
-        'audio',
-        'cache',
-        'cache_doc',
-        'cache_progressive',
-    ):
-        os.makedirs(directories[k], exist_ok=True)
+    # for k in (
+    #     'audio',
+    #     'cache',
+    #     'cache_doc',
+    #     'cache_progressive',
+    # ):
+    #     directories[k].mkdirs(parents=True, exist_ok=True)
 
-    directories['images'] = str(Path(directories['inputs']) / "img")
+    # directories['images'] = directories['inputs'] / "img"
 
     # Others
     #===========================================================================

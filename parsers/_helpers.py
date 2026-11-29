@@ -1,7 +1,7 @@
 import sys
+from hytils import red, yellow
 from utils.mco_types import ChapterVideo, ChapterAudio
-from utils.p_print import *
-from ._db import db
+from .db import db
 
 
 def get_chapter_video(k_ep: str, k_ch: str) -> ChapterVideo | None:

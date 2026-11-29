@@ -1,25 +1,20 @@
 import configparser
 from enum import IntEnum
-import os
 from pathlib import Path
 from pprint import pprint
 import re
 import sys
 from typing import Literal
 from dataclasses import dataclass, field
-
-import cv2
 import numpy as np
+
+from hytils import blue, lightblue, lightcyan, lightgreen, red, yellow
 
 from ._helpers import get_chapter_video
 from ._keys import all_chapter_keys, credit_chapter_keys
-from .helpers import nested_dict_set
 from utils.mco_types import Scene, ChapterVideo
 
-from .scenes import get_scene_from_frame_no
-from ._db import db
-from utils.p_print import *
-from utils.path_utils import absolute_path
+from .db import directories
 
 
 # This node is used to deshake a scene.
@@ -232,14 +227,8 @@ def parse_stabilize_file(k_ep: str, k_ch: str = '') -> None:
 
     # Open configuration file
     k_ep_or_g: str = k_ch if k_ch in credit_chapter_keys() else k_ep
-    filepath = absolute_path(
-        Path(
-            db['common']['directories']['config'],
-            k_ep_or_g,
-            f"{k_ep_or_g}_stabilize.ini"
-        )
-    )
-    if not Path(filepath).exists():
+    filepath = directories.config / k_ep_or_g / f"{k_ep_or_g}_stabilize.ini"
+    if not filepath.exists():
         return
 
     # Parse the file

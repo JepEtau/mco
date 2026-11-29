@@ -1,11 +1,9 @@
-import sys
-import os
 from pathlib import Path
 from pprint import pprint
+from hytils import lightcyan, red
 from scene.consolidate import consolidate_scene
 from utils.mco_types import Scene, ChapterVideo
 from utils.mco_utils import scene_id_str
-from utils.p_print import *
 from parsers import (
     Chapter,
     all_chapter_keys,
@@ -85,22 +83,22 @@ def consolidate_scenes(
                 for tn in previous.keys():
                     if tn not in scene['task'].fallback_in_video_files:
                         continue
-                    fp: str = scene['task'].fallback_in_video_files[tn]
-                    if Path(fp).exists() and Path(fp).is_symlink():
+                    fp: Path = scene['task'].fallback_in_video_files[tn]
+                    if fp.exists() and fp.is_symlink():
                         print(lightcyan(f"remove symlink"), f"{fp}")
-                        os.unlink(fp)
+                        fp.unlink()
 
                 for tn in previous.keys():
                     if tn not in scene['task'].fallback_in_video_files:
                         continue
-                    fp: str = scene['task'].fallback_in_video_files[tn]
+                    fp: Path = scene['task'].fallback_in_video_files[tn]
                     print(f"fp: {fp}")
                     if not Path(fp).exists():
                         src_fp: str = scene['task'].fallback_in_video_files[previous[tn]]
                         print(lightcyan(f"create a symlink: "), f"{Path(src_fp).name} <- {Path(fp).name}")
                         if not Path(src_fp).exists():
                             raise FileNotFoundError(red(f"{src_fp}"))
-                        os.symlink(src_fp, fp)
+                        fp.symlink_to(src_fp)
 
 
         if geometry_stats:

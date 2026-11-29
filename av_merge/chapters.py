@@ -1,6 +1,5 @@
-import os
 from pathlib import Path
-from pprint import pprint
+from hytils import lightcyan, lightgreen
 from parsers import (
     db,
     ep_key,
@@ -8,9 +7,7 @@ from parsers import (
     get_frame_rate
 )
 from utils.mco_utils import run_simple_command
-from utils.path_utils import absolute_path
 from utils.time_conversions import frame_to_sexagesimal, ms_to_frame
-from utils.p_print import *
 from utils.tools import mkvmerge_exe
 from utils.logger import main_logger
 
@@ -45,28 +42,23 @@ def add_chapters(
     # Add chapters to the video file
     language = db[k_ep]['audio']['lang']
     lang_str = '' if language == 'fr' or task=='final' else f"_{language}"
-
     suffix = '' if task == '' or task == 'final' else f"_{task}"
 
-    cache_directory: str = db[k_ep]['cache_path']
-    input_filename = f"{k_ep}_no_chapters{suffix}{lang_str}.mkv"
-    input_filepath = str(Path(cache_directory) / input_filename)
+    cache_directory: Path = db[k_ep]['cache_path']
+    input_filepath = cache_directory / f"{k_ep}_no_chapters{suffix}{lang_str}.mkv"
 
-    output_directory = db['common']['directories']['outputs']
-    os.makedirs(output_directory, exist_ok=True)
-    final_filename = f"{k_ep}{suffix}{lang_str}.mkv"
-    final_filepath = str(Path(output_directory) / final_filename)
+    output_directory: Path = db['common']['directories']['outputs']
+    output_directory.mkdir(parents=True, exist_ok=True)
+    final_filepath = output_directory / f"{k_ep}{suffix}{lang_str}.mkv"
 
     print(lightgreen(f"Add chapters:"), lightcyan(f"{k_ep}"))
     print(f"\tFinal file: {final_filepath}")
 
     # Create file for chapters
-    chapters_filepath = absolute_path(
-        Path(
+    chapters_filepath = Path(
             cache_directory,
             "concat",
             f"{k_ep}_chapters{lang_str}.txt"
-        )
     )
     chapters_file = open(chapters_filepath, "w")
 
@@ -134,9 +126,9 @@ def add_chapters(
     mkvmerge_command: list[str] = [
         mkvmerge_exe,
         '--quiet',
-        '--chapters', chapters_filepath,
-        '--output', final_filepath,
-        input_filepath
+        '--chapters', str(chapters_filepath),
+        '--output', str(final_filepath),
+        str(input_filepath)
     ]
 
     main_logger.debug(' '.join(mkvmerge_command))

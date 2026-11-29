@@ -3,14 +3,11 @@ import cv2
 from dataclasses import dataclass
 import numpy as np
 from pprint import pprint
+from hytils import green, lightcyan, lightgrey, red
 from processing.resize import (
     PillowResizeAlgorithm,
-    np_to_float32,
     pillow_resize,
-    cv2_resize,
 )
-from utils.p_print import *
-from PIL import Image
 
 
 # This node converts an image to a 4:3 frame
@@ -264,7 +261,6 @@ def resize_to_4_3(
     # )
     # resized_img = np.asarray(pimg)
     resized_img: np.ndarray = pillow_resize(
-    # resized_img: np.ndarray = cv2_resize(
         cropped_img,
         transformation.resize_to[0],
         transformation.resize_to[1],

@@ -1,19 +1,15 @@
 from __future__ import annotations
 from collections import OrderedDict
 from configparser import ConfigParser
+from pathlib import Path
 import sys
-import os
-from pathlib import (
-    Path,
-    PosixPath,
-)
 import re
-from pprint import pprint
 from typing import Literal
 
+from hytils import yellow
+
 from .geometry import ChapterGeometry
-from utils.mco_types import AudioSrc, ChapterAudio, ChapterVideo, VideoSrc
-from utils.path_utils import absolute_path
+from utils.mco_types import ChapterAudio, ChapterVideo, VideoSrc
 from .audio import parse_audio_g
 from .scenes import parse_target_scenelist
 from .video_target import parse_video_target_g
@@ -21,8 +17,7 @@ from ._keys import (
     credit_chapter_keys,
     ep_key,
 )
-from utils.p_print import *
-from ._db import db
+from .db import db, directories
 from .effects import Effects
 
 
@@ -35,23 +30,15 @@ def parse_credit_target():
     for k_chapter_g in credit_chapter_keys():
 
         # Open configuration file
-        filepath = str(
-            Path(
-                db['common']['directories']['config'],
-                k_chapter_g,
-                f"{k_chapter_g}.ini"
-            )
-        )
-        if filepath.startswith("~/"):
-            filepath = str(Path.home() / filepath[2:])
-        if not Path(filepath).exists():
+        filepath: Path = directories.config / k_chapter_g / f"{k_chapter_g}.ini"
+        if not filepath.exists():
             if verbose:
-                print("Warning: %s.parse_generiques_target: missing file: %s, continue" % (__name__, filepath))
+                print(f"Warning:{__name__}s.parse_generiques_target: missing file: {filepath}, continue")
             continue
 
         # Initialize structure for this generique
         db[k_chapter_g] = {
-            'cache_path': str(Path(db['common']['directories']['cache']) / k_chapter_g),
+            'cache_path': directories.cache.root / k_chapter_g,
         }
 
         db[k_chapter_g]['audio'] = ChapterAudio(
@@ -90,6 +77,7 @@ def parse_credit_target():
         config = ConfigParser()
         config.read(filepath)
         for k_section in config.sections():
+            k_section: str
 
             # Audio
             #----------------------------------------------------
@@ -165,14 +153,8 @@ def parse_generiques(k_ed: str, verbose=False):
 
     for k_chapter_g in credit_chapter_keys():
         # Open db file
-        filepath = absolute_path(
-            Path(
-                db['common']['directories']['config'],
-                k_chapter_g,
-                f"{k_chapter_g}_{k_ed}.ini"
-            )
-        )
-        if not Path(filepath).exists():
+        filepath = directories.config / k_chapter_g / f"{k_chapter_g}_{k_ed}.ini"
+        if not filepath.exists():
             if verbose:
                 print(f"Warning: {__name__}.parse_generiques: missing file: {filepath}, continue")
             continue
@@ -185,7 +167,7 @@ def parse_generiques(k_ed: str, verbose=False):
         for k_section in config.sections():
             tmp = re.search(re.compile(r"([a-z]+)[_]*([a-z0-9]*)"), k_section)
             if tmp is None:
-                print("[E] [%s] n'est pas reconnu" % (k_section))
+                print(f"[E] [{k_section}] n'est pas reconnu")
                 sys.exit()
             else:
                 k_mainSection = tmp.group(1)
