@@ -25,8 +25,12 @@ from parsers import (
     get_loop_nframes,
     directories,
 )
-from utils.time_conversions import FrameRate, frame_to_s, frame_to_sexagesimal
-from utils.tools import ffmpeg_exe
+from denc import (
+    FrameRate,
+    frame_to_s,
+    frame_to_sexagesimal,
+    ffmpeg_exe,
+)
 
 
 cached_frame: McoFrame | None = None

@@ -4,10 +4,12 @@ from pathlib import Path
 from pprint import pprint
 from typing import OrderedDict
 from processing.deint import calc_deint_hash, get_qtgmc_args, get_template_script
-
 from utils.mco_utils import get_scene_cache_dir
-from utils.path_utils import absolute_path, path_split
 from .filters import get_filters
+from hytils import (
+    lightcyan,
+    lightgreen,
+)
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -92,7 +94,7 @@ def consolidate_src_scene(
     scene_inputs.progressive().cache = directories.cache.progressive
 
     # Set the progressive filepath
-    basename: str = path_split(scene_inputs.interlaced.filepath)[1]
+    basename: str = scene_inputs.interlaced.filepath.stem
     vsettings: VideoSettings = task_video_settings['deinterlace']
     ext: str = vcodec_to_extension[vsettings.codec]
     filename: str = f"{basename}_{deint_hashcode}{ext}"

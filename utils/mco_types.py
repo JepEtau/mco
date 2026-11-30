@@ -20,9 +20,11 @@ if TYPE_CHECKING:
         Warp,
         Effects,
     )
-    from nn_inference.threads.t_decoder import VideoStreamInfo
     from scene.src_scene import SrcScenes
 
+    from denc import (
+        VideoStream
+    )
 
 
 class Singleton(type):
@@ -44,7 +46,7 @@ class McoFrame:
 
 @dataclass
 class InterlacedInput:
-    filepath: str = ""
+    filepath: Path = Path()
 
 
 @dataclass
@@ -54,7 +56,7 @@ class ProgressiveInput:
     enable: bool = ""
     start: int = ""
     count: int = ""
-    info: VideoStreamInfo = ""
+    info: VideoStream = None
 
 
 class Inputs:

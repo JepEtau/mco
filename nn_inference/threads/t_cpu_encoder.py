@@ -12,6 +12,7 @@ from typing import Callable
 from hytils import purple
 from denc import (
     PIXEL_FORMATS,
+    ffmpeg_exe,
 )
 from parsers import VideoSettings
 from nn_inference.resource_mgr import McoFrame, BaseThread
@@ -24,9 +25,6 @@ from utils.mco_utils import (
     ffmpeg_metadata,
     calculate_scene_frame_count,
 )
-from utils.path_utils import path_split
-from utils.tools import ffmpeg_exe
-
 
 
 class CpuEncoderThread(BaseThread):

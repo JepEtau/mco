@@ -1,13 +1,15 @@
-from typing import Any
 import torch
 from torch import Tensor
 import torch.nn.functional as F
 from torchvision.transforms.v2 import GaussianNoise
 
-from .color_correction import ColorCorrection
-from .darker_thinner import DarkerThinner
-
+from gpu_algos import (
+    DarkerThinnerLines,
+    ColorCorrection
+)
 from nn_inference.resource_mgr import McoFrame
+from hytils import purple
+
 
 
 def gaussian_noise_(
@@ -44,7 +46,7 @@ def darker_thinner_(
         if len(param_list) >= 2:
             args['thin'] = float(param_list[1])
 
-    darker_thinner = DarkerThinner(**args)
+    darker_thinner = DarkerThinnerLines(**args)
 
     if verbose:
         print(purple(f"[V][F]   darker_thinner_"))

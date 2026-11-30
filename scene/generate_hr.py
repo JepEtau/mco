@@ -8,6 +8,7 @@ import torch
 from denc import (
     ProgressThread,
     PIXEL_FORMATS,
+    VideoStream,
 )
 from hytils import darkgrey
 from nn_inference.model_mgr import ModelManager
@@ -17,7 +18,6 @@ from nn_inference.threads.t_cpu_encoder import CpuEncoderThread
 from nn_inference.threads.t_cpu_inference import CpuInferenceThread, CpuInferenceThreadConfig
 from nn_inference.threads.t_decoder import (
     DecoderThread,
-    VideoStreamInfo,
     DecoderThreadConfig,
 )
 from nn_inference.threads.t_encoder import (
@@ -28,9 +28,8 @@ from nn_inference.threads.t_inference import (
     InferenceThread,
     InferenceThreadConfig,
 )
-from nn_inference import (
+from nnarchs import (
     is_cuda_available,
-    nnlogger,
 )
 from parsers import Filter
 from utils.mco_types import Scene
@@ -68,16 +67,16 @@ class UpscalePipeline(object):
         out_max_nbytes: int = 0
         in_max_sync_nbytes: int = 0
         # Verify that input videos to generate this scene have the same info
-        vi: VideoStreamInfo = (
+        vi: VideoStream = (
             scene['src'].primary_scene().in_scene['inputs'].progressive().info
         )
-        shape = [vi.img_shape[1], vi.img_shape[0]]
+        shape = [vi.shape[1], vi.shape[0]]
 
         for src_scene in scene['src'].scenes():
-            _vi: VideoStreamInfo = src_scene.in_scene['inputs'].progressive().info
+            _vi: VideoStream = src_scene.in_scene['inputs'].progressive().info
             if (
-                _vi.img_shape[1] != vi.img_shape[1]
-                or _vi.img_shape[0] != vi.img_shape[0]
+                _vi.shape[1] != vi.shape[1]
+                or _vi.shape[0] != vi.shape[0]
             ):
                 raise ValueError(
                     f"{src_scene['k_ed_ep_ch_no']}:",
@@ -86,10 +85,10 @@ class UpscalePipeline(object):
 
         # Get HtoD max bytes.
         # The decoder MUST NOT resize the input video
-        vi: VideoStreamInfo = (
+        vi: VideoStream = (
             scene['src'].primary_scene().in_scene['inputs'].progressive().info
         )
-        nbytes: int = vi.img_nbytes
+        nbytes: int = vi.pipe_format.nbytes
         if nbytes > in_max_nbytes:
             in_max_nbytes = nbytes
 
@@ -169,9 +168,9 @@ class UpscalePipeline(object):
         # The encoder MUST NOT resize the video
 
         # We can include all models because inpaint models have a scale of 1:1
-        out_nbytes = math.prod(shape) * vi.img_shape[2]
+        out_nbytes = math.prod(shape) * vi.channels
         pxl_fmt = scene['task'].video_settings.pix_fmt
-        if PIXEL_FORMATS[pxl_fmt]['bpp'] > 8:
+        if PIXEL_FORMATS[pxl_fmt.value]['bpp'] > 8:
             out_nbytes *= 2
         if out_nbytes > out_max_nbytes:
             out_max_nbytes = out_nbytes

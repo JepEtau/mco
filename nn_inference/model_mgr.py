@@ -7,7 +7,8 @@ import time
 from typing import Literal
 import numpy as np
 
-from hytils import lightcyan, red
+from denc import Idtype
+from hytils import lightcyan, red, yellow
 from nnarchs import (
     Hdtype,
     nnlib,
@@ -29,7 +30,6 @@ if is_tensorrt_available():
 
 import torch
 
-from utils.path_utils import absolute_path, os_path_basename, path_split
 from utils.tools import ml_model_dir
 
 
@@ -274,7 +274,7 @@ class ModelManager:
                     # optimization_level=3,
                     opset=self.opset,
                     device=self.device,
-                    out_dir=path_split(model.path)[0],
+                    out_dir=model.path.parent,
                 )
 
                 elapsed_time = time.time() - start_time

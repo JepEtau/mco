@@ -7,7 +7,7 @@ from hytils import green, lightcyan, lightgreen, yellow
 from ._keys import main_chapter_keys
 from utils.mco_types import ChapterVideo, Scene
 from .helpers import get_frame_rate
-from utils.time_conversions import ms_to_frame
+from denc import ms_to_frame
 from .db import db
 from parsers.effects import Effects
 

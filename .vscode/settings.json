@@ -91,5 +91,6 @@
         "../denc",
         "../nnarchs",
         "../heron",
+        "../gpu-algos",
     ],
 }

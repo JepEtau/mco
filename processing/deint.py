@@ -10,11 +10,12 @@ from denc import (
     VideoStream,
     FieldOrder,
     PIXEL_FORMATS,
+    frame_to_sexagesimal,
+    ffmpeg_exe,
 )
 from hytils import lightgrey, red
 from utils.logger import main_logger
-from utils.time_conversions import frame_to_sexagesimal
-from utils.tools import ffmpeg_exe, avs_dir, nnedi3_weights
+from utils.tools import avs_dir, nnedi3_weights
 from parsers import (
     db,
     calc_hash,

@@ -1,9 +1,9 @@
 from __future__ import annotations
-from .db import db
+from fractions import Fraction
 from .video_settings import task_video_settings
 
-def get_frame_rate() -> float:
-    return float(task_video_settings['final'].frame_rate)
+def get_frame_rate() -> Fraction:
+    return Fraction(task_video_settings['final'].frame_rate)
 
 
 def nested_dict_set(d: dict, keys: tuple[str], o: object) -> None:

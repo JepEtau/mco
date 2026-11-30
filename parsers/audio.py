@@ -1,5 +1,6 @@
 from __future__ import annotations
 from configparser import ConfigParser
+from fractions import Fraction
 import re
 import sys
 
@@ -12,8 +13,7 @@ from .helpers import(
     nested_dict_set,
     get_frame_rate,
 )
-from .db import db
-from utils.time_conversions import frame_to_ms
+from denc import frame_to_ms
 from utils.mco_types import AudioSrc, ChapterAudio
 
 # TODO: refactoring, what are the differences between generique and other chapters ?
@@ -119,7 +119,7 @@ def parse_audio_section(
 ) -> None:
     k_ep = ep_key(episode)
     db_audio = db[k_ep]['audio']
-    fps: float = get_frame_rate()
+    fps: Fraction = get_frame_rate()
 
     for k_option in config.options(k_section):
         value_str = config.get(k_section, k_option).replace(' ','')

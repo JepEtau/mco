@@ -1,5 +1,4 @@
 from __future__ import annotations
-from copy import deepcopy
 from dataclasses import dataclass
 import numpy as np
 from pprint import pprint
@@ -15,7 +14,6 @@ from nn_inference.toolbox.cuda_filters import save_tensor_for_ccor_
 from nn_inference.toolbox.filtering import get_decoder_ffmpeg_filters
 
 from .t_cpu_encoder import CpuEncoderThread
-from .t_decoder import VideoStreamInfo
 from processing.frame_cache import FrameCache
 from scene.filters import clean_fcomplex
 from utils.mco_utils import calculate_scene_frame_count
@@ -27,14 +25,14 @@ from nn_inference.resource_mgr import McoFrame, BaseThread
 from nn_inference.model_mgr import ModelManager
 
 from utils.mco_types import Scene, Inputs
-from utils.time_conversions import (
+from parsers import get_loop_nframes
+from denc import (
+    VideoStream,
     FrameRate,
     frame_to_s,
     frame_to_sexagesimal,
+    ffmpeg_exe,
 )
-from utils.tools import ffmpeg_exe
-from parsers import get_loop_nframes
-
 
 @dataclass
 class CpuDecoderThreadConfig:
@@ -100,7 +98,7 @@ class CpuDecoderThread(BaseThread):
 
                 if verbose or True:
                     print(lightgreen(f"[V][D] scene {scene['no']}"))
-                in_video_info: VideoStreamInfo = src_scene_inputs.progressive().info
+                in_video_info: VideoStream = src_scene_inputs.progressive().info
 
                 frame_rate: FrameRate = in_video_info.frame_rate
                 src_start, src_count = src_scene.start, src_scene.count

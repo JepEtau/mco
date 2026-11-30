@@ -10,6 +10,7 @@ from warnings import warn
 import cv2
 import numpy as np
 import time
+from hytils import lightcyan
 from nn_inference.resource_mgr import McoFrame
 from nn_inference.threads.t_decoder import VideoStreamInfo
 from parsers import (
@@ -21,6 +22,9 @@ from parsers import (
     Effect,
     get_loop_nframes,
     Warp,
+)
+from denc import (
+    VideoStream,
 )
 from processing.dsr import generate_dsr_mask
 from processing.effects import apply_final_effects, apply_upscale_effects
@@ -42,9 +46,7 @@ from utils.mco_utils import (
     is_up_to_date
 )
 from utils.np_dtypes import np_to_float32, np_to_uint8
-from utils.p_print import *
 from utils.path_utils import path_split
-from utils.pxl_fmt import PIXEL_FORMAT
 from utils.time_conversions import FrameRate, frame_to_s, frame_to_sexagesimal
 from utils.tools import ffmpeg_exe
 from utils.media import (
@@ -72,8 +74,8 @@ def generate_lr_scene(
         .progressive()
         .filepath
     )
-    in_vi: VideoInfo = extract_media_info_mco(in_video_fp)['video']
-    in_h, in_w, c = in_vi['shape']
+    in_vi: VideoStream = extract_media_info_mco(in_video_fp).video
+    in_h, in_w, c = in_vi.shape
 
 
     # Encoder
@@ -92,7 +94,7 @@ def generate_lr_scene(
     #     else np.uint16
     # )
     e_pixel_format: str = "bgr24" if e_pipe_dtype == np.uint8 else "bgr48"
-    frame_rate: float = frame_rate_dec(vsettings.frame_rate)
+    frame_rate: float = float(vsettings.frame_rate)
     metadata: list[str] = ffmpeg_metadata(scene)
 
     to_produce: int = calculate_scene_frame_count(scene)

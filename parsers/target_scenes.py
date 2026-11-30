@@ -7,7 +7,7 @@ from .geometry import parse_geometry_file
 
 from .logger import logger
 from .helpers import get_frame_rate
-from utils.time_conversions import ms_to_frame
+from denc import ms_to_frame
 from utils.mco_types import (
     ChapterAudio, RefScene, Scene, ChapterVideo,
 )

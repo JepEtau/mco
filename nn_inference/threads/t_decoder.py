@@ -9,7 +9,7 @@ import subprocess
 from threading import Event, Lock
 import torch
 from torch import Tensor
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from hytils import lightgreen, red
 from nn_inference.toolbox.cuda_filters import save_tensor_for_ccor_
@@ -43,27 +43,28 @@ from nnarchs import (
 from nn_inference.model_mgr import ModelManager
 from nn_inference.resource_mgr import McoFrame, BaseThread
 from utils.mco_types import Scene, Inputs
-from utils.time_conversions import (
+from parsers import (
+    get_loop_nframes,
+)
+from denc import (
+    FShape,
     FrameRate,
     frame_to_s,
     frame_to_sexagesimal,
-)
-from utils.tools import ffmpeg_exe
-from parsers import (
-    get_loop_nframes,
+    ffmpeg_exe,
 )
 
 warnings.filterwarnings("ignore", category=UserWarning, message=".*non-writable tensors.*")
 
-@dataclass
-class VideoStreamInfo:
-    img_dtype: np.dtype
-    img_c_order: ChannelOrder
-    img_shape: FShape
-    img_nbytes: int
-    pix_fmt: str
-    frame_rate: int
-    metadata: dict[str, str] = field(default_factory=dict)
+# @dataclass
+# class VideoStreamInfo:
+#     img_dtype: np.dtype
+#     img_c_order: Literal['rgb', 'bgr']
+#     img_shape: FShape
+#     img_nbytes: int
+#     pix_fmt: str
+#     frame_rate: int
+#     metadata: dict[str, str] = field(default_factory=dict)
 
 
 

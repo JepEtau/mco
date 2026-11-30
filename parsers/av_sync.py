@@ -9,7 +9,7 @@ from parsers.video_target import get_video_chapter_frame_count
 from scene.src_scene import SrcScene
 from .helpers import get_frame_rate
 from .logger import logger
-from utils.time_conversions import (
+from denc import (
     frame_to_ms,
     ms_to_frame,
 )

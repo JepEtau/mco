@@ -1,10 +1,5 @@
 from collections.abc import Callable
-from pprint import pprint
-import time
 from typing import Any
-
-import torch
-
 from nn_inference.resource_mgr import McoFrame
 from .cuda_filters import (
     gaussian_noise_,
@@ -17,7 +12,7 @@ from .cv2_filters import (
     cv2_bilateral_,
     cv2_nlmeans_,
 )
-from .gpu_resize import (
+from gpu_algos import (
     gpu_resize_,
     gpu_resize_to_,
 )
@@ -26,6 +21,7 @@ from processing import (
     supported_cuda_filters,
     supported_encoder_filters,
 )
+from hytils import cyan
 
 
 

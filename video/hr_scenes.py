@@ -11,11 +11,11 @@ import torch
 from denc import (
     ProgressThread,
     vcodec_to_extension,
+    VideoStream,
 )
 from hytils import darkgrey, lightcyan, lightgreen, red, yellow
 from nn_inference.model_mgr import ModelManager
 from nn_inference.resource_mgr import ResourceManager
-from nn_inference.threads.t_decoder import VideoStreamInfo
 
 from nn_inference.toolbox.upscale_doc import (
     consolidate_initial_doc,
@@ -51,6 +51,7 @@ from parsers import (
 from nn_inference import (
     nnlogger,
 )
+
 
 
 def upscale_scenes(
@@ -133,7 +134,7 @@ def upscale_scenes(
         #     continue
 
         # For optimization, cache input video info to avoid doing this at every scene
-        cached_video_info: dict[str, VideoStreamInfo] = {}
+        cached_video_info: dict[str, VideoStream] = {}
 
         # Walk through target scenes
         scenes: list[Scene] = ch_video['scenes']

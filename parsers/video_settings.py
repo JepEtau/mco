@@ -99,5 +99,4 @@ def parse_video_settings(verbose: bool = False) -> None:
 
 task_video_settings: dict[str, VideoSettings] = parse_video_settings()
 pprint(task_video_settings)
-import sys
-sys.exit()
+

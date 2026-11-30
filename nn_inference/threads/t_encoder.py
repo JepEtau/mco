@@ -27,10 +27,12 @@ from utils.mco_utils import (
     ffmpeg_metadata,
     calculate_scene_frame_count,
 )
-from utils.tools import ffmpeg_exe
 from nnarchs import (
     is_cuda_available,
     tensor_to_img,
+)
+from denc import (
+    ffmpeg_exe,
 )
 
 if TYPE_CHECKING:
