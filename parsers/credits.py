@@ -17,7 +17,8 @@ from ._keys import (
     credit_chapter_keys,
     ep_key,
 )
-from .db import db, directories
+from .db import db
+from .directories import directories
 from .effects import Effects
 
 

@@ -2,7 +2,7 @@ from configparser import ConfigParser
 from dataclasses import dataclass
 from hytils import blue, lightgreen
 from .scenes import get_scene_from_frame_no
-from .db import directories
+from .directories import directories
 
 from typing import TYPE_CHECKING, Literal
 if TYPE_CHECKING:

@@ -7,7 +7,8 @@ import re
 from hytils import lightgreen, lightgrey, red, yellow
 from ._keys import ep_key
 from .logger import logger
-from .db import db, database_path, directories
+from .db import db, database_path
+from .directories import directories
 
 
 #===========================================================================

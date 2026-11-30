@@ -4,7 +4,8 @@ from pprint import pprint
 import re
 
 from hytils import darkgrey, lightcyan, red, yellow
-from .db import db, directories
+from .db import db
+from .directories import directories
 from .effects import (
     Effects,
     Effect,

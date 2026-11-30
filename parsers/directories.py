@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from configparser import ConfigParser
 import sys
-
 from hytils import lightcyan
-
+from .logger import logger
+from .db import database_path
 
 @dataclass
 class CacheDirectories:
@@ -46,7 +46,10 @@ class Directories:
             for key, value in parser.items("directories")
         }
 
-        root_path = Path(__file__).resolve().parent.parent
+        if sys.platform == "linux":
+            root_path = Path(values['linux_cache_root'])
+        else:
+            root_path = Path(__file__).resolve().parent.parent
 
         def resolve(name: str) -> Path:
             path = Path(values[name])
@@ -104,3 +107,6 @@ class Directories:
         lines += [f"    {name:<22}: {value}" for name, value in vars(self).items()]
 
         return "\n".join(lines)
+
+directories: Directories = Directories.load(database_path)
+# print(directories)

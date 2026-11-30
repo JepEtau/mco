@@ -11,7 +11,8 @@ from utils.mco_types import ChapterVideo
 
 from ._keys import all_chapter_keys
 from .logger import logger
-from .db import db, directories
+from .db import db
+from .directories import directories
 from .hash import calc_hash
 
 from processing.resize_to_4_3 import (

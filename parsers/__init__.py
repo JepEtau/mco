@@ -1,4 +1,5 @@
-from .db import db, directories
+from .db import db
+from .directories import directories
 from .video_settings import task_video_settings
 
 from .database import (

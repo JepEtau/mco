@@ -6,7 +6,8 @@ from hytils import blue, darkgrey, lightcyan, lightgreen, red, yellow
 
 from .scenes import get_scene_from_frame_no
 from .helpers import nested_dict_set
-from .db import db, directories
+from .db import db
+from .directories import directories
 from ._keys import Chapter, ep_no
 
 from typing import TYPE_CHECKING

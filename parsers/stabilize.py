@@ -6,7 +6,6 @@ import re
 import sys
 from typing import Literal
 from dataclasses import dataclass, field
-import numpy as np
 
 from hytils import blue, lightblue, lightcyan, lightgreen, red, yellow
 
@@ -14,7 +13,7 @@ from ._helpers import get_chapter_video
 from ._keys import all_chapter_keys, credit_chapter_keys
 from utils.mco_types import Scene, ChapterVideo
 
-from .db import directories
+from .directories import directories
 
 
 # This node is used to deshake a scene.

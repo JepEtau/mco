@@ -1,5 +1,6 @@
 from __future__ import annotations
-from .db import db, directories
+from .db import db
+from .directories import directories
 from collections import OrderedDict
 from configparser import ConfigParser
 from pathlib import Path

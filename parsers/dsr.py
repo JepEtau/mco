@@ -11,7 +11,8 @@ from typing import Literal, TYPE_CHECKING, Self
 from hytils import blue, lightcyan, lightgrey, yellow
 
 from .hash import calc_hash
-from .db import db, directories
+from .db import db
+from .directories import directories
 from ._keys import all_chapter_keys
 from .scenes import get_scene_from_frame_no
 from .filters import parser_strip
