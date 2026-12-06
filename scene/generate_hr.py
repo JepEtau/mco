@@ -10,7 +10,7 @@ from denc import (
     PIXEL_FORMATS,
     VideoStream,
 )
-from hytils import darkgrey
+from hytils import darkgrey, red
 from nn_inference.model_mgr import ModelManager
 from nn_inference.resource_mgr import ResourceManager
 from nn_inference.threads.t_cpu_decoder import CpuDecoderThread

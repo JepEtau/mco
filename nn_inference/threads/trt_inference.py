@@ -4,6 +4,7 @@ from queue import Queue
 import torch
 from typing import TYPE_CHECKING
 
+from hytils import cyan
 from nn_inference.resource_mgr import McoFrame
 from nn_inference.threads.t_decoder import DecoderThread
 from nn_inference.threads.t_encoder import EncoderThread
@@ -14,7 +15,6 @@ from nnarchs import is_tensorrt_available
 if is_tensorrt_available():
     from nnarchs.nn_tensor_rt.inference.session import TensorRtSession
     import tensorrt as trt
-from utils.p_print import *
 if TYPE_CHECKING:
     from .t_inference import InferenceThread
 

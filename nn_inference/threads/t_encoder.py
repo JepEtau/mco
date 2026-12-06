@@ -1,6 +1,6 @@
-from collections import deque
 from dataclasses import dataclass
 import os
+from pathlib import Path
 import numpy as np
 from pprint import pprint
 from queue import Queue
@@ -11,6 +11,7 @@ import torch
 from torch import Tensor
 from typing import Callable, TYPE_CHECKING
 
+from hytils import purple, red, yellow
 from nn_inference.threads.t_decoder import DecoderThread
 from nn_inference.toolbox.dh_transfers import (
     dtoh_transfer,
@@ -33,6 +34,7 @@ from nnarchs import (
 )
 from denc import (
     ffmpeg_exe,
+    PIXEL_FORMATS,
 )
 
 if TYPE_CHECKING:
@@ -121,7 +123,7 @@ class EncoderThread(BaseThread):
 
                     # New scene
                     scene = frame.scene
-                    fp: str = scene['task'].video_file
+                    fp: Path = scene['task'].video_file
 
                     # Use the destination frame count because we integrate all loops here
                     to_produce: int = calculate_scene_frame_count(scene)
@@ -135,11 +137,9 @@ class EncoderThread(BaseThread):
 
                     src_scene: SrcScene = None
                     vsettings: VideoSettings = scene['task'].video_settings
-                    if vsettings.codec not in str_to_video_codec:
-                        sys.exit(red(f"{vsettings.codec} is not supported"))
 
                     # stdin pixel format
-                    if PIXEL_FORMAT[vsettings.pix_fmt]['bpp'] > 8:
+                    if PIXEL_FORMATS[vsettings.pix_fmt.value]['bpp'] > 8:
                         stdin_pixfmt = 'rgb48'
                         stdin_dtype = torch.uint16
                     else:
@@ -201,19 +201,19 @@ class EncoderThread(BaseThread):
                         *filter_complex,
                         "-r", str(vsettings.frame_rate),
 
-                        "-vcodec", str_to_video_codec[vsettings.codec].value,
+                        "-vcodec", vsettings.codec.value,
                         *vsettings.codec_options,
-                        "-pix_fmt", vsettings.pix_fmt,
+                        "-pix_fmt", vsettings.pix_fmt.value,
                         "-color_range", "limited",
 
                         *metadata,
                         "-y",
-                        fp
+                        str(fp)
                     ]
 
                     print(purple(f"[V][E] command: "), " ".join(encoder_command))
 
-                    os.makedirs(path_split(fp)[0], exist_ok=True)
+                    fp.parent.mkdir(parents=True, exist_ok=True)
                     try:
                         writer_subprocess = subprocess.Popen(
                             encoder_command,

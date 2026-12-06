@@ -7,6 +7,8 @@ from .cuda_filters import (
     gpu_rotate_90_,
     unsharp_mask_,
     color_correction_,
+    mco_gpu_resize_to_,
+    mco_gpu_resize_,
 )
 from .cv2_filters import (
     cv2_bilateral_,
@@ -14,7 +16,6 @@ from .cv2_filters import (
 )
 from gpu_algos import (
     gpu_resize_,
-    gpu_resize_to_,
 )
 from processing import (
     supported_ffmpeg_filters,
@@ -30,8 +31,8 @@ _cuda_functions: dict[str, Callable[..., object]] = {
     'cv2_nlmeans': cv2_nlmeans_,
     'darker_thinner': darker_thinner_,
     'gaussian_noise': gaussian_noise_,
-    'resize': gpu_resize_,
-    'resize_to': gpu_resize_to_,
+    'resize': mco_gpu_resize_,
+    'resize_to': mco_gpu_resize_to_,
     'rotate90': gpu_rotate_90_,
     'unsharp_mask': unsharp_mask_,
     'ccorr': color_correction_,
@@ -55,6 +56,7 @@ def apply_cuda_filters_(
         if verbose:
             verbose_prefix: str = f"[V][CUDA][{frame.step_no}]"
             print(f"{verbose_prefix} {name}, {params}")
+            print(params)
 
         inplace_fct: Callable | None = _cuda_functions.get(name, None)
         if inplace_fct is not None:

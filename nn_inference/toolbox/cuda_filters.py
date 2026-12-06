@@ -5,7 +5,9 @@ from torchvision.transforms.v2 import GaussianNoise
 
 from gpu_algos import (
     DarkerThinnerLines,
-    ColorCorrection
+    ColorCorrection,
+    gpu_resize_to_,
+    gpu_resize_,
 )
 from nn_inference.resource_mgr import McoFrame
 from hytils import purple
@@ -42,7 +44,7 @@ def darker_thinner_(
     if params is not None:
         param_list: list[str] = params.split(":")
         if len(param_list) >= 1:
-            args['strength'] = float(param_list[0])
+            args['darken'] = float(param_list[0])
         if len(param_list) >= 2:
             args['thin'] = float(param_list[1])
 
@@ -210,3 +212,25 @@ def color_correction_(
     del frame.ccor_ref
 
     return frame
+
+
+def mco_gpu_resize_to_(
+    frame: McoFrame,
+    params: str = "",
+) -> McoFrame:
+    gpu_resize_to_(
+        frame=frame,
+        out_size=tuple(map(int, params.split("x")))[::-1],
+        interpolation_method="bicubic"
+    )
+
+
+def mco_gpu_resize_(
+    frame: McoFrame,
+    params: str = "",
+) -> McoFrame:
+    gpu_resize_(
+        frame=frame,
+        out_size=tuple(map(int, params.split("x")))[::-1],
+        interpolation_method="bicubic"
+    )

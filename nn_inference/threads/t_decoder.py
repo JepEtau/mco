@@ -11,7 +11,7 @@ import torch
 from torch import Tensor
 from typing import TYPE_CHECKING, Literal
 
-from hytils import lightgreen, red
+from hytils import lightgreen, red, yellow
 from nn_inference.toolbox.cuda_filters import save_tensor_for_ccor_
 from nn_inference.toolbox.dh_transfers import (
     htod_transfer,
@@ -52,6 +52,7 @@ from denc import (
     frame_to_s,
     frame_to_sexagesimal,
     ffmpeg_exe,
+    VideoStream,
 )
 
 warnings.filterwarnings("ignore", category=UserWarning, message=".*non-writable tensors.*")
@@ -139,7 +140,7 @@ class DecoderThread(BaseThread):
 
                 if debug or True:
                     print(lightgreen(f"[V][D] scene {scene['no']}"))
-                in_video_info: VideoStreamInfo = src_scene_inputs.progressive().info
+                in_video_info: VideoStream = src_scene_inputs.progressive().info
 
                 src_start, src_count = src_scene.start, src_scene.count
                 if to_produce < src_count:
@@ -234,12 +235,12 @@ class DecoderThread(BaseThread):
                 print(f"start step_no: {start_step_no}")
 
                 # Input stream
-                img_shape: FShape = in_video_info.img_shape
-                img_dtype: np.dtype = np_dtype_to_torch[in_video_info.img_dtype]
-                pipe_img_nbytes = in_video_info.img_nbytes
+                img_shape: FShape = in_video_info.pipe_format.shape
+                img_dtype: np.dtype = in_video_info.pipe_format.dtype
+                pipe_img_nbytes = in_video_info.pipe_format.nbytes
 
                 # FFmpeg decoder command
-                frame_rate: FrameRate = in_video_info.frame_rate
+                frame_rate: FrameRate = in_video_info.frame_rate_r
                 d_command: list[str] = [
                     ffmpeg_exe,
                     "-hide_banner",
@@ -252,13 +253,13 @@ class DecoderThread(BaseThread):
                             frame_rate=frame_rate
                         )
                     ),
-                    "-i", in_video_fp,
+                    "-i", str(in_video_fp),
                     "-t", str(frame_to_s(no=to_decode, frame_rate=frame_rate)),
 
                     *filter_complex,
 
                     "-f", "image2pipe",
-                    "-pix_fmt", in_video_info.pix_fmt,
+                    "-pix_fmt", in_video_info.pipe_format.pix_fmt,
                     "-vcodec", "rawvideo",
                     "-"
                 ]
@@ -296,7 +297,6 @@ class DecoderThread(BaseThread):
                 print(lightgreen(f"[V][D] decoder step no. -> {encoder_step_no}"))
 
                 # Flow control
-                flip_r_b: bool = in_video_info.img_c_order != 'rgb'
 
                 # decoder frame no.
                 d_f_no: int = src_start
@@ -340,6 +340,7 @@ class DecoderThread(BaseThread):
 
                     # if not cached, decode a new frame
                     img_buffer: Tensor = None
+                    # print(f"pipe_img_nbytes: {pipe_img_nbytes}")
                     while f_no not in frame_cache:
                         img_buffer: Tensor = torch.frombuffer(
                             self.d_subprocess.stdout.read(pipe_img_nbytes),
@@ -381,6 +382,7 @@ class DecoderThread(BaseThread):
 
                     # HtoD transfer
                     #   returns an image (h,w,c) with dtype the datatype of the pipe
+                    # print(f"d_img: {img_shape}, {img_dtype}, pipe img nbytes: {pipe_img_nbytes}")
                     d_img: Tensor = htod_transfer(
                         host_mem=host_mem,
                         img_buffer=img_buffer,
@@ -397,7 +399,7 @@ class DecoderThread(BaseThread):
                     d_tensor: Tensor = img_to_tensor(
                         d_img=d_img,
                         tensor_dtype=first_model_dtype,
-                        flip_r_b=flip_r_b,
+                        flip_r_b=False,
                     )
 
                     # Create a frame object

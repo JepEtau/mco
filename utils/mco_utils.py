@@ -40,7 +40,7 @@ def ffmpeg_metadata(scene: Scene) -> list[str]:
     vsettings: VideoSettings = scene['task'].video_settings
 
     metadata: list[str] = []
-    if str_to_video_codec[vsettings.codec] == VideoCodec.DNXHD:
+    if vsettings.codec == VideoCodec.DNXHR:
         metadata.extend(["-map_metadata", "-1"])
         if len(vsettings.metadata.keys()):
             for k, v in vsettings.metadata.items():

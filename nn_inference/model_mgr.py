@@ -8,7 +8,7 @@ from typing import Literal
 import numpy as np
 
 from denc import Idtype
-from hytils import lightcyan, red, yellow
+from hytils import lightcyan, lightgreen, red, yellow
 from nnarchs import (
     Hdtype,
     nnlib,

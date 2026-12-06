@@ -19,6 +19,11 @@ def htod_transfer(
 
     time.sleep(0.0001)
     cuda_stream.synchronize()
+    # print("d_tensor shape:", d_tensor.shape)
+    # print("d_tensor dtype:", d_tensor.dtype)
+    # print("d_tensor numel:", d_tensor.numel())
+    # print("d_tensor element_size:", d_tensor.element_size())
+    # print("d_tensor nbytes:", d_tensor.numel() * d_tensor.element_size())
 
     if not d_tensor.is_contiguous():
         raise ValueError(red("[E] Tensor is not contiguous cannot use view"))
