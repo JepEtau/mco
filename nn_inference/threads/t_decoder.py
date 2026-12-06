@@ -37,7 +37,6 @@ if TYPE_CHECKING:
     from parsers import Filter
 from nnarchs import (
     NnModelSession,
-    np_dtype_to_torch,
     img_to_tensor,
 )
 from nn_inference.model_mgr import ModelManager
