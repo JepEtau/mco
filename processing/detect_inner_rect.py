@@ -1,12 +1,12 @@
 from __future__ import annotations
 from pprint import pprint
-import sys
 import cv2
 import numpy as np
 
+from hytils import red, yellow
 from utils.images_io import write_image
-from utils.p_print import *
 from .brightness_contrast import automatic_brightness_and_contrast_gray
+from denc import np_to_uint8
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -32,24 +32,6 @@ def _get_coordinates(coordinates: np.ndarray) -> tuple[int, int]:
         max(coordinates[coordinates < threshold]),
         min(coordinates[coordinates > threshold])
     )
-
-
-def np_to_uint8(img: np.ndarray) -> np.ndarray:
-    """Convert a np array from float to uint8
-        without normalizing it
-        warning: slow because no in-place clipping
-        TODO: evaluate in place clip
-    """
-    if img.dtype == np.uint8:
-        return img
-
-    if img.dtype == np.float32:
-        return (img.clip(0, 1) * 255).astype(np.uint8)
-
-    elif img.dtype == np.uint16:
-        return (img // 257).astype(np.uint8)
-
-    raise NotImplementedError(f"Cannot convert {img.dtype} np.array to uint8")
 
 
 

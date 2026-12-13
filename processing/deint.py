@@ -12,12 +12,12 @@ from denc import (
     PIXEL_FORMATS,
     frame_to_sexagesimal,
     ffmpeg_exe,
+    FrameRate,
 )
 from hytils import lightgrey, red
 from utils.logger import main_logger
 from utils.tools import avs_dir, nnedi3_weights
 from parsers import (
-    db,
     calc_hash,
     directories
 )
@@ -99,7 +99,7 @@ class QtgmcSettings:
 
 def get_template_script(k_ep: str, k_ed: str) -> str:
     # Find AviSynth+ template. Priorities: edition, episode, global
-    ep_db_dir: str = directories.config / k_ep
+    ep_db_dir: Path = directories.config / k_ep
     template_script: str = ''
     for script in (
         ep_db_dir / f"{k_ep}_{k_ed}_deint.avs",
@@ -411,7 +411,7 @@ def calc_deint_hash(args_dict: OrderedDict[str, str]) -> tuple[str, str]:
 
 
 def qtgmc_deint_command(
-    in_vi: VideoInfo,
+    in_vi: VideoStream,
     script: str,
     qtgmc_args: dict[str, str],
     out_filepath: str,
@@ -518,7 +518,7 @@ def qtgmc_deint_command(
 
 
 def deint_command(
-    in_vi: VideoInfo,
+    in_vi: VideoStream,
     algo: str,
     params: str,
     out_filepath: str,
