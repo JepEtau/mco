@@ -5,7 +5,6 @@ from pprint import pprint
 import sys
 
 from .mco_utils import get_scene_cache_dir, get_dirname
-from .p_print import *
 from parsers import db
 
 from typing import TYPE_CHECKING, Iterator

@@ -6,13 +6,13 @@ from PySide6.QtCore import (
     Slot,
 )
 from abc import ABC, abstractmethod, ABCMeta
+from hytils import lightcyan
 from ui.window_common import CommonWindow
 from ._types import PlaylistProperties, Selection
 from .frame_cache import Frame, FrameCache
 from .db_helpers import consolidate_target
 from .user_preferences import UserPreferences
 from logger import log
-from utils.p_print import *
 from parsers import (
     parse_database,
     all_chapter_keys,

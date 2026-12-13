@@ -1,6 +1,7 @@
 from pprint import pprint
 import sys
 import time
+from hytils import lightcyan, purple, red
 from parsers import (
     db,
     TaskName,
@@ -12,9 +13,10 @@ from parsers import (
     pprint_scene_mapping,
 )
 from utils.mco_types import Scene, ChapterVideo
-from utils.p_print import *
 from scene.consolidate import consolidate_scene
-from utils.time_conversions import s_to_sexagesimal
+from denc import (
+    s_to_sexagesimal,
+)
 
 
 def consolidate_target(

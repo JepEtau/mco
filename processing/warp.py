@@ -7,7 +7,6 @@ import numpy as np
 from parsers import (
     Warp,
 )
-from utils.p_print import *
 from .homography import (
     detect_and_describe,
     filter_matches_by_distance,
@@ -20,7 +19,7 @@ from .homography import (
 def warp_image(img: np.ndarray, ref_img: np.ndarray, warp: Warp) -> np.ndarray:
 
     feature_extractor: str = 'sift'
-    # feature_extractor: str = 'akaze'    
+    # feature_extractor: str = 'akaze'
     feature_matching = warp.matcher
 
     # print(f"shapes: {img.shape} / {ref_img.shape}")
@@ -59,7 +58,7 @@ def warp_image(img: np.ndarray, ref_img: np.ndarray, warp: Warp) -> np.ndarray:
             features, features_ref, ratio=warp.knn_ratio
         )
     else:
-        warn(red(f"error: unknown feature matching: {feature_matching}"))        
+        warn(red(f"error: unknown feature matching: {feature_matching}"))
     matches = filter_matches_by_distance(
         matches,
         keypoints,
@@ -75,7 +74,7 @@ def warp_image(img: np.ndarray, ref_img: np.ndarray, warp: Warp) -> np.ndarray:
         reproj_threshold=3.0
     )
     if M is None:
-        print(red("Error: get_homography returned None")) 
+        print(red("Error: get_homography returned None"))
     (matches, H, status) = M
 
     # Apply the perspective transformation

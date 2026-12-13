@@ -4,6 +4,7 @@ import logging
 from pprint import pprint
 import signal
 import sys
+from hytils import red
 from parsers import (
     parse_database,
     all_chapter_keys,
@@ -12,7 +13,6 @@ from parsers import (
 from parsers.episode import parse_episode
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
-from utils.p_print import *
 from video.extract_scenes import extract_scenes
 
 

@@ -19,7 +19,7 @@ if TYPE_CHECKING:
         Warp,
     )
 
-AppType = Literal['replace', 'geometry', 'deshake']
+AppType = Literal['replace', 'geometry', 'deshake', 'browser']
 
 
 @dataclass(slots=True)

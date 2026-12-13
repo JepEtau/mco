@@ -4,16 +4,16 @@ from pathlib import Path
 import time
 from pprint import pprint
 
+from hytils import lightcyan, lightgreen, purple, red
 from scene.consolidate_src import consolidate_src_scene
 from scene.extract import extract_scene
 from utils.logger import main_logger
 from utils.mco_types import Scene, ChapterVideo
 from utils.mco_utils import run_simple_command
-from utils.media import vcodec_to_extension
-from utils.p_print import *
-from utils.path_utils import path_split
-from utils.time_conversions import s_to_sexagesimal
-from utils.tools import ffmpeg_exe
+from denc import (
+    ffmpeg_exe,
+    s_to_sexagesimal,
+)
 from parsers import (
     db,
     Chapter,
@@ -147,12 +147,8 @@ def extract_scenes(
            basename: str = f"{k_ed}_{k_ep}_{k_ch}_{task_name}_{hashcode}"
 
         k_ep_or_g: str = k_ch if k_ch in ('g_debut', 'g_fin') else k_ep
-        concat_fp: str = str(
-            Path(
-                db[k_ep_or_g]['cache_path'], "concat", f"{basename}.txt"
-            )
-        )
-        os.makedirs(path_split(concat_fp)[0], exist_ok=True)
+        concat_fp: Path = db[k_ep_or_g]['cache_path'] / "concat" / f"{basename}.txt"
+        os.makedirs(concat_fp.parent, parents=True, exist_ok=True)
         with open(concat_fp, "w") as concat_file:
             for scene in scenes:
                 if 'task' in scene:

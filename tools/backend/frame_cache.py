@@ -14,13 +14,12 @@ from .dsr_database import DsrDatabase
 from .replace_database import ReplaceDatabase
 from .warp_database import WarpDatabase
 from utils.mco_types import Scene
-from utils.media import VideoInfo, extract_media_info_mco, frame_rate_dec
-from utils.p_print import lightcyan, red, yellow
-from utils.path_utils import path_split
-from utils.tools import ffmpeg_exe
-from utils.time_conversions import (
+from utils.media import extract_media_info_mco
+from denc import (
+    ffmpeg_exe,
     frame_to_s,
     frame_to_sexagesimal,
+    VideoStream
 )
 from parsers import (
     db,
@@ -44,7 +43,7 @@ class FrameCache:
         self.frame_count: int = 0
         self.scene_keys: list[str] = []
 
-        self.video_infos: dict[str, VideoInfo] = {}
+        self.video_infos: dict[str, VideoStream] = {}
         self.replace_db: ReplaceDatabase | None = replace_db
         self.dsr_db: DsrDatabase | None = dsr_db
         self.warp_db: WarpDatabase | None = warp_db

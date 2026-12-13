@@ -37,8 +37,7 @@ from backend._types import (
     AppType,
 )
 from parsers import SceneGeometry
-from utils.images_io import write_image
-from utils.p_print import lightcyan, lightgreen, red, yellow
+from hytils import lightcyan, lightgreen, red, yellow
 
 
 COLOR_PART_CROP_RECT = QColor(30, 230, 30)

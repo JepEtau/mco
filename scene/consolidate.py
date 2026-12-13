@@ -246,7 +246,7 @@ def consolidate_scene(
     # upscale, hr
     sequence: str = scene['filters']['upscale'].sequence
     for i, f in enumerate(sequence.split(',')):
-        for s in ('.pth', '.onnx', '.safetensor'):
+        for s in ('.pth', '.onnx', '.safetensors'):
             f = f.replace(s, '')
         if task_name_index >= TASK_NAMES.index('upscale'):
             vsettings.metadata[f"{i + 1:02}"] = f

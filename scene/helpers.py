@@ -12,6 +12,8 @@ from parsers import (
     scene_no_str,
     parse_target_chapter,
     Chapter,
+    directories,
+    task_video_settings,
 )
 from denc import vcodec_to_extension
 
@@ -92,7 +94,7 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
     suffix = get_upscale_suffix(scene=scene, compare=compare)
 
     # Cache path, in/out files
-    in_cache_doc: Path = db['common']['directories']['cache_doc'].parent / k_ch / k_ep
+    in_cache_doc: Path = directories.cache.doc.parent / k_ch / k_ep
     out_cache_doc = in_cache_doc
     in_basename: str = f"{k_ep}_{k_ch}_{s_no_str}__{primary_src_scene['k_ed_ep_ch_no'][0]}"
     out_basename = in_basename
@@ -107,7 +109,7 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
         in_cache_doc = in_cache_doc.parent
         out_cache_doc = in_cache_doc
         if task_name in ('sim_lr', 'final'):
-            out_cache_doc: Path = db['common']['directories']['cache_doc'].parent / k_ch
+            out_cache_doc: Path = directories.cache.doc.parent / k_ch
             _k_ed, _k_ep, _k_ch, _no = primary_src_scene['k_ed_ep_ch_no']
             out_basename: str = f"{k_ep}_{k_ch}_{s_no_str}__{_k_ed}"
 
@@ -119,7 +121,7 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
     elif task_name in ('tf', ):
         suffix = "_"
 
-    in_vsettings: VideoSettings = db['vsettings']['hr']
+    in_vsettings: VideoSettings = task_video_settings['hr']
     in_ext: str = vcodec_to_extension[in_vsettings.codec]
     suffix = (
         f"{suffix}{prev_task_name}"
@@ -182,7 +184,7 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
 
 
     # Cache path, in/out files
-    in_cache_doc: Path = db['common']['directories']['cache_doc'].parent / k_ch_dst / k_ep_dst
+    in_cache_doc: Path = directories.cache.doc.parent / k_ch_dst / k_ep_dst
     out_cache_doc = in_cache_doc
     in_basename: str = f"{k_ep_dst}_{k_ch_dst}_{s_no_str}__{primary_src_scene['k_ed_ep_ch_no'][0]}"
     out_basename = in_basename
@@ -198,9 +200,7 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
         in_cache_doc = in_cache_doc.parent
         out_cache_doc = in_cache_doc
         if task_name in ('final', 'sim_lr'):
-            out_cache_doc: Path = (
-                db['common']['directories']['cache_doc'].parent / k_ch_dst / k_ep_dst
-            )
+            out_cache_doc: Path = directories.cache.doc.parent / k_ch_dst / k_ep_dst
             _k_ed, _k_ep, _k_ch, _no = primary_src_scene['k_ed_ep_ch_no']
             out_basename: str = f"{k_ep_dst}_{k_ch_dst}_{s_no_str}__{_k_ed}"
 
@@ -208,10 +208,10 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
     # Input file for this task
     prev_task_name: TaskName = _g_asuivre_previous_task[task_name]
     suffix = "hr_" if task_name in ('final', ) else ""
-    in_vsettings: VideoSettings = db['vsettings']['hr']
+    in_vsettings: VideoSettings = task_video_settings['hr']
     in_ext: str = vcodec_to_extension[in_vsettings.codec]
     task.in_video_file = (
-        in_cache_doc / f"{prev_task_name}" / f"{in_basename}_{suffix}{prev_task_name}{in_ext}"
+        in_cache_doc / prev_task_name / f"{in_basename}_{suffix}{prev_task_name}{in_ext}"
     )
 
 

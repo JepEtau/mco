@@ -5,6 +5,7 @@ import re
 import sys
 from typing import Literal
 from warnings import warn
+from tools._utils.p_print import yellow
 from utils.mco_types import ChapterVideo, Scene
 from scene.src_scene import SrcScenes
 from .db import db

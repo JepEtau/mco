@@ -23,7 +23,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from utils.p_print import red
 
 from .stylesheet import (
     set_stylesheet,

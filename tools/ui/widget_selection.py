@@ -2,6 +2,7 @@ from __future__ import annotations
 from copy import copy
 from pprint import pprint
 import sys
+from hytils import purple
 from logger import log
 
 from PySide6.QtCore import (
@@ -50,7 +51,6 @@ from backend._types import (
 
 from utils.mco_types import Scene
 from .ui.ui_widget_selection import Ui_SelectionWidget
-from utils.p_print import *
 from parsers import (
     all_chapter_keys,
     ep_key,

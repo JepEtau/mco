@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 import numpy as np
+from hytils import lightgreen, lightgrey, red, yellow
 from parsers import (
     db,
     get_frame_rate,
@@ -15,11 +16,12 @@ from processing.watermark import add_watermark
 from scene.filters import do_watermark
 from utils.mco_types import McoFrame, Scene
 from utils.mco_utils import run_simple_command
-from utils.p_print import *
-from utils.path_utils import path_split
-from utils.time_conversions import FrameRate, frame_to_s, frame_to_sexagesimal
-from utils.tools import ffmpeg_exe
-from utils.media import VideoInfo, extract_media_info_mco, str_to_video_codec
+from denc import (
+    FrameRate, frame_to_s, frame_to_sexagesimal,
+    ffmpeg_exe,
+    VideoStream,
+)
+from utils.media import extract_media_info_mco
 
 
 
@@ -41,11 +43,11 @@ def extract_scene(
 
     # Output video file
     out_video_fp: str = scene['task'].video_file
-    in_video_info: VideoInfo = extract_media_info_mco(in_video_fp)['video']
+    in_video_info: VideoStream = extract_media_info_mco(in_video_fp)['video']
 
     if not force:
         if os.path.exists(out_video_fp):
-            out_video_info: VideoInfo = extract_media_info_mco(out_video_fp)['video']
+            out_video_info: VideoStream = extract_media_info_mco(out_video_fp)['video']
             if out_video_info['frame_count'] == scene['count']:
                 return True
 
@@ -76,7 +78,7 @@ def extract_scene(
     #     start: int = scene['start']
 
     # Output directory
-    xtract_directory: str = path_split(scene['task'].video_file)[0]
+    xtract_directory: str = scene['task'].video_file.parent
     os.makedirs(xtract_directory, exist_ok=True)
 
     # Create FFmpeg command
@@ -131,7 +133,7 @@ def extract_scene(
             *filter_complex,
 
             "-pix_fmt", vsettings.pix_fmt,
-            "-vcodec", str_to_video_codec[vsettings.codec].value,
+            "-vcodec", vsettings.codec.value,
             *vsettings.codec_options,
             out_video_fp, "-y"
         ]
@@ -218,7 +220,7 @@ def extract_scene(
         d_command.extend([
             *filter_complex,
             "-pix_fmt", vsettings.pix_fmt,
-            "-vcodec", str_to_video_codec[vsettings.codec].value,
+            "-vcodec", vsettings.codec.value,
             *vsettings.codec_options,
             out_video_fp, "-y"
         ])

@@ -6,7 +6,6 @@ from .stylesheet import (
     set_stylesheet,
     set_widget_stylesheet,
 )
-from utils.p_print import *
 
 from PySide6.QtCore import (
     QEvent,

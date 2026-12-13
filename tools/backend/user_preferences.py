@@ -35,11 +35,12 @@ class UserPreferences(QObject):
         # for editor in self.editors:
         #     self.preferences.update({editor: dict()})
 
-        # Default geometry
+        # Default geometry (use availableGeometry to avoid overlapping taskbar)
         screens = QApplication.screens()
         screens_count = len(screens)
-        screen_width = screens[0].size().width()
-        screen_height = screens[0].size().height()
+        avail = screens[0].availableGeometry()
+        screen_width = avail.width()
+        screen_height = avail.height()
 
         # (Mandatory) Main window
         if settings.contains('window/screen'):
@@ -47,13 +48,23 @@ class UserPreferences(QObject):
         else:
             self._preferences['window']['screen'] = 0
 
-        self._preferences['window']['geometry'] = [0, 0, screen_width, screen_height]
+        self._preferences['window']['has_saved_geometry'] = settings.contains('window/geometry')
+        self._preferences['window']['geometry'] = [avail.x(), avail.y(), screen_width, screen_height]
         try:
-            self._preferences['window']['geometry'] = list(
-                map(lambda x: int(x), settings.value('window/geometry').split(':'))
-            )
+            if settings.contains('window/geometry'):
+                self._preferences['window']['geometry'] = list(
+                    map(lambda x: int(x), settings.value('window/geometry').split(':'))
+                )
         except:
             pass
+
+        if settings.contains('window/maximized'):
+            val = settings.value('window/maximized')
+            self._preferences['window']['maximized'] = (
+                val if isinstance(val, bool) else str(val).lower() == 'true'
+            )
+        else:
+            self._preferences['window']['maximized'] = not self._preferences['window']['has_saved_geometry']
 
         # Selection
         try:
@@ -97,7 +108,7 @@ class UserPreferences(QObject):
                 pass
 
         for group in settings.childGroups():
-            if group in ('selection', 'window'):
+            if group in ('selection', 'window', 'files_panel'):
                 continue
             settings.beginGroup(group)
             self._preferences[group] = {}
@@ -107,7 +118,28 @@ class UserPreferences(QObject):
                     value = True
                 elif v == 'false':
                     value = False
+                else:
+                    value = v
                 self._preferences[group][k] = value
+            settings.endGroup()
+
+        # Files panel (tree columns & sort state)
+        if settings.contains('files_panel/col0_width') or settings.contains('files_panel/sort_col'):
+            fp: dict[str, Any] = {}
+            for key in ('col0_width', 'col1_width', 'sort_col', 'sort_order'):
+                if settings.contains(f'files_panel/{key}'):
+                    try:
+                        fp[key] = int(settings.value(f'files_panel/{key}'))
+                    except (TypeError, ValueError):
+                        pass
+            if settings.contains('files_panel/splitter_sizes'):
+                try:
+                    fp['splitter_sizes'] = [
+                        int(x) for x in str(settings.value('files_panel/splitter_sizes')).split(':')
+                    ]
+                except (TypeError, ValueError):
+                    pass
+            self._preferences['files_panel'] = fp
         print("loaded preferences:")
         pprint(self._preferences)
 
@@ -128,6 +160,8 @@ class UserPreferences(QObject):
             ':'.join(map(lambda x: "%d" % (x), preferences['window']['geometry']))
         )
         settings.setValue('window/screen', 0)
+        if 'maximized' in preferences['window']:
+            settings.setValue('window/maximized', bool(preferences['window']['maximized']))
 
 
         # (Special) Selection
@@ -138,11 +172,23 @@ class UserPreferences(QObject):
         except:
             pass
 
+        if 'files_panel' in preferences:
+            fp = preferences['files_panel']
+            for key in ('col0_width', 'col1_width', 'sort_col', 'sort_order'):
+                if key in fp:
+                    settings.setValue(f'files_panel/{key}', int(fp[key]))
+            if 'splitter_sizes' in fp:
+                settings.setValue(
+                    'files_panel/splitter_sizes',
+                    ':'.join(str(int(x)) for x in fp['splitter_sizes']),
+                )
+
         w = 'geometry'
         if w in preferences:
             settings.beginGroup(w)
             for name, value in preferences['geometry'].items():
                 settings.setValue(name, value)
+            settings.endGroup()
 
 
         # # Other widgets (editors)
@@ -158,6 +204,17 @@ class UserPreferences(QObject):
         #         print("preferences for widget [%s] cannot be saved" % (editor))
         #         pass
 
+
+    def save_selection_ep_ch(self, episode: int | str, k_ch: str) -> None:
+        settings = QSettings(
+            QSettings.Format.IniFormat,
+            QSettings.Scope.UserScope,
+            "mco", self.tool)
+        settings.setValue('selection/episode', episode)
+        settings.setValue('selection/part', k_ch)
+        settings.sync()
+        self._preferences['selection']['episode'] = episode
+        self._preferences['selection']['k_ch'] = k_ch
 
     def get_preferences(self):
         return self._preferences
