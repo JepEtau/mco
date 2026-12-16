@@ -1,3 +1,4 @@
+from fractions import Fraction
 import math
 import os
 from pathlib import Path
@@ -6,7 +7,7 @@ import subprocess
 import sys
 
 import numpy as np
-from hytils import blue, lightgreen, lightgrey, red, yellow
+from hytils import blue, lightgreen, lightgrey, purple, red, yellow
 from parsers import (
     db,
     get_frame_rate,
@@ -21,6 +22,7 @@ from denc import (
     FrameRate, frame_to_s, frame_to_sexagesimal,
     ffmpeg_exe,
     VideoStream,
+    VideoCodec,
 )
 from utils.media import extract_media_info_mco
 
@@ -48,9 +50,12 @@ def extract_scene(
 
     # Return if already extracted
     if not force and out_video_fp.exists():
-        out_video_info: VideoStream = extract_media_info_mco(out_video_fp).video
-        if out_video_info['frame_count'] == scene['count']:
-            return True
+        try:
+            out_video_info: VideoStream = extract_media_info_mco(out_video_fp).video
+            if out_video_info['frame_count'] == scene['count']:
+                return True
+        except:
+            pass
 
     start: int = scene['start'] - scene['inputs'].progressive().start
     count: int = scene['count']
@@ -106,6 +111,26 @@ def extract_scene(
             f"[0:v]scale=720:576:sws_flags=bilinear+accurate_rnd+bitexact+full_chroma_int,setsar=1[outv]",
             "-map", "[outv]"
         ]
+    else:
+        h, w, _ = in_video_info.shape
+        if in_video_info.dar not in (Fraction(4, 3), Fraction(1, 1)):
+            print(red(f"Erroneous DAR in input video: {in_video_info.dar}"))
+        w = h * 4 / 3
+        filter_complex = [
+            "-filter_complex",
+            f"[0:v]scale={w}:{h}:sws_flags=bilinear+accurate_rnd+bitexact+full_chroma_int,setsar=1[outv]",
+            "-map", "[outv]"
+        ]
+
+    # From denc
+    from denc.vcodec import vcodec_to_ffmpeg_vcodec
+    from denc.profiles import effective_profile, dnxhr_profiles_for
+    vcodec: str = vcodec_to_ffmpeg_vcodec[vsettings.codec]
+    requested_pix_fmt = vsettings.pix_fmt
+    profile = effective_profile(vsettings.codec, profile=vsettings.profile, pixfmt=requested_pix_fmt)
+    if vcodec == VideoCodec.DNXHR and not profile:
+        profile = dnxhr_profiles_for(requested_pix_fmt)
+    profile_args: list[str] = ["-profile:v", profile] if profile else []
 
     if do_watermark(scene=scene):
         video_info = extract_media_info_mco(in_video_fp).video
@@ -134,7 +159,8 @@ def extract_scene(
             *filter_complex,
 
             "-pix_fmt", vsettings.pix_fmt.value,
-            "-vcodec", vsettings.codec.value,
+            "-vcodec", vcodec,
+            *profile_args,
             *vsettings.codec_options,
             "-y",
             str(out_video_fp)
@@ -222,13 +248,14 @@ def extract_scene(
         d_command.extend([
             *filter_complex,
             "-pix_fmt", vsettings.pix_fmt.value,
-            "-vcodec", vsettings.codec.value,
+            "-vcodec", vcodec,
+            *profile_args,
             *vsettings.codec_options,
             "-y",
             str(out_video_fp)
         ])
         if debug:
-            print(lightgrey(" ".join(d_command)))
+            print(purple(" ".join(d_command)))
         return run_simple_command(d_command)
 
     return True

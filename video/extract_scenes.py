@@ -160,13 +160,9 @@ def extract_scenes(
             name=task_name,
             hash=hashcode,
             concat_file=concat_fp,
-            video_file=str(
-                Path(
-                    db[k_ep_or_g]['cache_path'],
-                    f"ed_{k_ed}",
-                    f"{basename}{vsettings.codec.value}"
-                )
-            ),
+            video_file=(
+                db[k_ep_or_g]['cache_path'] / f"ed_{k_ed}" / f"{basename}{vsettings.codec.value}"
+            )
         )
     print(f"Extracted scenes in {time.time() - start_time_full:.03f}s")
 
@@ -180,7 +176,7 @@ def extract_scenes(
 
             out_video_file = ch_video['task'].video_file
             modified_time: int = 0
-            if Path(out_video_file).exists():
+            if out_video_file.exists():
                 modified_time = out_video_file.stat().st_mode
 
             do_concatenate: bool = False
@@ -208,20 +204,13 @@ def extract_scenes(
                     "-loglevel", "warning",
                     "-f", "concat",
                     "-safe", "0",
-                    "-i", ch_video['task'].concat_file,
+                    "-i", str(ch_video['task'].concat_file),
                     "-c", "copy",
-                    "-y", out_video_file
+                    "-y", str(out_video_file)
                 ]
 
                 main_logger.debug(' '.join(ffmpeg_command))
                 run_simple_command(ffmpeg_command)
-                # if not simulation:
-                #     sub_process = subprocess.Popen(
-                #         ffmpeg_command,
-                #         stdin=subprocess.PIPE,
-                #         stdout=sys.stdout,
-                #         stderr=subprocess.STDOUT,
-                #     )
 
     print(f"Total time: {time.time() - start_time_full:.03f}s")
 
