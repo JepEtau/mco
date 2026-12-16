@@ -11,6 +11,7 @@ from parsers import (
     ep_key,
 )
 from parsers.episode import parse_episode
+from tools._utils.p_print import red
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
 from video.extract_scenes import extract_scenes

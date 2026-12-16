@@ -24,6 +24,7 @@ from parsers import (
     VideoSettings,
     calc_hash,
     get_chapter_video,
+    task_video_settings,
 )
 
 
@@ -148,13 +149,13 @@ def extract_scenes(
 
         k_ep_or_g: str = k_ch if k_ch in ('g_debut', 'g_fin') else k_ep
         concat_fp: Path = db[k_ep_or_g]['cache_path'] / "concat" / f"{basename}.txt"
-        os.makedirs(concat_fp.parent, parents=True, exist_ok=True)
+        concat_fp.parent.mkdir(parents=True, exist_ok=True)
         with open(concat_fp, "w") as concat_file:
             for scene in scenes:
                 if 'task' in scene:
                     concat_file.write(f"file \'{scene['task'].video_file}\' \n")
 
-        vsettings: VideoSettings = db['vsettings'][task_name]
+        vsettings: VideoSettings = task_video_settings[task_name]
         ch_video['task'] = ProcessingTask(
             name=task_name,
             hash=hashcode,
@@ -163,7 +164,7 @@ def extract_scenes(
                 Path(
                     db[k_ep_or_g]['cache_path'],
                     f"ed_{k_ed}",
-                    f"{basename}{vcodec_to_extension[vsettings.codec]}"
+                    f"{basename}{vsettings.codec.value}"
                 )
             ),
         )
@@ -177,21 +178,21 @@ def extract_scenes(
         for k_ch in chapters:
             ch_video: ChapterVideo = db[k_ep]['video'][k_ed][k_ch]
 
-            out_video_file: str = ch_video['task'].video_file
+            out_video_file = ch_video['task'].video_file
             modified_time: int = 0
             if Path(out_video_file).exists():
-                modified_time = os.stat(out_video_file).st_mode
+                modified_time = out_video_file.stat().st_mode
 
             do_concatenate: bool = False
             pprint(ch_video['task'])
             with open(ch_video['task'].concat_file, "w") as f:
                 for scene in ch_video['scenes']:
-                    out_filepath: str = scene['task'].video_file
+                    out_filepath = scene['task'].video_file
                     f.write(f"file '{out_filepath}'\n")
 
                     if (
-                        not Path(out_filepath).exists()
-                        or os.stat(out_filepath).st_mode > modified_time
+                        not out_filepath.exists()
+                        or out_filepath.stat().st_mode > modified_time
                     ):
                         do_concatenate = True
 

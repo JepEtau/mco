@@ -4,7 +4,7 @@ from denc import (
 )
 
 # Specific to MCO
-def extract_media_info_mco(media_filepath: str) -> MediaStream | None:
+def extract_media_info_mco(media_filepath: str) -> MediaStream:
     try:
         media_info: MediaStream = denc.open(media_filepath)
     except:

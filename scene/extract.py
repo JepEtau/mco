@@ -1,11 +1,12 @@
 import math
 import os
+from pathlib import Path
 from pprint import pprint
 import subprocess
 import sys
 
 import numpy as np
-from hytils import lightgreen, lightgrey, red, yellow
+from hytils import blue, lightgreen, lightgrey, red, yellow
 from parsers import (
     db,
     get_frame_rate,
@@ -37,19 +38,19 @@ def extract_scene(
     scene_key: str = f"{scene['k_ed']}:{scene['k_ep']}:{scene['k_ch']}:{scene['k_ch']}:{scene['no']}"
 
     # Input video file
-    in_video_fp: str = scene['inputs'].progressive().filepath
-    if not os.path.exists(in_video_fp):
+    in_video_fp = scene['inputs'].progressive().filepath
+    if not in_video_fp.exists():
         raise FileExistsError(red(f"Missing input file: {in_video_fp}"))
 
     # Output video file
-    out_video_fp: str = scene['task'].video_file
-    in_video_info: VideoStream = extract_media_info_mco(in_video_fp)['video']
+    out_video_fp = scene['task'].video_file
+    in_video_info: VideoStream = extract_media_info_mco(in_video_fp).video
 
-    if not force:
-        if os.path.exists(out_video_fp):
-            out_video_info: VideoStream = extract_media_info_mco(out_video_fp)['video']
-            if out_video_info['frame_count'] == scene['count']:
-                return True
+    # Return if already extracted
+    if not force and out_video_fp.exists():
+        out_video_info: VideoStream = extract_media_info_mco(out_video_fp).video
+        if out_video_info['frame_count'] == scene['count']:
+            return True
 
     start: int = scene['start'] - scene['inputs'].progressive().start
     count: int = scene['count']
@@ -78,8 +79,8 @@ def extract_scene(
     #     start: int = scene['start']
 
     # Output directory
-    xtract_directory: str = scene['task'].video_file.parent
-    os.makedirs(xtract_directory, exist_ok=True)
+    xtract_directory = scene['task'].video_file.parent
+    xtract_directory.mkdir(parents=True, exist_ok=True)
 
     # Create FFmpeg command
     frame_rate: FrameRate = get_frame_rate()
@@ -89,10 +90,10 @@ def extract_scene(
         "-loglevel", "warning",
         "-nostats",
         "-ss", str(frame_to_sexagesimal(no=start, frame_rate=frame_rate)),
-        "-i", in_video_fp,
+        "-i", str(in_video_fp),
         "-t", str(frame_to_s(no=count, frame_rate=frame_rate))
     ]
-    h, w = in_video_info['shape'][:2]
+    h, w = in_video_info.shape[:2]
 
     # Force to 576p to facilitate comparisons
     filter_complex: list[str] = []
@@ -107,7 +108,7 @@ def extract_scene(
         ]
 
     if do_watermark(scene=scene):
-        video_info: VideoInfo = extract_media_info_mco(in_video_fp)['video']
+        video_info = extract_media_info_mco(in_video_fp).video
         h, w, c = video_info['shape']
         pipe_pixfmt = 'bgr24'
         nbytes = math.prod(video_info['shape'])
@@ -132,10 +133,11 @@ def extract_scene(
 
             *filter_complex,
 
-            "-pix_fmt", vsettings.pix_fmt,
+            "-pix_fmt", vsettings.pix_fmt.value,
             "-vcodec", vsettings.codec.value,
             *vsettings.codec_options,
-            out_video_fp, "-y"
+            "-y",
+            str(out_video_fp)
         ]
 
         if debug:
@@ -219,10 +221,11 @@ def extract_scene(
     else:
         d_command.extend([
             *filter_complex,
-            "-pix_fmt", vsettings.pix_fmt,
+            "-pix_fmt", vsettings.pix_fmt.value,
             "-vcodec", vsettings.codec.value,
             *vsettings.codec_options,
-            out_video_fp, "-y"
+            "-y",
+            str(out_video_fp)
         ])
         if debug:
             print(lightgrey(" ".join(d_command)))
