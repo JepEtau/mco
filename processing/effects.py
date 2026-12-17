@@ -4,16 +4,14 @@ import os
 from pathlib import Path
 import subprocess
 from typing import Literal
-from warnings import warn
 import numpy as np
 import cv2
 from pprint import pprint
-from hytils import red
+from hytils import lightcyan, red, yellow
 from parsers._types import ProcessingTask
 from parsers.helpers import get_frame_rate
 from scene.consolidate import consolidate_scene
 from scene.src_scene import SrcScene
-from utils.images_io import load_image_fp32
 from utils.media import extract_media_info_mco
 from utils.np_dtypes import np_to_float32, np_to_uint16, np_to_uint8
 from utils.mco_types import McoFrame, Scene
@@ -30,6 +28,9 @@ from denc import (
     frame_to_s,
     frame_to_sexagesimal,
     ffmpeg_exe,
+    load_image_fp32,
+    VideoStream,
+    FShape,
 )
 
 
@@ -169,12 +170,13 @@ def apply_final_effects(
                     opacity0=1 - blend_factor,
                     opacity1=blend_factor
                 )
-                # print(f"  {out_img.shape}, {out_img.dtype}")
+
                 if frame.img.dtype == np.uint16:
                     out_img = np_to_uint16(out_img)
+
                 elif frame.img.dtype == np.uint8:
                     out_img = np_to_uint8(out_img)
-                # print(f"  to {out_img.shape}, {out_img.dtype} (vs initial: {frame.img.dtype})")
+
                 frame = McoFrame(
                     no=out_f_no,
                     img=out_img,
@@ -525,7 +527,6 @@ def   apply_upscale_effects(
     return [frame]
 
 
-
 class FadeCurve(Enum):
     LINEAR = "linear"
 
@@ -545,30 +546,14 @@ def coef_table(
 
 def extract_last_frame_fp32(scene: Scene) -> McoFrame:
     in_video_fp = scene['task'].video_file
-    # if scene['task'].name == 'sim':
-    #     in_video_fp = scene['src'].last_scene()['scene']['inputs'].progressive().filepath
-    # pprint(scene['task'])
-    # sys.exit()
+    if not in_video_fp.exists():
+        raise ValueError(red(f"Missing file:") + f"{in_video_fp}")
 
-    if not os.path.exists(in_video_fp):
-        raise ValueError(red(f"Missing file:", in_video_fp))
-
-    in_video_info: VideoInfo = extract_media_info_mco(in_video_fp)['video']
+    in_video_info: VideoStream = extract_media_info_mco(in_video_fp).video
     final_shape: FShape = in_video_info['shape']
     frame_no: int = in_video_info['frame_count'] - 1
 
     decoder_filters: list[str] = []
-    # if scene['task'].name == 'sim':
-    #     frame_no: int = scene['src'].last_frame_no() - 1
-    #     final_shape: FShape = (1080, 1440, 3)
-    #     h, w = final_shape[:2]
-    #     decoder_filters = [
-    #         "-filter_complex",
-    #         f"[0:v]scale={w}:{h}:sws_flags=bicubic+accurate_rnd+bitexact+full_chroma_int[outv]",
-    #         "-map", "[outv]"
-    #     ]
-    #     # patch bpp to force as 16bit because we may use a 8bpp in sim
-    #     in_video_info['bpp'] = 16
 
     pipe_img_shape: FShape = final_shape
     pipe_dtype: np.dtype = (
@@ -582,7 +567,7 @@ def extract_last_frame_fp32(scene: Scene) -> McoFrame:
     pprint(in_video_info)
 
     print(f"previous video input: {in_video_fp}")
-    if not os.path.isfile(in_video_fp):
+    if not in_video_fp.is_file():
         raise FileNotFoundError(red("Missing file:", in_video_fp))
     print(f"  frame no. {frame_no}")
     print(f"  pipe pix fmt: {pipe_pix_fmt}")
@@ -621,14 +606,11 @@ def extract_last_frame_fp32(scene: Scene) -> McoFrame:
         print(red(f"[E][W] {scene_key} Unexpected error: {type(e)}"))
         raise
 
-    print(f"pipe dtype: {pipe_dtype}")
     img: np.ndarray = np.frombuffer(
         dec_subproces.stdout.read(pipe_img_nbytes),
         dtype=pipe_dtype,
     ).reshape(pipe_img_shape)
     img = np_to_float32(img)
-
-    # write_image(filepath="extracted.png", img=np_to_uint8(img))
 
     stderr_bytes: bytes | None = None
     try:
@@ -639,7 +621,6 @@ def extract_last_frame_fp32(scene: Scene) -> McoFrame:
 
     if stderr_bytes is not None:
         stderr = stderr_bytes.decode('utf-8)')
-        # TODO: parse the output file
         if stderr != '':
             scene_key: str = f"{scene['dst']['k_ep']}:{scene['dst']['k_ch']}:{scene['no']}"
             print(f"{scene_key} stderr:")
@@ -658,10 +639,6 @@ def blend_images(
     opacity0: float,
     opacity1: float,
 ) -> np.ndarray:
-
-    # TODO: img0/img1 MUST be RGB/BGR and must have the same dtype
-    # TODO: simplify if opacity == 1 for both
-
     h0, w0 = in_img.shape[:2]
     h1, w1 = layer.shape[:2]
 
@@ -705,24 +682,16 @@ def blend_images(
 
     # Intersection
     in_intersection = in_img_copy[i_y0 : i_y1, i_x0 : i_x1, :3]
-    # print(f"{i_y0}:{i_y1}, {i_x0}:{i_x1}")
-    # print(in_intersection.shape)
 
     # Blend
-    # gimp-2.10.36\app\operations\layer-modes\gimpoperationnormal.c
     alpha_out = layer_alpha + in_alpha - in_alpha * layer_alpha
 
-    # print(f"alpha_out: {alpha_out}")
-    # print(type(alpha_out))
-    # print(alpha_out.shape)
     layer_weight = layer_alpha / alpha_out
     in_weight = 1 - layer_weight
     blended = layer * layer_weight + in_intersection * in_weight
 
     # blended = np.dstack((blended, alpha_out))
     in_img_copy[i_y0:i_y1, i_x0:i_x1, :3] = blended
-
-    # out_img = cv2.cvtColor(in_img, cv2.COLOR_BGRA2BGR)
 
     return in_img_copy
 

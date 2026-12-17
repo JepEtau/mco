@@ -61,7 +61,7 @@ def main():
     if episode != 0:
         print(f"Episode: {episode}")
     if chapter != '':
-        print("Chapter: %s" % (chapter))
+        print(f"Chapter: {chapter}")
     print(f"Language: {arguments.lang}")
     print("Tasks:")
     print("\t- parse database")

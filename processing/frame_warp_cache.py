@@ -1,9 +1,5 @@
 from collections import deque
-from pprint import pprint
-
-from typing import Any
 from nn_inference.resource_mgr import McoFrame
-from utils.p_print import *
 
 
 # frame_warp_cache: dict[int, NnFrame] = OrderedDict()

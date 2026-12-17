@@ -5,9 +5,10 @@ from copy import copy, deepcopy
 import cv2
 import numpy as np
 
-from processing.detect_inner_rect import np_to_uint8
-from utils.p_print import *
 
+from denc import (
+    np_to_uint8,
+)
 from parsers import (
     StabilizeSegment,
     StabilizeMode,

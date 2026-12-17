@@ -35,7 +35,7 @@ from .src_scene import SrcScene
 from denc import (
     vcodec_to_extension
 )
-from hytils import yellow
+from hytils import red, yellow, lightgreen, lightcyan
 
 
 def is_scene_stabilized(scene: Scene) -> bool | None:
@@ -88,7 +88,6 @@ def consolidate_scene(
 
     # Cache directory
     scene['cache'] = get_scene_cache_dir(scene)
-    # os.path.join(db['common']['directories']['cache'], k_ep, k_ch, "%03d" % (scene['no']))
 
     # Effects
     #---------------------------------------------------------------------------

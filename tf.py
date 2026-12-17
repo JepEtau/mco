@@ -1,13 +1,11 @@
 from argparse import ArgumentParser
 import gc
 import logging
-from pprint import pprint
 import signal
 import sys
 from parsers import parse_database
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
-from utils.p_print import *
 from video.tf_scenes import tf_scenes
 
 
@@ -46,7 +44,7 @@ def main():
     if episode != 0:
         print(f"Episode: {episode}")
     if chapter != '':
-        print("Chapter: %s" % (chapter))
+        print(f"Chapter: {chapter}")
     print(f"Language: {arguments.lang}")
     print("Tasks:")
     print("\t- parse database")

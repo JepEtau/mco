@@ -1,22 +1,17 @@
 from argparse import ArgumentParser
 import gc
 import logging
-from pprint import pprint
 import signal
 import sys
+from hytils import red
 from parsers import (
     parse_database,
-    all_chapter_keys,
     Chapter,
     ep_key,
-    get_ed_to_src_scene,
-    get_chapter_video,
 )
 from parsers.episode import parse_episode
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
-from utils.mco_types import ChapterVideo, Scene
-from utils.p_print import *
 from video.extract_scenes import extract_scenes
 
 

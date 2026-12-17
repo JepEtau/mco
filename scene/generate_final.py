@@ -1,8 +1,7 @@
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 import math
 import multiprocessing as mp
-from multiprocessing import Lock
 import os
 from pprint import pprint
 from queue import Queue
@@ -10,33 +9,24 @@ import subprocess
 import sys
 from threading import Thread
 import time
-from typing import IO, Any
+from typing import IO
 from warnings import warn
-from PIL import Image
-import cv2
 import numpy as np
 from processing.detect_inner_rect import calculate_autocrop_values, detect_inner_rect
-from processing.resize_to_4_3 import ConvertTo43Params, TransformationValues, calculate_transformation_values, resize_to_4_3
+from processing.resize_to_4_3 import TransformationValues, resize_to_4_3
 from parsers import (
-    FINAL_WIDTH,
-    TASK_NAMES,
     ColorSettings,
     db,
     ProcessingTask,
     SceneGeometry,
-    TaskName,
     VideoSettings,
-    FINAL_HEIGHT,
     Chapter,
 )
 from processing.effects import apply_final_effects
 from processing.watermark import add_final_watermark
-from scene.src_scene import SrcScene
-from utils.images_io import img_info
-from utils.logger import main_logger
+
 from utils.mco_types import McoFrame, Scene, ChapterVideo
 from utils.mco_utils import (
-    calculate_scene_frame_count,
     ffmpeg_metadata,
     get_target_video,
     is_first_scene,
@@ -44,12 +34,14 @@ from utils.mco_utils import (
     run_simple_command
 )
 from utils.np_dtypes import np_to_float32, np_to_uint16, np_to_uint8
-from utils.p_print import *
-from utils.path_utils import absolute_path, path_split
-from utils.pxl_fmt import PIXEL_FORMAT
-from utils.time_conversions import frame_to_s, frame_to_sexagesimal
-from utils.tools import ffmpeg_exe
-from utils.media import VideoInfo, extract_media_info_mco, str_to_video_codec, vcodec_to_extension
+from denc import (
+    VideoStream,
+    vcodec_to_extension,
+    frame_to_s,
+    frame_to_sexagesimal,
+    ffmpeg_exe,
+)
+from utils.media import extract_media_info_mco
 
 
 
@@ -136,9 +128,7 @@ def resize_and_effects(
         last_src_scene_effects is not None
         and last_src_scene_effects.has_effect('blend')
     ):
-        img: np.ndarray = resize_to_4_3(
-            np_to_float32(in_img), transformation
-        )
+        img: np.ndarray = resize_to_4_3(np_to_float32(in_img), transformation)
         out_f_no: int = scene['src'].first_frame_no() + out_i
         out_frame = McoFrame(no=out_f_no, img=img, scene=scene)
         out_frames: McoFrame = apply_final_effects(
@@ -192,7 +182,7 @@ def generate_final_scene(
     out_video_fp: str = task.video_file
 
     # Output directory
-    final_directory: str = path_split(out_video_fp)[0]
+    final_directory: Pat8h = path_split(out_video_fp)[0]
     os.makedirs(final_directory, exist_ok=True)
 
     # Output video

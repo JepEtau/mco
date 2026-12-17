@@ -53,13 +53,22 @@ def filter_matches_by_distance(matches, keypoints, keypoints_ref, max_disp=100):
             filtered.append(m)
     return filtered
 
-    
 
-def match_keypoints_bf(keypoints, features, keypoints_ref, features_ref, method='sift', max_disp=100):
+
+def match_keypoints_bf(
+    keypoints,
+    features,
+    keypoints_ref,
+    features_ref,
+    method='sift',
+    max_disp=100
+):
     crossCheck: bool = True
+
     if method == 'sift' or method == 'surf':
         bf = cv2.BFMatcher(cv2.NORM_L2, crossCheck=crossCheck)
         # bf = cv2.BFMatcher(cv2.NORM_L2SQR, crossCheck=crossCheck)
+
     elif method == 'orb' or method == 'brisk':
         bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=crossCheck)
 
@@ -81,10 +90,6 @@ def match_keypoints_bf(keypoints, features, keypoints_ref, features_ref, method=
             filtered.append(m)
 
     return filtered
-
-
-
-    return matches
 
 
 
@@ -120,12 +125,13 @@ def get_homography(src_keypoints, dst_keypoints, featuresA, featuresB, matches, 
         # (H, status) = cv2.findHomography(ptsA, ptsB, cv2.RANSAC, reproj_threshold)
         # (H, status) = cv2.findHomography(ptsA, ptsB, cv2.LMEDS, reproj_threshold)
 
-        (H, status) = cv2.findHomography(
+        H, status = cv2.findHomography(
             srcPoints=src_points,
             dstPoints=dst_points,
             method=cv2.RANSAC,
-            ransacReprojThreshold=reproj_threshold)
-        return (matches, H, status)
+            ransacReprojThreshold=reproj_threshold
+        )
+        return matches, H, status
     else:
         print("Error: not enough points")
         return None

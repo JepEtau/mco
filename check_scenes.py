@@ -47,7 +47,7 @@ def main():
     if episode != 0:
         print(f"Episode: {episode}")
     if chapter != '':
-        print("Chapter: %s" % (chapter))
+        print(f"Chapter: {chapter}")
     print(f"Language: {arguments.lang}")
     print("Tasks:")
     print("\t- parse database")
@@ -74,7 +74,7 @@ def main():
 
         # Out vidoe file
         out_video_fp: Path = scene['task'].video_file
-        if not out_video_fp.exist():
+        if not out_video_fp.exists():
             print(red(f"scene no. {scene['no']}: missing file: {out_video_fp}"))
             continue
 

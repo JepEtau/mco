@@ -1,7 +1,5 @@
 from enum import Enum
 import os
-from pprint import pprint
-import sys
 import numpy as np
 from PIL import (
     Image as PilImage,
@@ -9,12 +7,10 @@ from PIL import (
     ImageFont,
 )
 
-from scene.src_scene import SrcScene, SrcScenes
-from utils.images import Image
-from utils.images_io import load_image, write_image
+from scene.src_scene import SrcScene
 from utils.mco_types import Scene, McoFrame
 from utils.tools import font_dir
-from parsers import db, scene_no_str
+from parsers import scene_no_str
 
 
 _FONT_PATH: tuple[tuple[str]] = (
@@ -163,7 +159,6 @@ def add_final_watermark(frame: McoFrame | np.ndarray, no: int) -> np.ndarray | N
     scene: Scene = frame.scene
     in_img: np.ndarray = frame.img
     h, w = in_img.shape[:2]
-    sno_str = scene_no_str(scene)
 
     font_size: int = 40
     bold: bool = False
@@ -172,8 +167,6 @@ def add_final_watermark(frame: McoFrame | np.ndarray, no: int) -> np.ndarray | N
     font_path = os.path.join(font_dir, _FONT_PATH[int(bold)][int(italic)])
     font = ImageFont.truetype(font_path, size=font_size)
 
-    # print(frame.no)
-    # print(no)
     src_text: str = ""
     try:
         src_scene: SrcScene = scene['src'].get_src_scene_from_frame_index(no)

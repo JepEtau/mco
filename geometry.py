@@ -1,19 +1,12 @@
 from argparse import ArgumentParser
 import gc
 import logging
-from pprint import pprint
 import signal
 import sys
-from parsers import (
-    parse_database,
-)
+from parsers import parse_database
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger
-from utils.p_print import *
-from av_merge.combine_av import combine_av_tracks, concatenate_all
-from av_merge.chapters import add_chapters
 from video.consolidate_scenes import consolidate_scenes
-from video.final_scenes import final_scenes
 
 
 
@@ -43,7 +36,7 @@ def main():
     if episode != 0:
         print(f"Episode: {episode}")
     if chapter != '':
-        print("Chapter: %s" % (chapter))
+        print(f"Chapter: {chapter}")
     print(f"Language: {arguments.lang}")
     print("Tasks:")
     print("\t- parse database")

@@ -8,6 +8,7 @@ from audio import (
     generate_audio_track,
     get_audio_frame_count,
 )
+from hytils import lightgreen, orange, red
 from parsers import (
     db,
     ep_key,
@@ -16,7 +17,6 @@ from parsers import (
 )
 from parsers import credit_chapter_keys
 from utils.arg_parser import common_argument_parser
-from utils.p_print import *
 
 
 def main():
@@ -61,7 +61,7 @@ def main():
     if episode != 0:
         print(f"Episode: {episode}")
     if chapter != '':
-        print("Chapter: %s" % (chapter))
+        print(f"Chapter: {chapter}")
     print(f"Language: {arguments.lang}")
     print("Tasks:")
     print("\t- parse database")

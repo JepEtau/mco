@@ -1,9 +1,9 @@
 from argparse import ArgumentParser
 import gc
 import logging
-from pprint import pprint
 import signal
 import sys
+from hytils import red
 from parsers import (
     parse_database,
     ep_key,
@@ -12,7 +12,6 @@ from parsers import (
 )
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger
-from utils.p_print import *
 from av_merge.combine_av import combine_av_tracks, concatenate_all
 from av_merge.chapters import add_chapters
 from video.final_scenes import final_scenes

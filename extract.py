@@ -7,7 +7,6 @@ import sys
 from hytils import red
 from parsers import (
     parse_database,
-    all_chapter_keys,
     Chapter,
 )
 from parsers.episode import parse_episode
@@ -52,7 +51,7 @@ def main():
     if episode != 0:
         print(f"Episode: {episode}")
     if chapter != '':
-        print("Chapter: %s" % (chapter))
+        print(f"Chapter: {chapter}")
     print("Tasks:")
     print("\t- parse database")
 

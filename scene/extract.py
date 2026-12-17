@@ -130,7 +130,9 @@ def extract_scene(
     profile = effective_profile(vsettings.codec, profile=vsettings.profile, pixfmt=requested_pix_fmt)
     if vcodec == VideoCodec.DNXHR and not profile:
         profile = dnxhr_profiles_for(requested_pix_fmt)
+    vcodec_args: list[str] = ["-vcodec", vcodec]
     profile_args: list[str] = ["-profile:v", profile] if profile else []
+    pixfmt_args: list[str] = ["-pix_fmt", vsettings.pix_fmt.value]
 
     if do_watermark(scene=scene):
         video_info = extract_media_info_mco(in_video_fp).video
@@ -158,8 +160,8 @@ def extract_scene(
 
             *filter_complex,
 
-            "-pix_fmt", vsettings.pix_fmt.value,
-            "-vcodec", vcodec,
+            *pixfmt_args,
+            *vcodec_args,
             *profile_args,
             *vsettings.codec_options,
             "-y",
@@ -247,8 +249,8 @@ def extract_scene(
     else:
         d_command.extend([
             *filter_complex,
-            "-pix_fmt", vsettings.pix_fmt.value,
-            "-vcodec", vcodec,
+            *pixfmt_args,
+            *vcodec_args,
             *profile_args,
             *vsettings.codec_options,
             "-y",

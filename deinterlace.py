@@ -2,12 +2,14 @@ import argparse
 import gc
 import logging
 import os
+from pathlib import Path
 from pprint import pprint
 import signal
 import subprocess
 import sys
 import time
 from typing import OrderedDict
+from hytils import cyan, lightcyan, lightgreen, red, yellow
 from parsers import (
     db,
     logger as parse_logger,
@@ -29,15 +31,15 @@ from processing.deint import (
 from processing.decoder import decoder_frame_prop
 from utils.mco_types import Inputs
 from utils.media import (
-    VideoInfo,
     extract_media_info_mco,
-    get_media_info,
+)
+from denc import (
+    MediaStream,
+    VideoStream,
+    s_to_sexagesimal,
     vcodec_to_extension,
 )
-from utils.p_print import *
-from utils.path_utils import absolute_path, path_split
 from utils.logger import main_logger
-from utils.time_conversions import s_to_sexagesimal
 
 
 def main():
@@ -159,7 +161,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
     if episode != 0:
         print(f"Episode: {episode}")
     if chapter != '':
-        print("Chapter: %s" % (chapter))
+        print(f"Chapter: {chapter}")
     print(f"Language: {'en' if arguments.en else 'fr'}")
     print("Tasks:")
     print("\t- parse database")
@@ -201,7 +203,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
         pprint(editions)
 
     # Get all range to deinterlace for each dependency
-    in_videos: OrderedDict[str, dict[str, set]] = OrderedDict()
+    in_videos: OrderedDict[Path, dict[str, set]] = OrderedDict()
 
     for k_ed in editions:
         if k_ed not in dependencies and k_ed != arguments.edition:
@@ -213,7 +215,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
         for k_ep in dependencies[k_ed]:
             for k_c in all_chapter_keys():
                 input: Inputs = db[k_ep]['video'][k_ed][k_c]['inputs']
-                fp: str = input.interlaced.filepath
+                fp: Path = input.interlaced.filepath
 
                 segment: tuple[int, int] = (
                     input.progressive().start,
@@ -241,26 +243,28 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
         #     continue
 
         # Input media
-        in_media_path: str = absolute_path(in_video)
-        if in_media_path is None or in_media_path == '':
+        in_media_fp: Path = in_video
+        if not in_media_fp.exists():
             raise FileExistsError(red(f"Missing input file: edition: {ed}, episode: {ep}"))
-        print(cyan(f"Input:"), f"{in_media_path}")
+        print(cyan(f"Input:"), f"{in_media_fp}")
         try:
-            in_media_info = extract_media_info_mco(in_media_path)
+            in_media_info: MediaStream = extract_media_info_mco(in_media_fp)
         except:
             # debug:
-            extract_media_info_mco(in_media_path)
-            sys.exit(f"[E] {in_media_path} is not a valid input media file")
+            extract_media_info_mco(in_media_fp)
+            sys.exit(f"[E] {in_media_fp} is not a valid input media file")
+
         if arguments.debug:
             print(lightcyan("FFmpeg media info:"))
-            pprint(get_media_info(in_media_path))
+            print(in_media_fp)
             print(lightcyan("to media info:"))
             pprint(in_media_info)
-        in_video_info: VideoInfo = in_media_info['video']
-        in_video_info['filepath'] = in_media_path
+
+        in_video_info: VideoStream = in_media_info['video']
+        in_video_info['filepath'] = in_media_fp
 
         if not in_video_info['is_interlaced']:
-            print(yellow(f"\t{in_media_path} is already progressive"))
+            print(yellow(f"\t{in_media_fp} is already progressive"))
             # continue
 
         # Get the output shape/dtype/channel order depending on the deinterlace algo
@@ -302,7 +306,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
                 hashcode, filter_str = calc_deint_hash(qtgmc_args)
                 script_filepath: str = os.path.join(
                     db_directories['cache_progressive'],
-                    f"{path_split(in_media_path)[1]}_{hashcode}.avs"
+                    f"{in_media_fp.stem}_{hashcode}.avs"
                 )
                 if script_filepath == template_script:
                     raise ValueError("Overwriting the original script is not allowed")
@@ -319,7 +323,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             # Create the FFmpeg command
             out_filepath: str = os.path.join(
                 db_directories['cache_progressive'],
-                f"{path_split(in_media_path)[1]}_{hashcode}{vcodec_to_extension[vsettings.codec]}"
+                f"{in_media_fp.stem}_{hashcode}{vcodec_to_extension[vsettings.codec]}"
             )
             e_command: list[str] = qtgmc_deint_command(
                 in_vi=in_video_info,
@@ -342,7 +346,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             # Other deinterlacers
             out_filepath: str = os.path.join(
                 db_directories['cache_progressive'],
-                f"{path_split(in_media_path)[1]}_{deint_algo}_{hashcode}{vcodec_to_extension[vsettings.codec]}"
+                f"{in_media_fp.stem}_{deint_algo}_{hashcode}{vcodec_to_extension[vsettings.codec]}"
             )
 
             e_command: str = deint_command(

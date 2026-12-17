@@ -1,12 +1,10 @@
 from argparse import ArgumentParser
 import gc
 import logging
-from pprint import pprint
 import signal
 import sys
 from parsers import (
     parse_database,
-    all_chapter_keys,
     Chapter,
     ep_key,
 )
@@ -62,7 +60,7 @@ def main():
         print(f"Episode: {episode}")
 
     if chapter != '':
-        print("Chapter: %s" % (chapter))
+        print(f"Chapter: {chapter}")
 
     k_ep: str = ep_key(episode)
 

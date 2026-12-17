@@ -1,2 +1,4 @@
 -r requirements-common.txt
 nnarchs @ git+https://github.com/herlegon/nnarchs.git
+denc @ git+https://github.com/herlegon/denc.git
+hytils @ git+https://github.com/herlegon/hytils.git

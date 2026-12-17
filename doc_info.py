@@ -1,7 +1,4 @@
-from argparse import ArgumentParser
 from collections.abc import Sequence
-from copy import deepcopy
-import gc
 import logging
 from pprint import pprint
 import signal
@@ -9,30 +6,22 @@ import sys
 from typing import Literal
 
 import numpy as np
+from hytils import green, lightcyan, lightgreen, red, yellow
 from parsers import (
-    TASK_NAMES,
     parse_database,
     logger,
     db,
     Chapter,
-    all_chapter_keys,
     ep_key,
-    ProcessingTask,
-    TaskName,
-    pprint_scene_mapping,
     get_frame_rate,
+    Effect,
 )
-from parsers._helpers import get_chapter_audio
-from scene.consolidate import consolidate_scene
 from utils.arg_parser import common_argument_parser
 from utils.mco_types import (
     ChapterAudio,
-    Effect,
     Scene,
     ChapterVideo,
 )
-from utils.p_print import *
-from video.consolidate_scenes import get_chapter_video
 
 StatsKeys = Literal[
     'audio',

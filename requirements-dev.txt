@@ -1,2 +1,5 @@
 -r requirements-common.txt
 -e ../nnarchs
+-e ../denc
+-e ../hytils
+

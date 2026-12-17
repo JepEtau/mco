@@ -4,7 +4,6 @@ import cv2
 import numpy as np
 
 from hytils import red, yellow
-from utils.images_io import write_image
 from .brightness_contrast import automatic_brightness_and_contrast_gray
 from denc import np_to_uint8
 

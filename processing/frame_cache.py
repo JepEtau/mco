@@ -32,6 +32,7 @@ class FrameCache(UserDict):
                 del self.data[key]
                 if self.verbose:
                     print("  Delete item from cache")
+
         elif self.verbose:
             print(darkgrey(f"  ImageCache: not in cache"))
         return item

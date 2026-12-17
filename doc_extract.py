@@ -1,12 +1,12 @@
 from argparse import ArgumentParser
 import gc
 import os
-from pprint import pprint
 import signal
 import subprocess
 import sys
 import time
 
+from hytils import cyan, lightcyan, lightgreen, red
 from parsers import (
     Chapter,
     db,
@@ -24,17 +24,15 @@ from utils.mco_types import (
 from utils.mco_utils import ffmpeg_metadata
 from utils.media import (
     extract_media_info_mco,
-    vcodec_to_extension,
-    VideoInfo,
 )
-from utils.path_utils import absolute_path
-from utils.p_print import *
-from utils.time_conversions import (
+from denc import (
     FrameRate,
     frame_to_sexagesimal,
     s_to_sexagesimal,
+    vcodec_to_extension,
+    ffmpeg_exe,
+    VideoStream,
 )
-from utils.tools import ffmpeg_exe
 
 
 
@@ -136,7 +134,7 @@ def main():
     os.makedirs(hr_directory, exist_ok=True)
 
     # Extract input video info
-    in_video_info: VideoInfo = extract_media_info_mco(in_video_path)['video']
+    in_video_info: VideoStream = extract_media_info_mco(in_video_path).video
     fps: FrameRate = in_video_info['frame_rate_r']
 
     # Seek
@@ -215,8 +213,6 @@ def main():
             print(line)
 
     print(cyan("Elapsed time"), f"{s_to_sexagesimal(time.time() - start_time)}")
-
-
 
 
 

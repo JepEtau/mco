@@ -1,33 +1,19 @@
 from argparse import ArgumentParser
-from copy import deepcopy
-import gc
 import logging
-from pprint import pprint
 import signal
 import sys
+from hytils import lightcyan, red
 from parsers import (
-    TASK_NAMES,
     parse_database,
     logger,
     db,
     Chapter,
-    all_chapter_keys,
     ep_key,
-    ProcessingTask,
-    TaskName,
-    pprint_scene_mapping,
     get_frame_rate,
 )
-from parsers._helpers import get_chapter_audio
-from scene.consolidate import consolidate_scene
-from utils.arg_parser import common_argument_parser
 from utils.mco_types import (
     ChapterAudio,
-    Scene,
-    ChapterVideo,
 )
-from utils.p_print import *
-from video.consolidate_scenes import get_chapter_video
 
 
 def main():
@@ -100,13 +86,6 @@ def main():
                 'avsync': ch_audio['avsync'],
                 'count': int(ch_audio['duration'] * get_frame_rate() / 1000),
             }
-
-
-        # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        # Deactivated:
-        # https://vscode.dev/github/JepEtau/mco_dev/blob/dev/parsers/target_av_tracks.py#L49-L50
-        # https://vscode.dev/github/JepEtau/mco_dev/blob/dev/parsers/target_av_tracks.py#L124
-        # https://vscode.dev/github/JepEtau/mco_dev/blob/dev/parsers/geometry.py#L211-L212
 
 
     print(lightcyan("prec"))

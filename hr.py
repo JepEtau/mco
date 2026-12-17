@@ -4,6 +4,7 @@ import logging
 from pprint import pprint
 import signal
 import sys
+from hytils import red
 from parsers import (
     Chapter,
     ep_key,
@@ -13,7 +14,6 @@ from parsers import (
 )
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
-from utils.p_print import *
 from video.hr_scenes import upscale_scenes
 try:
     import winsound
@@ -21,12 +21,18 @@ except ImportError:
     pass
 
 
-
 def main():
     # Arguments
     parser: ArgumentParser = common_argument_parser(
         description="Generate the HR scenes",
         add_language=True
+    )
+    parser.add_argument(
+        "--ignore_inpaint",
+        "-ii",
+        action="store_true",
+        required=False,
+        help="UPSCALE only: ignore inpainting"
     )
     arguments = parser.parse_args()
 
@@ -47,7 +53,7 @@ def main():
     if episode != 0:
         print(f"Episode: {episode}")
     if chapter != '':
-        print("Chapter: %s" % (chapter))
+        print(f"Chapter: {chapter}")
     print(f"Language: {arguments.lang}")
     print("Tasks:")
     print("\t- parse database")
@@ -57,9 +63,6 @@ def main():
     if chapter in ('g_doc', 'g_asuivre') and episode in (0, ''):
         episode = 'ep01'
 
-    # Parse database
-    # if arguments.edition != '':
-    #     episode = arguments.episode
     k_ch_dst: Chapter = arguments.chapter
     ep_no_dst: int = arguments.episode
     k_ep_dst: str = ep_key(arguments.episode)
@@ -106,7 +109,8 @@ def main():
         scene_list=scene_list,
         watermark=False,
         edition=arguments.edition,
-        debug=arguments.debug
+        inpaint=not arguments.ignore_inpaint,
+        debug=arguments.debug,
     )
 
     if sys.platform == "win32":
