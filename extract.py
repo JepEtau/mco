@@ -39,8 +39,10 @@ def main():
     episode: int = arguments.episode
     chapter: Chapter = arguments.chapter
     if episode == 0 and chapter == '':
-        sys.exit("Error: at least an episode or a chapter shall be specified")
-    elif episode != 0 and chapter == '':
+        parser.print_help()
+        sys.exit(red("Error: at least an episode or a chapter shall be specified"))
+
+    if episode != 0 and chapter == '':
         chapter = 'episode'
 
     if not (episode > 0 or episode <= 39 or episode == 99):

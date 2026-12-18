@@ -10,7 +10,7 @@ from hytils import red
 from processing.resize_to_4_3 import TransformationValues
 
 from .geometry import SceneGeometry
-from .db import db
+from .db import DB
 
 if TYPE_CHECKING:
     from utils.mco_types import Scene
@@ -28,7 +28,7 @@ class SceneGeometryStat:
         self.geometry: SceneGeometry = scene['geometry']
         self._defined: bool = True
 
-        vsettings: VideoSettings = db['vsettings']['hr']
+        vsettings: VideoSettings = DB['vsettings']['hr']
         if not self.geometry.defined:
             # Not valid:
             # print(red("crop is missing:"), f"{scene['no']}")

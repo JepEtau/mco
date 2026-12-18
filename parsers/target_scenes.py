@@ -14,14 +14,14 @@ from utils.mco_types import (
 from scene.src_scene import (
     SrcScenes
 )
-from .db import db
+from .db import DB
 from ._keys import Chapter, ep_key, scene_no_str
 
 
 
 def get_scene_no_from_frame_no(k_ed_ep_ch_no: list, frame_no: int) -> int:
     k_ed, k_ep, k_ch, _ = k_ed_ep_ch_no
-    scenes: list[Scene] = db[k_ep]['video'][k_ed][k_ch]['scenes']
+    scenes: list[Scene] = DB[k_ep]['video'][k_ed][k_ch]['scenes']
     for s in scenes:
         if s['start'] <= frame_no < s['start'] + s['count']:
             return s['no']
@@ -56,7 +56,7 @@ def consolidate_target_scenes(k_ep: int | str, k_ch: Chapter, verbose: bool = Fa
     if k_ep == 'ep99':
         return
 
-    ch_video: ChapterVideo = db[k_ep]['video']['target'][k_ch]
+    ch_video: ChapterVideo = DB[k_ep]['video']['target'][k_ch]
 
     if k_ch in ('prec', 'asuivre'):
         if verbose:
@@ -66,7 +66,7 @@ def consolidate_target_scenes(k_ep: int | str, k_ch: Chapter, verbose: bool = Fa
     # Get the default source
     default_src = ch_video['default_src']
     k_ed_src, k_ep_src = default_src['k_ed'], default_src['k_ep']
-    ch_video_src: ChapterVideo = db[k_ep]['video'][k_ed_src][k_ch]
+    ch_video_src: ChapterVideo = DB[k_ep]['video'][k_ed_src][k_ch]
 
     if ch_video_src['count'] < 1:
         if k_ch not in ('asuivre', 'prec'):
@@ -96,10 +96,10 @@ def consolidate_target_scenes(k_ep: int | str, k_ch: Chapter, verbose: bool = Fa
         ch_video['scenes'] = []
 
     # Append scenes from src and sort
-    k_ed_ref: str = 'f' if db[k_ep]['audio']['lang'] == 'en' else 'k'
+    k_ed_ref: str = 'f' if DB[k_ep]['audio']['lang'] == 'en' else 'k'
     k_ep_ref: str = k_ep
     if k_ch == 'episode':
-        scene_count: int = len(db[k_ep_ref]['video'][k_ed_ref][k_ch]['scenes'])
+        scene_count: int = len(DB[k_ep_ref]['video'][k_ed_ref][k_ch]['scenes'])
 
     else:
         # All targets scenes are specified by the scene target list
@@ -146,9 +146,9 @@ def consolidate_target_scenes(k_ep: int | str, k_ch: Chapter, verbose: bool = Fa
 
     # Consolidate each scene
     # TODO use audio source as ref
-    k_ed_ref: str = 'f' if db[k_ep]['audio']['lang'] == 'en' else 'k'
+    k_ed_ref: str = 'f' if DB[k_ep]['audio']['lang'] == 'en' else 'k'
     logger.debug(f"reference for {k_ep}:{k_ch}: {k_ed_ref}:{k_ep}:{k_ch}")
-    ref_scenes: list[Scene] = db[k_ep]['video'][k_ed_ref][k_ch]['scenes']
+    ref_scenes: list[Scene] = DB[k_ep]['video'][k_ed_ref][k_ch]['scenes']
     add_ref: bool = True
     if len(ref_scenes) != len(ch_video['scenes']):
         print(darkgrey(f"[I] {k_ch}: target scenes ({len(ch_video['scenes'])}) != reference ({k_ed_ref}: {len(ref_scenes)})"))
@@ -233,29 +233,29 @@ def consolidate_target_scenes_g(k_ep: int | str, k_ch: str, verbose: bool = Fals
     logger.debug(lightgreen(f"consolidate_target_scenes_g: {k_ep}:{k_ch}"))
 
     # Get the default source
-    default_src = db[k_ch]['video']['default_src']
+    default_src = DB[k_ch]['video']['default_src']
     k_ed_src, k_ep_src = default_src['k_ed'], default_src['k_ep']
     try:
-        ch_video_src: ChapterVideo = db[k_ep_src]['video'][k_ed_src][k_ch]
+        ch_video_src: ChapterVideo = DB[k_ep_src]['video'][k_ed_src][k_ch]
     except:
-        pprint(db[k_ch])
+        pprint(DB[k_ch])
         raise KeyError(f"Error: missing file from edition {k_ed_src}",
                        f"cannot use {k_ep_src}:{k_ch}")
 
     ch_video: ChapterVideo
     if k_ch in ('g_debut', 'g_fin'):
-        ch_video = db[k_ch]['video']
+        ch_video = DB[k_ch]['video']
 
     elif k_ch == 'g_asuivre':
         # Create a structure:
         #   this chapter was not yet defined because it depends on audio start/duration
         # print("create_target_scenes_g;: %s:%s:%s" % ('', k_ep, k_chapter_g))
         try:
-            ch_audio = db[k_ep]['audio'][k_ch]
+            ch_audio = DB[k_ep]['audio'][k_ch]
         except:
             sys.exit(f"error: {k_ep}:{k_ch}: audio is not defined or erroneous")
 
-        db[k_ep]['video']['target'][k_ch] = ChapterVideo(
+        DB[k_ep]['video']['target'][k_ch] = ChapterVideo(
             start=0,
             count=ms_to_frame(ch_audio['duration'], fps),
             scenes=[],
@@ -267,17 +267,17 @@ def consolidate_target_scenes_g(k_ep: int | str, k_ch: str, verbose: bool = Fals
             # inputs: Inputs
             # default_src: VideoSrc
         )
-        ch_video = db[k_ep]['video']['target'][k_ch]
+        ch_video = DB[k_ep]['video']['target'][k_ch]
         if verbose:
             print(lightgrey(f"consolidate_target_scenes_g: {k_ep}:{k_ch}"), ch_video)
 
     elif k_ch == 'g_doc':
         # Create the g_doc structure:
         #   this chapter was not yet defined because it depends on audio start/duration
-        ch_audio: ChapterAudio = db[k_ep]['audio'][k_ch]
+        ch_audio: ChapterAudio = DB[k_ep]['audio'][k_ch]
         ch_audio['count'] = ms_to_frame(ch_audio['duration'], fps)
 
-        db[k_ep]['video']['target'][k_ch] = ChapterVideo(
+        DB[k_ep]['video']['target'][k_ch] = ChapterVideo(
             start=ms_to_frame(ch_audio['start'], fps),
             count=ch_audio['count'],
             scenes=[],
@@ -289,16 +289,16 @@ def consolidate_target_scenes_g(k_ep: int | str, k_ch: str, verbose: bool = Fals
             # inputs: Inputs
             # default_src: VideoSrc
         )
-        ch_video = db[k_ep]['video']['target'][k_ch]
+        ch_video = DB[k_ep]['video']['target'][k_ch]
 
     # List the scene no which are defined in target
     target_scene_nos = ([s['no'] for s in ch_video['scenes']])
 
     # Append scenes from src and sort
-    k_ed_ref: str = 'f' if db[k_ch]['audio']['lang'] == 'en' else 'k'
+    k_ed_ref: str = 'f' if DB[k_ch]['audio']['lang'] == 'en' else 'k'
     if k_ch in ('g_debut', 'g_fin'):
-        k_ep_ref: str = db[k_ch]['audio']['src']['k_ep']
-        scene_count: int = len(db[k_ep_ref]['video'][k_ed_ref][k_ch]['scenes'])
+        k_ep_ref: str = DB[k_ch]['audio']['src']['k_ep']
+        scene_count: int = len(DB[k_ep_ref]['video'][k_ed_ref][k_ch]['scenes'])
 
     else:
         # All targets scenes are specified by the scene target list
@@ -335,7 +335,7 @@ def consolidate_target_scenes_g(k_ep: int | str, k_ch: str, verbose: bool = Fals
 
     logger.debug(f"reference for {k_ch}: {k_ed_ref}:{k_ep_ref}:{k_ch}")
     ref_scenes: list[Scene] = (
-        db[k_ep_ref]['video'][k_ed_ref][k_ch]['scenes']
+        DB[k_ep_ref]['video'][k_ed_ref][k_ch]['scenes']
     )
     add_ref: bool = True
     if len(ref_scenes) != len(ch_video['scenes']):

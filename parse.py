@@ -7,7 +7,7 @@ from hytils import blue, lightcyan, red
 from parsers import (
     parse_database,
     logger,
-    db,
+    DB,
     Chapter,
     all_chapter_keys,
     ep_key,
@@ -121,12 +121,12 @@ def main():
             k_ep_or_g = 'ep01' if k_ch in ('g_debut', 'g_fin') else k_ep
             _k_ed = (
                 'k'
-                if db[k_ep_or_g]['audio']['lang'] == 'fr'
+                if DB[k_ep_or_g]['audio']['lang'] == 'fr'
                 else 'f'
             )
             print(f"  reference: {_k_ed}:{k_ep}:{k_ch} ({k_ep_or_g})")
-            if _k_ed in db[k_ep_or_g]['video']:
-                for s in db[k_ep_or_g]['video'][_k_ed][k_ch]['scenes']:
+            if _k_ed in DB[k_ep_or_g]['video']:
+                for s in DB[k_ep_or_g]['video'][_k_ed][k_ch]['scenes']:
                     ref_count += s['count']
             else:
                 print("Ignore reference as it has not been parsed")

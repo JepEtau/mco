@@ -45,7 +45,7 @@ if TYPE_CHECKING:
     from tools.backend.replace_controller import ReplaceController
 
 from parsers import (
-    db,
+    DB,
     get_frame_rate,
     MaskShape,
 )

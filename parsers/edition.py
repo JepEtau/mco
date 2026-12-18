@@ -7,8 +7,8 @@ import re
 from hytils import lightgreen, lightgrey, red, yellow
 from ._keys import ep_key
 from .logger import logger
-from .db import db, database_path
-from .directories import directories
+from .db import DB, database_path
+from .directories import DIRECTORIES
 
 
 #===========================================================================
@@ -17,7 +17,7 @@ from .directories import directories
 #
 #===========================================================================
 def parser_edition_common(db_common: dict, filename: Path, verbose=False):
-    db_common = db['common']
+    db_common = DB['common']
 
     if not filename.exists():
         sys.exit(f"[E] fichier de configuration manquant: {filename}")
@@ -42,14 +42,14 @@ def parser_edition_common(db_common: dict, filename: Path, verbose=False):
 #
 #===========================================================================
 def parse_editions(verbose: bool = False):
-    db_common = db['common']
+    db_common = DB['common']
 
     logger.debug(lightgreen(f"parse edition folder"))
 
-    inputs_dir: Path = directories.inputs
-    if 'editions' not in db:
-        db['editions'] = {}
-    db_editions = db['editions']
+    inputs_dir: Path = DIRECTORIES.inputs
+    if 'editions' not in DB:
+        DB['editions'] = {}
+    db_editions = DB['editions']
     available_editions = []
 
     # Get directory path

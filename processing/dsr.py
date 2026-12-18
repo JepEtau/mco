@@ -24,10 +24,7 @@ def generate_dsr_mask(
         mask_img: np.ndarray = np.zeros((h, w), dtype=np.uint8)
         patch: DsrPatch
         for patch in patches:
-            # print(region)
-            # print(f"dsr shape: ({h}, {w})")
             patch: DsrPatch = patch.get(size=(w, h))
-            # print(region)
             if patch.shape == 'circle':
                 mask_img = cv2.circle(
                     img=mask_img,
@@ -70,6 +67,6 @@ def generate_dsr_mask(
                 )
 
             else:
-                print(red(f"Unsupported mask shape: {patch.shape}"))
+                raise ValueError(red(f"Unsupported mask shape: {patch.shape}"))
 
     return mask_img

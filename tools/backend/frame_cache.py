@@ -22,7 +22,7 @@ from denc import (
     VideoStream
 )
 from parsers import (
-    db,
+    DB,
     get_frame_rate,
     VideoSettings,
 )
@@ -115,7 +115,7 @@ class FrameCache:
                 filter_complex: list[str] = []
                 in_h, in_w, in_c = vi['shape']
 
-                hr_vsettings: VideoSettings = db['vsettings']['hr']
+                hr_vsettings: VideoSettings = DB['vsettings']['hr']
                 pad: int = hr_vsettings.pad
 
                 # Use screen dimension to fit to screen

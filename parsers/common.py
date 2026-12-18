@@ -11,7 +11,7 @@ from .helpers import (
     nested_dict_set,
 )
 from .db import (
-    db,
+    DB,
     database_path,
 )
 
@@ -23,8 +23,8 @@ def parse_common_configuration(language:str=''):
     if verbose:
         print(lightcyan("Parse common configuration, file: "), end='')
 
-    db['common'] = dict()
-    db_common: dict[str, str | list[str]] = db['common']
+    DB['common'] = dict()
+    db_common: dict[str, str | list[str]] = DB['common']
 
 
     # Get common configuration file
@@ -135,7 +135,7 @@ def parse_common_configuration(language:str=''):
         o=editions_to_discard,
     )
     if verbose:
-        pprint(db)
+        pprint(DB)
         sys.exit()
 
 

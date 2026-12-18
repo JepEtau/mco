@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal
 from parsers import Chapter
-from parsers import ep_key, db
+from parsers import ep_key, DB
 
 
 def makedirs(
@@ -19,10 +19,10 @@ def makedirs(
 
     directory: Path
     if type == 'video':
-        directory = db[k]['cache_path'] / 'video'
+        directory = DB[k]['cache_path'] / 'video'
 
     elif type == 'concat':
-        directory = db[k]['cache_path'] / "concat"
+        directory = DB[k]['cache_path'] / "concat"
 
     else:
         raise ValueError(f"Wrong type: {type}")

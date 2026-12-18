@@ -4,7 +4,7 @@ from pprint import pprint
 import sys
 from hytils import orange, red, yellow
 from parsers import (
-    db,
+    DB,
     scene_key,
 )
 from typing import TYPE_CHECKING
@@ -49,7 +49,7 @@ def get_filters(scene: Scene) -> list[Filter]:
     debug: bool = False
     s_key: str = scene_key(scene)
     k_ed, k_ep, k_ch = scene['k_ed'], scene['k_ep'], scene['k_ch']
-    ch_video: ChapterVideo = db[k_ep]['video'][k_ed][k_ch]
+    ch_video: ChapterVideo = DB[k_ep]['video'][k_ed][k_ch]
 
     if debug:
         print(lightgreen(f"get filters from scene: {s_key}, start: {scene['start']}"))

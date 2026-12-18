@@ -1,6 +1,5 @@
 from enum import Enum
 import math
-import os
 from pathlib import Path
 import subprocess
 from typing import Literal
@@ -8,20 +7,20 @@ import numpy as np
 import cv2
 from pprint import pprint
 from hytils import lightcyan, red, yellow
-from parsers._types import ProcessingTask
-from parsers.helpers import get_frame_rate
+from .blend_images import blend_images
 from scene.consolidate import consolidate_scene
 from scene.src_scene import SrcScene
 from utils.media import extract_media_info_mco
-from utils.np_dtypes import np_to_float32, np_to_uint16, np_to_uint8
 from utils.mco_types import McoFrame, Scene
 from PIL import Image
 from parsers import (
-    db,
+    DB,
     Effect,
     Effects,
     get_loop_nframes,
-    directories,
+    DIRECTORIES,
+    get_frame_rate,
+    ProcessingTask,
 )
 from denc import (
     FrameRate,
@@ -31,6 +30,9 @@ from denc import (
     load_image_fp32,
     VideoStream,
     FShape,
+    np_to_float32,
+    np_to_uint16,
+    np_to_uint8,
 )
 
 
@@ -39,7 +41,7 @@ cached_overlay: McoFrame | None = None
 
 
 def title_filepath() -> Path:
-    return directories.images / f"title_{db['common']['settings']['language']}.png"
+    return DIRECTORIES.images / f"title_{DB['common']['settings']['language']}.png"
 
 
 def apply_final_effects(
@@ -66,7 +68,7 @@ def apply_final_effects(
                 k_ch = scene['dst']['k_ch']
                 if k_ch != 'g_debut':
                     raise ValueError(red("blend effect is supported for g_debut only"))
-                previous_scene: Scene = db[k_ch]['video']['scenes'][scene['no'] - 1]
+                previous_scene: Scene = DB[k_ch]['video']['scenes'][scene['no'] - 1]
 
                 # Consolidate scene if not already done because we need its last image
                 global cached_frame
@@ -319,9 +321,7 @@ def apply_final_effects(
                 if effect.f_ref <= out_i <= effect.f_ref + effect.loop:
                     # if cached_overlay is None:
                     x0: int = effect.extra_param[0]
-                    overlay_fp: str = os.path.join(
-                        db['common']['directories']['images'], effect.extra_param[1]
-                    )
+                    overlay_fp: Path = DIRECTORIES.images / effect.extra_param[1]
                     # print(lightcyan(f"load image: {overlay_fp}"))
                     overlay: np.ndarray = load_image_fp32(filepath=overlay_fp)
 
@@ -632,75 +632,6 @@ def extract_last_frame_fp32(scene: Scene) -> McoFrame:
 
 
 
-# https://www.w3.org/TR/compositing/#valdef-blend-mode-normal
-def blend_images(
-    in_img: np.ndarray,
-    layer: np.ndarray,
-    opacity0: float,
-    opacity1: float,
-) -> np.ndarray:
-    h0, w0 = in_img.shape[:2]
-    h1, w1 = layer.shape[:2]
-
-    # Calculate coordinates of the overlay layer
-    #   origin: top-let point of the img0 layer
-    #   (x0, y0): top-left point of the overlay layer
-    #   (x1, y1): bottom-right point of the overlay layer
-    x0, y0 = [int((w0 - w1) / 2), int((h0 - h1) / 2)]
-    x1, y1 = x0 + w1, y0 + h1
-
-    # Add borders to the img0 layer
-    left, right = abs(min(x0, 0)), max(0, (x1 - w0))
-    top, bottom = abs(min(y0, 0)), max(0, (y1 - h0))
-
-
-    if any((top, bottom, left, right)):
-        in_img_copy = cv2.cvtColor(in_img, cv2.COLOR_BGR2BGRA)
-        in_img_copy = cv2.copyMakeBorder(
-            in_img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(0.0,)
-        )
-    else:
-        in_img_copy = in_img.copy()
-        if opacity0 != 1.:
-            in_alpha = np.empty((h0, w0, 1), dtype=in_img.dtype)
-            in_alpha.fill(opacity0)
-            in_img = np.dstack((in_img, in_alpha))
-
-
-    # Coordinates of the intersection area
-    i_x0, i_x1 = x0 + left, x1 + left
-    i_y0, i_y1 = y0 + top, y1 + top
-    i_h, i_w = i_y1 - i_y0, i_x1 - i_x0
-
-    # TODO: optimize when opacity is 0 or 1
-
-    # Opacity
-    in_alpha = np.empty((i_h, i_w, 1), dtype=in_img.dtype)
-    in_alpha.fill(opacity0)
-    layer_alpha = np.empty((i_h, i_w, 1), dtype=in_img.dtype)
-    layer_alpha.fill(opacity1)
-
-    # Intersection
-    in_intersection = in_img_copy[i_y0 : i_y1, i_x0 : i_x1, :3]
-
-    # Blend
-    alpha_out = layer_alpha + in_alpha - in_alpha * layer_alpha
-
-    layer_weight = layer_alpha / alpha_out
-    in_weight = 1 - layer_weight
-    blended = layer * layer_weight + in_intersection * in_weight
-
-    # blended = np.dstack((blended, alpha_out))
-    in_img_copy[i_y0:i_y1, i_x0:i_x1, :3] = blended
-
-    return in_img_copy
-
-
-
-
-
-
-
 
 
 
@@ -783,7 +714,7 @@ def blend_images(
 #     # Create a  black image for fadeout
 #     img_black = np.zeros([height, width, channel_count], dtype=np.uint8)
 
-#     cache_strlen = len(db['common']['directories']['cache']) + 1
+#     cache_strlen = len(DIRECTORIES.cache']) + 1
 #     img_src = cv2.imread(img_input, cv2.IMREAD_COLOR)
 #     print(lightgrey("\tinput image filepath: %s" % (img_input)))
 #     for count, img_output in zip(range(fadein_count), output_image_list):

@@ -4,11 +4,11 @@ import signal
 import sys
 import time
 
-from hytils import cyan
+from hytils import cyan, red
 from nn_inference.toolbox.upscale_doc import consolidate_initial_doc_scenes
 from parsers import (
     Chapter,
-    db,
+    DB,
     ep_key,
     parse_database,
 )
@@ -59,9 +59,10 @@ def main():
 
     episode: int = arguments.episode
     if episode == 0:
+        parser.print_help()
         sys.exit("Error: at least an episode shall be specified")
-
     if not (episode > 0 or episode <= 39 or episode == 99):
+        parser.print_help()
         sys.exit(red("Episode must be between 1 and 39"))
 
     k_ep = ep_key(episode)
@@ -77,7 +78,7 @@ def main():
 
     ch_video: ChapterVideo | None = None
     try:
-        ch_video: ChapterVideo | None = db[k_ep]['video']['target'][k_ch]
+        ch_video = DB[k_ep]['video']['target'][k_ch]
     except:
         raise ValueError(f"no doc in {k_ep}")
 

@@ -1,5 +1,5 @@
-from .db import db
-from .directories import directories
+from .db import DB
+from .directories import DIRECTORIES
 from .video_settings import task_video_settings
 
 from .database import (
@@ -105,8 +105,8 @@ from .prec_asuivre_target import (
 
 
 __all__ = [
-    "db",
-    "directories",
+    "DB",
+    "DIRECTORIES",
     "task_video_settings",
     "clean_ffmpeg_filter",
     "logger",

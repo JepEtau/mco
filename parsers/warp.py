@@ -2,7 +2,7 @@ from configparser import ConfigParser
 from dataclasses import dataclass
 from hytils import blue, lightgreen
 from .scenes import get_scene_from_frame_no
-from .directories import directories
+from .directories import DIRECTORIES
 
 from typing import TYPE_CHECKING, Literal
 if TYPE_CHECKING:
@@ -90,7 +90,7 @@ def parse_warp_file(k_ep_or_g:str) -> None:
     if verbose:
         print(lightgreen(f"parse_warp_file: {k_ep_or_g}"))
 
-    filepath: str = directories.config / k_ep_or_g / f"{k_ep_or_g}_warp.ini"
+    filepath: str = DIRECTORIES.config / k_ep_or_g / f"{k_ep_or_g}_warp.ini"
     config = ConfigParser()
     config.read(filepath)
 

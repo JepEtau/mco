@@ -6,14 +6,21 @@ import subprocess
 import time
 from hytils import lightgreen, lightgrey
 from parsers import (
-    db,
+    DB,
     logger,
     ep_key,
     get_frame_rate,
+    DIRECTORIES,
 )
 
 
 def read_audio(filepath: Path) -> tuple[int, int, np.ndarray, float]:
+    """Returns:
+        - channel count
+        - sample rate
+        - audio buffers
+        - duration
+    """
     logger.debug(lightgreen(f"{__name__}: {filepath}"))
 
     sample_rate, audio_buffer = wavfile.read(filepath)
@@ -34,9 +41,11 @@ def read_audio(filepath: Path) -> tuple[int, int, np.ndarray, float]:
             audio_buffer_32b = audio_buffer
     duration = audio_buffer_32b.shape[0] / sample_rate
 
-    logger.debug(lightgrey(f"\tnb of channels: {channels_count}"))
-    logger.debug(lightgrey(f"\tduration: {duration:.2f}s"))
-    logger.debug(lightgrey(f"\tsample rate: {sample_rate}Hz"))
+    logger.debug("\n".join([
+        lightgrey(f"\tnb of channels: {channels_count}"),
+        lightgrey(f"\tduration: {duration:.2f}s"),
+        lightgrey(f"\tsample rate: {sample_rate}Hz"),
+    ]))
 
     return channels_count, sample_rate, audio_buffer_32b, duration
 
@@ -81,6 +90,8 @@ def get_output_filepath(
     episode: str | int | None = None,
     chapter: str | None = None,
 ) -> tuple[str, Path]:
+    """ Returns episode or chapter key, output filepath
+    """
     k_ep_or_ch: str = ''
     if chapter in ('g_debut', 'g_fin') or episode is None:
         k_ep_or_ch = chapter
@@ -89,15 +100,15 @@ def get_output_filepath(
         k_ep_or_ch = ep_key(episode)
         logger.debug(lightgreen(f"{__name__}: {k_ep_or_ch}:{chapter}"))
 
-    db_audio = db[k_ep_or_ch]['audio']
+    db_audio = DB[k_ep_or_ch]['audio']
 
     # Working dir, maybe customized
-    out_directory: Path = db['common']['directories']['audio']
+    out_directory: Path = DIRECTORIES.audio
     out_directory.mkdir(parents=True, exist_ok=True)
 
     # Output filename
     suffix = f"_{db_audio['lang']}" if db_audio['lang'] != 'fr' else ''
-    out_filename = f"{k_ep_or_ch}_audio{suffix}.{db['common']['settings']['audio_format']}"
+    out_filename = f"{k_ep_or_ch}_audio{suffix}.{DB['common']['settings']['audio_format']}"
     out_filepath = out_directory / out_filename
 
     logger.debug(f"  {k_ep_or_ch}, {out_filepath}")
@@ -109,17 +120,19 @@ def get_audio_frame_count(episode: str, chapter: str) -> int:
     k, out_filepath = get_output_filepath(episode, chapter)
     fps = get_frame_rate()
 
-    print(lightgrey(f"  {k}: {out_filepath}"))
+    logger.debug(lightgrey(f"  {k}: {out_filepath}"))
 
     channels_count, sample_rate, buffer, duration = read_audio(out_filepath)
-    print(lightgrey(f"    channels: {channels_count}"))
-    print(lightgrey(f"    sample rate: {sample_rate}Hz"))
-    print(lightgrey(f"    buffer shape: {buffer.shape}"))
-    print(lightgrey(f"    buffer dtype: {buffer.dtype}"))
-    print(lightgrey(f"    duration: {duration}"))
+    logger.debug("\n    ".join([
+        lightgrey(f"channels: {channels_count}"),
+        lightgrey(f"sample rate: {sample_rate}Hz"),
+        lightgrey(f"buffer shape: {buffer.shape}"),
+        lightgrey(f"buffer dtype: {buffer.dtype}"),
+        lightgrey(f"duration: {duration}"),
+    ]))
 
     samples: float = buffer.shape[0]
     frame_count: int = int(fps * samples / float(sample_rate))
-    print(f"    equivalent to {frame_count} frames")
+    logger.debug(f"    equivalent to {frame_count} frames")
 
     return frame_count

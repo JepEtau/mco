@@ -8,7 +8,7 @@ from ._keys import main_chapter_keys
 from utils.mco_types import ChapterVideo, Scene
 from .helpers import get_frame_rate
 from denc import ms_to_frame
-from .db import db
+from .db import DB
 from parsers.effects import Effects
 
 
@@ -23,7 +23,7 @@ def pprint_episode(k_ep) -> dict[str, tuple[int]]:
         # print last scene of every part
         for k_ch in K_PARTS_ORDERED:
             print(f"{k_ch}")
-            ch_video = db[k_ep]['target']['video'][k_ch]
+            ch_video = DB[k_ep]['target']['video'][k_ch]
             if ch_video['count'] == 0:
                 continue
             print("  ", ch_video['scenes'][-1])
@@ -44,8 +44,8 @@ def pprint_episode(k_ep) -> dict[str, tuple[int]]:
     audio_count: int = 0
     video_count: int = 0
     for k_ch in main_chapter_keys():
-        ch_video = db[k_ep]['video']['target'][k_ch]
-        db_audio = db[k_ep]['audio'][k_ch]
+        ch_video = DB[k_ep]['video']['target'][k_ch]
+        db_audio = DB[k_ep]['audio'][k_ch]
         if 'count' not in db_audio:
             continue
         frame_count = 0
@@ -153,7 +153,7 @@ def pprint_episode(k_ep) -> dict[str, tuple[int]]:
 
     # Append silences
     for k_ch in ['episode', 'asuivre', 'doc']:
-        silence_count = ms_to_frame(db[k_ep]['audio'][k_ch]['silence'], fps)
+        silence_count = ms_to_frame(DB[k_ep]['audio'][k_ch]['silence'], fps)
         audio_count += silence_count
         # video_count += silence_count
 
@@ -178,7 +178,7 @@ def pprint_g_debut_fin() -> dict[str, tuple[int]]:
         # print last scene of every part
         for k_chapter_g in ('g_debut', 'g_fin'):
             print(f"{k_chapter_g}")
-            video_track = db[k_chapter_g]['target']['video']
+            video_track = DB[k_chapter_g]['target']['video']
             if video_track['count'] == 0:
                 continue
             print("  ", video_track['scenes'][-1])
@@ -199,8 +199,8 @@ def pprint_g_debut_fin() -> dict[str, tuple[int]]:
     for k_chapter_g in ('g_debut', 'g_fin'):
         audio_count = 0
         video_count = 0
-        video_track = db[k_chapter_g]['video']
-        audio_track = db[k_chapter_g]['audio']
+        video_track = DB[k_chapter_g]['video']
+        audio_track = DB[k_chapter_g]['audio']
         frame_count = 0
 
         if video_track['count'] == 0:

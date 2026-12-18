@@ -39,7 +39,7 @@ from ._keys import (
     non_credit_chapter_keys,
 )
 from .loop import parse_loop_file
-from .db import db
+from .db import DB
 from .p_print import pprint_episode, pprint_g_debut_fin
 from .video_settings import parse_video_settings
 
@@ -64,7 +64,7 @@ def parse_database(
     # Parse and merge dictionaries -> common configuration
     parse_common_configuration(language=lang)
     parse_video_settings(verbose=verbose)
-    pprint(db)
+    pprint(DB)
 
     # Parse editions: folders, files and additional settings: dimension
     start_time = time.time()
@@ -72,11 +72,11 @@ def parse_database(
     logger.info(purple(f"Parsed editions in ") +f"{1000 * (time.time()-start_time):.01f}ms")
 
     # Initialize dictionary for episodes per edition
-    for k in db['editions']['available']:
+    for k in DB['editions']['available']:
         db_init_episodes(k_ed=k)
 
     start_time = time.time()
-    for k in db['editions']['available']:
+    for k in DB['editions']['available']:
         parse_generiques(k_ed=k, verbose=False)
     logger.info(purple(f"Parsed generiques in ") +f"{1000 * (time.time()-start_time):.01f}ms")
 
@@ -99,7 +99,7 @@ def parse_database(
     print(k_ep)
     if k_ep != 'ep00':
         # Parse episode at first (required to generate dependencies)
-        for k in db['editions']['available']:
+        for k in DB['editions']['available']:
             logger.debug(lightgrey(f"parse {k}:{k_ep}"))
             parse_episode(k_ed=k, k_ep=k_ep)
 
@@ -110,7 +110,7 @@ def parse_database(
     if False:
         print("parse_episode")
         print("------------------------------------")
-        pprint(db[k_ep]['video'].keys())
+        pprint(DB[k_ep]['video'].keys())
         print("------------------------------------")
         sys.exit()
 

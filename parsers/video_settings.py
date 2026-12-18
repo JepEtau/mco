@@ -3,7 +3,7 @@ from configparser import ConfigParser
 from dataclasses import dataclass, field
 from pprint import pprint
 from hytils import darkgrey
-from .directories import directories
+from .directories import DIRECTORIES
 from ._types import TASK_NAMES
 from denc import (
     VideoCodec,
@@ -47,7 +47,7 @@ def parse_video_settings(verbose: bool = False) -> None:
 
     # Parse the file
     config = ConfigParser()
-    config.read(directories.config / "video_settings.ini")
+    config.read(DIRECTORIES.config / "video_settings.ini")
 
     # common
     k_section: str = 'common'

@@ -9,7 +9,7 @@ import sys
 import numpy as np
 from hytils import blue, lightgreen, lightgrey, purple, red, yellow
 from parsers import (
-    db,
+    DB,
     get_frame_rate,
     VideoSettings,
     TaskName,

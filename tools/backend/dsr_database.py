@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from scene.src_scene import SrcScene
 
 from parsers import (
-    db,
+    DB,
     SceneDsr,
     DsrPatch,
 )
@@ -175,7 +175,7 @@ class DsrDatabase:
 
             k_ed, k_ep, k_ch, src_scene_no = src_scene_key.split(':')
             dsr_fp = str(
-                Path(db['common']['directories']['config']) / k_ep / f"{k_ep}_dsr.ini"
+                Path(DIRECTORIES.config']) / k_ep / f"{k_ep}_dsr.ini"
             )
 
             # Parse the file

@@ -27,7 +27,7 @@ from ui.window_deshake import DeshakeWindow
 from utils.mco_types import ChapterVideo, Scene
 from utils.p_print import *
 from parsers import (
-    db,
+    DB,
     TaskName,
     DetectInnerRectParams,
 )

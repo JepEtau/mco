@@ -4,8 +4,11 @@ from pathlib import Path
 from pprint import pprint
 import sys
 
+from hytils import red
+from scene.src_scene import SrcScene
+
 from .mco_utils import get_scene_cache_dir, get_dirname
-from parsers import db
+from parsers import DB
 
 from typing import TYPE_CHECKING, Iterator
 if TYPE_CHECKING:
@@ -29,7 +32,6 @@ class Image:
 class Images:
     def __init__(self, scene: Scene) -> None:
         self._images: list[Image]
-        # directory: str = str(Path(scene['cache']) / dirname)
         self._scene = scene
 
         in_dirname, in_hashcode = get_dirname(scene, False)
@@ -50,7 +52,7 @@ class Images:
         print(red(f"Images: {in_dirname} -> {out_dirname}"))
 
         _src_scene: SrcScene = (
-            db[scene['src']['k_ep']]
+            DB[scene['src']['k_ep']]
             ['video']
             [scene['src']['k_ed']]
             [scene['src']['k_ch']]

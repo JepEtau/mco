@@ -1,16 +1,18 @@
+from typing import Literal
+
 import cv2
 import numpy as np
 
 
 
 
-def detect_and_describe(image, extractor_method = None):
+def detect_and_describe(
+    image: np.ndarray,
+    extractor_method: Literal['sift', 'surf', 'brisk', 'orbs']
+):
     """
     Compute key points and feature descriptors using an specific method
     """
-
-    assert extractor_method is not None, "You need to define a feature detection method. Values are: 'sift', 'surf'"
-
     # detect and extract features from the image
     if extractor_method == 'sift':
         descriptor = cv2.SIFT_create()
@@ -22,25 +24,31 @@ def detect_and_describe(image, extractor_method = None):
         descriptor = cv2.ORB_create()
 
     # get keypoints and descriptors
-    (kps, features) = descriptor.detectAndCompute(image, None)
-
-    return (kps, features)
+    kps, features = descriptor.detectAndCompute(image, None)
+    return kps, features
 
 
 
 def create_matcher(method, crossCheck: bool = True):
     "Create and return a Matcher Object"
 
-    if method == 'sift' or method == 'surf':
+    if method in ('sift', 'surf'):
         bf = cv2.BFMatcher(cv2.NORM_L2, crossCheck=crossCheck)
         # bf = cv2.BFMatcher(cv2.NORM_L2SQR, crossCheck=crossCheck)
-    elif method == 'orb' or method == 'brisk':
+
+    elif method in ('orb', 'brisk'):
         bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=crossCheck)
+
     return bf
 
 
 
-def filter_matches_by_distance(matches, keypoints, keypoints_ref, max_disp=100):
+def filter_matches_by_distance(
+    matches,
+    keypoints,
+    keypoints_ref,
+    max_disp=100
+):
     """
     Keep only matches where the pixel distance between matched points is below max_disp.
     """

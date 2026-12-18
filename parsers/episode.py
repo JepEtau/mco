@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .db import db
-from .directories import directories
+from .db import DB
+from .directories import DIRECTORIES
 from collections import OrderedDict
 from configparser import ConfigParser
 from pathlib import Path
@@ -46,7 +46,7 @@ from .helpers import nested_dict_set
 #
 #===========================================================================
 def db_init_episodes(k_ed, ep_min: int = 1, ep_max: int = 39, force: bool = True):
-    inputs: dict = db['editions'][k_ed]['inputs']
+    inputs: dict = DB['editions'][k_ed]['inputs']
 
     # Add specific episode nb when g_debut/g_fin are in separate input video
     k_eps: list[str] = list(map(ep_key, range(ep_min, min(40, ep_max+1))))
@@ -64,7 +64,7 @@ def db_init_episodes(k_ed, ep_min: int = 1, ep_max: int = 39, force: bool = True
         # default sections:
         for k_chapter in all_chapter_keys():
             nested_dict_set(
-                db,
+                DB,
                 (k_ep, 'video', k_ed, k_chapter),
                 {'replace': {}},
 
@@ -76,7 +76,7 @@ def db_init_episodes(k_ed, ep_min: int = 1, ep_max: int = 39, force: bool = True
         #     k_ep, 'video', k_ed, 'input')
 
         # Add path cache
-        db[k_ep]['cache_path'] = directories.cache.root / k_ep
+        DB[k_ep]['cache_path'] = DIRECTORIES.cache.root / k_ep
 
 
 
@@ -87,26 +87,26 @@ def db_init_episodes(k_ed, ep_min: int = 1, ep_max: int = 39, force: bool = True
 #===========================================================================
 def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
     # ep_maxCount is the maximum nb of episodes: used for debug
-    language = db['common']['settings']['language']
+    language = DB['common']['settings']['language']
 
     for no in range(ep_min, min(40, ep_max+1)):
         k_ep = ep_key(no)
 
-        nested_dict_set(db, keys=(k_ep, 'video', 'common'), o={})
+        nested_dict_set(DB, keys=(k_ep, 'video', 'common'), o={})
 
         # Define a video target struct
-        nested_dict_set(db, (k_ep, 'video', 'target'), o={})
-        db_video_target = db[k_ep]['video']['target']
+        nested_dict_set(DB, (k_ep, 'video', 'target'), o={})
+        db_video_target = DB[k_ep]['video']['target']
 
         # Audio target: there is no audio src, use the 'audio'
         # struct as the target
-        nested_dict_set(db, (k_ep, 'audio'), o={})
-        db_audio_target = db[k_ep]['audio']
+        nested_dict_set(DB, (k_ep, 'audio'), o={})
+        db_audio_target = DB[k_ep]['audio']
         db_audio_target['lang'] = language
 
 
         # Open configuration file
-        filepath: Path = directories.config / k_ep / f"{k_ep}.ini"
+        filepath: Path = DIRECTORIES.config / k_ep / f"{k_ep}.ini"
         if not filepath.exists():
             continue
 
@@ -128,7 +128,7 @@ def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
                     pass
 
                 if language == db_audio_target['lang']:
-                    parse_audio_section(db, k_ep, config, k_section)
+                    parse_audio_section(DB, k_ep, config, k_section)
 
 
             # Video
@@ -188,20 +188,20 @@ def parse_episode(k_ed: str, k_ep: str | int):
     logger.debug(lightgreen(f"parse_episode: {k_ed}:{k_ep}"))
 
     # Open configuration file
-    config_fp: str = directories.config / k_ep / f"{k_ep}_{k_ed}.ini"
+    config_fp: Path = DIRECTORIES.config / k_ep / f"{k_ep}_{k_ed}.ini"
 
     # If the input video file has not been found, do not parse the config file
-    if k_ed not in db[k_ep]['video']:
+    if k_ed not in DB[k_ep]['video']:
         logger.debug(orange(f"\twarning: {k_ed}:{k_ep}: ignore missing file: {config_fp}"))
         return
 
     # Video db for this edition
-    db_video = db[k_ep]['video'][k_ed]
+    db_video = DB[k_ep]['video'][k_ed]
 
     # Create default dict for inputs
     input_filepath =  ''
     try:
-        input_filepath = db['editions'][k_ed]['inputs']['video'][k_ep]
+        input_filepath = DB['editions'][k_ed]['inputs']['video'][k_ep]
     except:
         pass
     for k_ch in all_chapter_keys():
@@ -252,7 +252,7 @@ def parse_episode(k_ed: str, k_ep: str | int):
         #----------------------------------------------------
         elif k_section == 'chapters':
             parse_chapter_sections(
-                db,
+                DB,
                 episode=k_ep,
                 edition=k_ed,
                 config=config,
@@ -316,7 +316,7 @@ def get_episode_dependencies(
     dependencies: OrderedDict[str, set] = OrderedDict()
     if k_ep == 'ep99':
         return dependencies
-    target_video: dict = db[k_ep]['video']['target']
+    target_video: dict = DB[k_ep]['video']['target']
 
     # Common chapter
     for k_ch in main_chapter_keys():
@@ -338,9 +338,9 @@ def get_episode_dependencies(
 
         if track in ('video', 'all'):
             try:
-                chapter_video = db[k_ep]['video'][k_ed_src][k_ch]
+                chapter_video = DB[k_ep]['video'][k_ed_src][k_ch]
             except:
-                pprint(db[k_ep]['video'][k_ed_src])
+                pprint(DB[k_ep]['video'][k_ed_src])
                 raise ValueError(red(f"error: dependency: {k_ed_src}:{k_ep}:{k_ch}"))
 
             if 'scenes' in chapter_video.keys():
@@ -357,9 +357,9 @@ def get_episode_dependencies(
                         dependencies[k_ed_dep].add(scene['src']['k_ep'])
 
         if track in ('audio', 'all'):
-            k_ed_dep = db[k_ep]['audio']['src']['k_ed']
+            k_ed_dep = DB[k_ep]['audio']['src']['k_ed']
             try:
-                db_audio = db[k_ep]['audio'][k_ch]
+                db_audio = DB[k_ep]['audio'][k_ch]
             except:
                 sys.exit(red(f"error: {k_ed_src}:{k_ep}:{k_ch}: missing input file"))
 

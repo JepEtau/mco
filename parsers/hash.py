@@ -2,10 +2,11 @@ from hashlib import md5
 import collections
 import configparser
 from pathlib import Path
+from .directories import DIRECTORIES
 
 
 def create_hash_file(db, ep: str) -> str:
-    hashes_dir: Path = db['common']['directories']['hashes']
+    hashes_dir: Path = DIRECTORIES.hashes
     hashes_dir.mkdir(parents=True, exist_ok=True)
 
     hash_log_file: str = str(Path(hashes_dir) / f"{ep}_hash.ini")

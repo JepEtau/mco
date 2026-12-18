@@ -3,8 +3,9 @@ from pathlib import Path
 from configparser import ConfigParser
 import sys
 from hytils import lightcyan
-from .logger import logger
 from .db import database_path
+
+
 
 @dataclass
 class CacheDirectories:
@@ -16,6 +17,7 @@ class CacheDirectories:
         lines: list[str] = [""]
         lines += [f"        {name:<22}: {value}" for name, value in vars(self).items()]
         return "\n".join(lines)
+
 
 
 @dataclass
@@ -108,5 +110,5 @@ class Directories:
 
         return "\n".join(lines)
 
-directories: Directories = Directories.load(database_path)
+DIRECTORIES: Directories = Directories.load(database_path)
 # print(directories)

@@ -5,7 +5,7 @@ import sys
 
 import numpy as np
 from parsers import (
-    db,
+    DB,
     Chapter,
     get_frame_rate,
     ep_key,
@@ -17,7 +17,7 @@ from parsers import TaskName
 from processing.black_frame import generate_black_frame
 from utils.images import Images
 from utils.mco_types import Scene, ChapterVideo
-from utils.mco_path import makedirs
+from utils.path_utils import makedirs
 from utils.mco_utils import run_simple_command
 from utils.media import VideoInfo, extract_media_info_mco
 from utils.p_print import *
@@ -29,7 +29,7 @@ from utils.tools import ffmpeg_exe
 
 def get_silence_filepath(k_ep: str, chapter: str, task: TaskName) -> str:
     return str(
-        Path(db[k_ep]['cache_path']) /
+        Path(DB[k_ep]['cache_path']) /
         "video" /
         f"{k_ep}_{chapter}_silence_{task}.mkv"
     )
@@ -61,13 +61,13 @@ def get_video_filename(scene: Scene, task_name: TaskName = '') -> str:
     except:
         pprint(scene)
         raise
-    cache_dir: str = db[k_ep]['cache_path']
+    cache_dir: str = DB[k_ep]['cache_path']
     if k_ch in ('g_debut', 'g_fin'):
-        cache_dir = db[k_ch]['cache_path']
+        cache_dir = DB[k_ch]['cache_path']
         basename = f"{k_ch}_{scene_no_str(scene)}__{k_ed}_{scene['k_ep']}"
 
     elif k_ch in ('g_asuivre', 'g_doc'):
-        cache_dir = db[scene['dst']['k_ep']]['cache_path']
+        cache_dir = DB[scene['dst']['k_ep']]['cache_path']
         basename = f"{scene['dst']['k_ep']}_{k_ch}_00__{k_ed}_{scene['src']['k_ep']}"
 
     else:
@@ -83,7 +83,7 @@ def get_video_filename(scene: Scene, task_name: TaskName = '') -> str:
     elif task_name == 'restored':
         folder_name = 'restored'
 
-    pprint(db['common'])
+    pprint(DB['common'])
     sys.exit("get_video_filename")
 
     return absolute_path(
@@ -118,9 +118,9 @@ def generate_video_concat_file(
 
     # Assume language is same for k_ep and start/end/to_follow/documentary credits
     if k_ch in ('g_debut', 'g_fin'):
-        language = db[k_ch]['audio']['lang']
+        language = DB[k_ch]['audio']['lang']
     else:
-        language = db[k_ep]['audio']['lang']
+        language = DB[k_ep]['audio']['lang']
     lang_str = '' if language == 'fr' else f"_{language}"
 
     for k_ep_or_g in [k_ep, 'g_debut', 'g_fin']:
@@ -145,7 +145,7 @@ def generate_video_concat_file(
         # Open concatenation file
         concat_fp = str(
             Path(
-                db[k_ep_or_g]['cache_path'],
+                DB[k_ep_or_g]['cache_path'],
                 "concat",
                 f"{suffix}{lang_str}.txt"
             )
@@ -155,9 +155,9 @@ def generate_video_concat_file(
 
         if k_ep_or_g in ('g_debut', 'g_fin'):
             print(f"  chapter: {k_ep_or_g}")
-            ch_video: ChapterVideo = db[k_ep_or_g]['video']
+            ch_video: ChapterVideo = DB[k_ep_or_g]['video']
             concat_file.write(f"file \'{ch_video['task'].video_file}\' \n")
-            audio = db[k_ep_or_g]['audio']
+            audio = DB[k_ep_or_g]['audio']
             # if 'silence' in audio and audio['silence'] > 0:
             #     silence_fp: str = str(
             #         Path(db[k_ep_or_g]['cache_path']) /
@@ -180,11 +180,11 @@ def generate_video_concat_file(
                 if chapter != '' and k_ch != chapter:
                     continue
 
-                ch_audio: ChapterVideo = db[k_ep]['audio'][k_ch]
+                ch_audio: ChapterVideo = DB[k_ep]['audio'][k_ch]
                 if not ch_audio['duration']:
                     continue
 
-                ch_video: ChapterVideo = db[k_ep]['video']['target'][k_ch]
+                ch_video: ChapterVideo = DB[k_ep]['video']['target'][k_ch]
                 if len(ch_video['scenes']) > 1:
                     concat_file.write(f"file \'{ch_video['task'].video_file}\' \n")
                 else:

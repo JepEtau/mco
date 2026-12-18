@@ -3,14 +3,14 @@ from pathlib import Path
 from pprint import pprint
 
 from utils.mco_utils import run_simple_command
-from utils.mco_path import makedirs
+from utils.path_utils import makedirs
 from utils.mco_types import Scene, ChapterVideo
 from utils.media import vcodec_to_extension
 from utils.logger import main_logger
 from utils.p_print import *
 from utils.tools import ffmpeg_exe
 from parsers import (
-    db,
+    DB,
     ep_key,
     ProcessingTask,
     VideoSettings,
@@ -49,7 +49,7 @@ def concat_scenes(
         prefix = f"{k_ep}_{k_ch}"
         k_ep_or_g = k_ep
 
-    language = db[k_ep_or_g]['audio']['lang']
+    language = DB[k_ep_or_g]['audio']['lang']
     lang_str = '' if language == 'fr' else f"_{language}"
 
     # Folder used to store concat file
@@ -57,7 +57,7 @@ def concat_scenes(
 
     # Last task is the suffix
     task: ProcessingTask = ch_video['task']
-    cache_directory: str = db[k_ep_or_g]['cache_path']
+    cache_directory: str = DB[k_ep_or_g]['cache_path']
     suffix = '' if task in ('', 'final') else f"_{task.name}"
     concat_fp: str = ''
 

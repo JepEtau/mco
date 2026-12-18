@@ -8,7 +8,7 @@ from warnings import warn
 from tools._utils.p_print import yellow
 from utils.mco_types import ChapterVideo, Scene
 from scene.src_scene import SrcScenes
-from .db import db
+from .db import DB
 from ._keys import (
     ep_key, all_chapter_keys, main_chapter_keys, ep_key, Chapter
 )
@@ -43,7 +43,7 @@ def parse_scenes(
 ) -> None:
     """Parse original scenes
     """
-    in_scenes: list[Scene] = db[k_ep]['video'][k_ed][k_ch]['scenes']
+    in_scenes: list[Scene] = DB[k_ep]['video'][k_ed][k_ch]['scenes']
 
     for k_option in config.options(k_section):
         value_str: str = config.get(k_section, k_option).replace(" ", "")
@@ -132,7 +132,7 @@ def consolidate_in_scenes(k_ed: str, k_ep: str, k_ch: Chapter) -> None:
     """This procedure is used to consolidate the parsed scenes
     It updates the total duration (in frames of the video for a chapter
     """
-    in_ch_video: ChapterVideo = db[k_ep]['video'][k_ed][k_ch]
+    in_ch_video: ChapterVideo = DB[k_ep]['video'][k_ed][k_ch]
 
     # Create a single scene if no scene defined by the configuration file
     if 'scenes' not in in_ch_video:
@@ -447,10 +447,10 @@ def get_scene_from_frame_no(
     k_ep: str,
     k_ch: str
 ) -> Scene | None:
-    if 'scenes'not in db[k_ep]['video'][k_ed][k_ch]:
+    if 'scenes'not in DB[k_ep]['video'][k_ed][k_ch]:
         return None
 
-    scenes: list[Scene] = db[k_ep]['video'][k_ed][k_ch]['scenes']
+    scenes: list[Scene] = DB[k_ep]['video'][k_ed][k_ch]['scenes']
     for scene in scenes:
         if scene is None:
             continue

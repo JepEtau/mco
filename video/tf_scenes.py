@@ -18,7 +18,7 @@ from utils.tools import ffmpeg_exe
 from utils.p_print import *
 from utils.path_utils import absolute_path, path_split
 from parsers import (
-    db,
+    DB,
     Chapter,
     all_chapter_keys,
     ep_key,

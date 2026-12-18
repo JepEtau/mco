@@ -36,9 +36,10 @@ def main():
     ep_no: int = arguments.episode
     k_ch: Chapter = arguments.chapter
     if ep_no == 0 and k_ch == '':
-        sys.exit("Error: at least an episode or a chapter shall be specified")
-
+        parser.print_help()
+        sys.exit(red("Error: at least an episode or a chapter shall be specified"))
     if ep_no < 0 or ep_no > 39:
+        parser.print_help()
         sys.exit(red("Episode must be between 1 and 39"))
 
     if k_ch in ('g_debut', 'g_fin'):
@@ -47,6 +48,7 @@ def main():
         print(f"Episode: {ep_no}")
     if k_ch != '':
         print("Chapter: %s" % (k_ch))
+
     print(f"Language: {arguments.lang}")
     print("Tasks:")
     print("\t- parse database")
@@ -76,17 +78,19 @@ def main():
         debug=arguments.debug,
     )
 
-
-    if arguments.chapter in ('g_debut', 'g_fin') and scene_no == -1:
+    k_ch = arguments.chapter
+    # Generate the opening/closing chapters
+    if k_ch in ('g_debut', 'g_fin') and scene_no == -1:
         combine_av_tracks(
             k_ep=k_ep,
-            k_ch=arguments.chapter,
+            k_ch=k_ch,
             task=task_name,
             force=True,
             simulation=arguments.simulate
         )
 
-    if arguments.chapter == '':
+    # Full generation if no chapter specified
+    if not k_ch:
         for k in ('g_debut', 'g_fin'):
             combine_av_tracks(
                 k_ep='',

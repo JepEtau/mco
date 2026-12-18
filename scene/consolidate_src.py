@@ -15,14 +15,14 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from utils.mco_types import Scene
 from parsers import (
-    db,
+    DB,
     Filter,
     TASK_NAMES,
     ProcessingTask,
     VideoSettings,
     TaskName,
     scene_no_str,
-    directories,
+    DIRECTORIES,
     task_video_settings,
 )
 from denc import (
@@ -89,16 +89,16 @@ def consolidate_src_scene(
 
     # Inputs
     scene['cache'] = get_scene_cache_dir(scene)
-    scene['inputs'] = deepcopy(db[k_ep]['video'][k_ed][k_ch]['inputs'])
+    scene['inputs'] = deepcopy(DB[k_ep]['video'][k_ed][k_ch]['inputs'])
     scene_inputs: Inputs = scene['inputs']
-    scene_inputs.progressive().cache = directories.cache.progressive
+    scene_inputs.progressive().cache = DIRECTORIES.cache.progressive
 
     # Set the progressive filepath
     basename: str = scene_inputs.interlaced.filepath.stem
     vsettings: VideoSettings = task_video_settings['deinterlace']
     ext: str = vcodec_to_extension[vsettings.codec]
     filename: str = f"{basename}_{deint_hashcode}{ext}"
-    progressive_fp: Path = directories.cache.progressive / filename
+    progressive_fp: Path = DIRECTORIES.cache.progressive / filename
     scene_inputs.progressive().filepath = progressive_fp
 
     # Input video filepath
@@ -124,7 +124,7 @@ def consolidate_src_scene(
     # Output video filename
     cache_path: Path
     if k_ch in ('g_debut', 'g_fin'):
-        cache_path = db[k_ch]['cache_path']
+        cache_path = DB[k_ch]['cache_path']
     else:
         cache_path = get_scene_cache_dir(scene, compare=compare)
 

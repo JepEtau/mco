@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     from backend.common_controller import CommonController
 from backend._types import AppType
 from parsers import (
-    db,
+    DB,
     get_frame_rate,
 )
 

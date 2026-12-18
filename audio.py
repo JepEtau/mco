@@ -10,7 +10,7 @@ from audio import (
 )
 from hytils import lightgreen, orange, red
 from parsers import (
-    db,
+    DB,
     ep_key,
     logger,
     parse_database,
@@ -51,9 +51,10 @@ def main():
     episode: int = arguments.episode
     chapter: str = arguments.chapter
     if episode == 0 and chapter == '':
-        sys.exit("Error: at least an episode or a chapter shall be specified")
-
+        parser.print_help()
+        sys.exit(red("Error: at least an episode or a chapter shall be specified"))
     if episode < 0 or episode > 39:
+        parser.print_help()
         sys.exit(red("Episode must be between 1 and 39"))
 
     if chapter in ('g_debut', 'g_fin'):
@@ -88,19 +89,19 @@ def main():
     if chapter in credit_chapter_keys():
         if process == 'extract':
             extract_audio_track(
-                db,
+                DB,
                 chapter=chapter,
                 edition=edition,
                 force=arguments.force
             )
 
         elif process == 'generate' and chapter in ('g_debut', 'g_fin'):
-            if edition != db[chapter]['audio']['src']['k_ed']:
+            if edition != DB[chapter]['audio']['src']['k_ed']:
                 print(orange(
-                    f"[I] use edition: \'{db[chapter]['audio']['src']['k_ed']}\'")
+                    f"[I] use edition: \'{DB[chapter]['audio']['src']['k_ed']}\'")
                 )
             generate_audio_track(
-                db,
+                DB,
                 chapter=chapter,
                 force=arguments.force
             )

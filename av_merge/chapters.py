@@ -1,13 +1,14 @@
 from pathlib import Path
 from hytils import lightcyan, lightgreen
 from parsers import (
-    db,
+    DB,
     ep_key,
     TaskName,
-    get_frame_rate
+    get_frame_rate,
+    DIRECTORIES,
 )
 from utils.mco_utils import run_simple_command
-from utils.time_conversions import frame_to_sexagesimal, ms_to_frame
+from denc import frame_to_sexagesimal, ms_to_frame
 from utils.tools import mkvmerge_exe
 from utils.logger import main_logger
 
@@ -40,14 +41,14 @@ def add_chapters(
     fps = get_frame_rate()
 
     # Add chapters to the video file
-    language = db[k_ep]['audio']['lang']
-    lang_str = '' if language == 'fr' or task=='final' else f"_{language}"
-    suffix = '' if task == '' or task == 'final' else f"_{task}"
+    language = DB[k_ep]['audio']['lang']
+    lang_str = "" if language == 'fr' or task=='final' else f"_{language}"
+    suffix = "" if not task or task == 'final' else f"_{task}"
 
-    cache_directory: Path = db[k_ep]['cache_path']
+    cache_directory: Path = DB[k_ep]['cache_path']
     input_filepath = cache_directory / f"{k_ep}_no_chapters{suffix}{lang_str}.mkv"
 
-    output_directory: Path = db['common']['directories']['outputs']
+    output_directory: Path = DIRECTORIES.outputs
     output_directory.mkdir(parents=True, exist_ok=True)
     final_filepath = output_directory / f"{k_ep}{suffix}{lang_str}.mkv"
 
@@ -55,11 +56,7 @@ def add_chapters(
     print(f"\tFinal file: {final_filepath}")
 
     # Create file for chapters
-    chapters_filepath = Path(
-            cache_directory,
-            "concat",
-            f"{k_ep}_chapters{lang_str}.txt"
-    )
+    chapters_filepath = cache_directory / "concat" / f"{k_ep}_chapters{lang_str}.txt"
     chapters_file = open(chapters_filepath, "w")
 
     index: str = 0
@@ -67,16 +64,16 @@ def add_chapters(
 
     chapters_file.write(f"CHAPTER0{index}=00:00:00.000\n")
     chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][0]}\n")
-    count += db['g_debut']['audio']['count']
+    count += DB['g_debut']['audio']['count']
 
     k_ch = 'prec'
-    if db[k_ep]['audio'][k_ch]['duration'] > 0:
+    if DB[k_ep]['audio'][k_ch]['duration'] > 0:
         index += 1
         chapters_file.write(f"CHAPTER0{index}={frame_to_sexagesimal(count, fps)}0\n")
         chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][1]}\n")
 
-        video_count = db[k_ep]['video']['target'][k_ch]['avsync']
-        video_count += db[k_ep]['video']['target'][k_ch]['count']
+        video_count = DB[k_ep]['video']['target'][k_ch]['avsync']
+        video_count += DB[k_ep]['video']['target'][k_ch]['count']
         # video_count += ms_to_frame(db['g_debut']['audio'][chapter]['silence'], fps)
         count += video_count
 
@@ -85,22 +82,22 @@ def add_chapters(
     index += 1
     chapters_file.write(f"CHAPTER0{index}={frame_to_sexagesimal(count, fps)}0\n")
     chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][2]}\n")
-    video_count = db[k_ep]['video']['target'][k_ch]['avsync']
-    video_count += db[k_ep]['video']['target'][k_ch]['count']
-    video_count += ms_to_frame(db[k_ep]['audio'][k_ch]['silence'], fps)
+    video_count = DB[k_ep]['video']['target'][k_ch]['avsync']
+    video_count += DB[k_ep]['video']['target'][k_ch]['count']
+    video_count += ms_to_frame(DB[k_ep]['audio'][k_ch]['silence'], fps)
     count += video_count
 
     k_ch = 'asuivre'
     # print(f"{chapter}: {count}")
-    if db[k_ep]['audio'][k_ch]['duration'] > 0:
+    if DB[k_ep]['audio'][k_ch]['duration'] > 0:
         index += 1
         chapters_file.write(f"CHAPTER0{index}={frame_to_sexagesimal(count, fps)}0\n")
         chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][3]}\n")
 
-        audio_duration = db[k_ep]['audio']['g_'+k_ch]['avsync']
-        audio_duration += db[k_ep]['audio']['g_'+k_ch]['duration']
-        audio_duration += db[k_ep]['audio'][k_ch]['duration']
-        audio_duration += db[k_ep]['audio'][k_ch]['silence']
+        audio_duration = DB[k_ep]['audio']['g_'+k_ch]['avsync']
+        audio_duration += DB[k_ep]['audio']['g_'+k_ch]['duration']
+        audio_duration += DB[k_ep]['audio'][k_ch]['duration']
+        audio_duration += DB[k_ep]['audio'][k_ch]['silence']
         count += ms_to_frame(audio_duration, fps)
 
     k_ch = 'doc'
@@ -109,10 +106,10 @@ def add_chapters(
     chapters_file.write(f"CHAPTER0{index}={frame_to_sexagesimal(count, fps)}0\n")
     chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][4]}\n")
 
-    audio_duration = db[k_ep]['audio']['g_'+k_ch]['avsync']
-    audio_duration += db[k_ep]['audio']['g_'+k_ch]['duration']
-    audio_duration += db[k_ep]['audio'][k_ch]['duration']
-    audio_duration += db[k_ep]['audio'][k_ch]['silence']
+    audio_duration = DB[k_ep]['audio']['g_'+k_ch]['avsync']
+    audio_duration += DB[k_ep]['audio']['g_'+k_ch]['duration']
+    audio_duration += DB[k_ep]['audio'][k_ch]['duration']
+    audio_duration += DB[k_ep]['audio'][k_ch]['silence']
     count += ms_to_frame(audio_duration, fps)
 
     index += 1

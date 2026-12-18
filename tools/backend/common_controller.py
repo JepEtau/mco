@@ -17,7 +17,7 @@ from parsers import (
     parse_database,
     all_chapter_keys,
     ep_key,
-    db,
+    DB,
     TaskName
 )
 
@@ -199,9 +199,9 @@ class CommonController(QObject, metaclass=QMeta):
 
         # Get video db
         if selection.k_ch in ('g_debut', 'g_fin'):
-            db_video = db[selection.k_ch]['video']
+            db_video = DB[selection.k_ch]['video']
         else:
-            db_video = db[selection.k_ep]['video']['target'][selection.k_ch]
+            db_video = DB[selection.k_ep]['video']['target'][selection.k_ch]
 
         self.scenes = db_video['scenes']
 

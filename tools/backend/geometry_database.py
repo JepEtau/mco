@@ -31,7 +31,7 @@ from parsers import (
     Chapter,
     credit_chapter_keys,
     non_credit_chapter_keys,
-    db,
+    DB,
     SceneGeometry,
 )
 
@@ -83,9 +83,9 @@ class GeometryDatabase:
         ch_video: ChapterVideo
         k_ch_key: str = self._chapter_key(scenes[0])
         if k_ch in ('g_debut', 'g_fin'):
-            ch_video = db[k_ch]['video']
+            ch_video = DB[k_ch]['video']
         else:
-            ch_video = db[k_ep]['video']['target'][k_ch]
+            ch_video = DB[k_ep]['video']['target'][k_ch]
         print(f"initialize geometry database: {k_ep}:{k_ch} (k_ch_key: {k_ch_key})")
         if 'geometry' not in ch_video:
             ch_video['geometry'] = ChapterGeometry()
@@ -292,7 +292,7 @@ class GeometryDatabase:
 
         # Chapter: use destination episode
         ch_geometry_fp = str(
-            Path(db['common']['directories']['config']) / k_ep / f"{k_ep}_geometry.ini"
+            Path(DIRECTORIES.config']) / k_ep / f"{k_ep}_geometry.ini"
         )
         if k_ch not in ('g_asuivre', 'g_doc'):
             if Path(ch_geometry_fp).exists():
@@ -321,12 +321,12 @@ class GeometryDatabase:
             pprint(scene)
             _k_ep = scene['src'].primary_scene()['k_ed_ep_ch_no'][1]
             ch_geometry_fp = str(
-                Path(db['common']['directories']['config']) / _k_ep / f"{_k_ep}_geometry.ini"
+                Path(DIRECTORIES.config']) / _k_ep / f"{_k_ep}_geometry.ini"
             )
 
 
         scene_geometry_fp = str(
-            Path(db['common']['directories']['config']) / k / f"{k}_geometry.ini"
+            Path(DIRECTORIES.config']) / k / f"{k}_geometry.ini"
         )
 
         print(scene_geometry_fp)

@@ -3,13 +3,13 @@ import gc
 import logging
 import signal
 import sys
+from hytils import red
 from parsers import (
     parse_database,
     Chapter,
     ep_key,
 )
 from parsers.episode import parse_episode
-from tools._utils.p_print import red
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
 from video.extract_scenes import extract_scenes
@@ -45,9 +45,10 @@ def main():
     episode: int = arguments.episode
     chapter: Chapter = arguments.chapter
     if episode == 0 and chapter == '':
+        parser.print_help()
         sys.exit("Error: at least an episode or a chapter shall be specified")
-
     if not (episode > 0 or episode <= 39 or episode == 99):
+        parser.print_help()
         sys.exit(red("Episode must be between 1 and 39"))
 
     elif episode != 0 and chapter == '':

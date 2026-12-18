@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import cv2
 import numpy as np
 from PIL import Image
-from utils.np_dtypes import np_to_float32
+from denc import np_to_float32
 
 
 LibavResizeAlgorithm: dict = {
@@ -27,7 +27,7 @@ PillowResizeAlgorithm: dict = {
     'box': Image.Resampling.BOX,
     'hamming': Image.Resampling.HAMMING,
     'bicubic': Image.Resampling.BICUBIC,
-    # out of range with lanczose: either clamp values or don't use
+    # out of range with lanczos: either clamp values or don't use
     # 'lanczos': Image.Resampling.LANCZOS,
 }
 
@@ -59,19 +59,6 @@ def cv2_resize(
     return img.astype(in_dtype)
 
 
-def pillow_resize_channel(
-    channel: np.ndarray,
-    out_w: int,
-    out_h: int,
-    interpolation: Image.Resampling
-) -> np.ndarray:
-    return np.asarray(
-        Image.fromarray(channel, 'F').resize(
-            (out_w, out_h),
-            resample=interpolation,
-        )
-    )
-
 
 def pillow_resize(
     img: np.ndarray,
@@ -79,37 +66,15 @@ def pillow_resize(
     out_h: int,
     interpolation: Image.Resampling
 ) -> np.ndarray:
-    if False:
-        pimg = Image.fromarray(np_to_uint8(img))
-        pimg = pimg.resize(
-            (out_w, out_h),
-            resample=interpolation,
-        )
-        return np_to_float32(np.asarray(pimg))
-    elif True:
-        o_ch = [
-            np.asarray(
-                Image.fromarray(c, 'F').resize(
-                    (out_w, out_h),
-                    resample=interpolation,
-                )
+    o_ch = [
+        np.asarray(
+            Image.fromarray(c, 'F').resize(
+                (out_w, out_h),
+                resample=interpolation,
             )
-            for c in cv2.split(img)
-        ]
-        return np_to_float32(cv2.merge(o_ch))
-    else:
-        o_ch = [None, None, None]
-        with ThreadPoolExecutor(max_workers=3) as executor:
-            for cno, channel in executor.map(
-                lambda args: pillow_resize_channel(
-                    *args,
-                    out_w,
-                    out_h,
-                    interpolation
-                ),
-                [(i, c) for i, c in enumerate(cv2.split(img))]
-            ):
-                o_ch[cno] = channel
-        return np_to_float32(cv2.merge(o_ch))
-
+        )
+        for c in cv2.split(img)
+    ]
+    resized = np_to_float32(cv2.merge(o_ch))
+    return np.clip(resized, 0, 1, out=resized)
 

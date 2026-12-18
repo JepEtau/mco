@@ -182,7 +182,7 @@ class DecoderThread(BaseThread):
 
                 # Frame replacement
                 src_f_replace = in_scene['replace']
-                frame_cache: FrameCache = FrameCache(verbose=False)
+                frame_cache: FrameCache = FrameCache(debug=False)
                 frame_cache.set_replaced_frames(src_f_replace)
 
                 # Replace a segment by a loop

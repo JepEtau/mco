@@ -3,7 +3,7 @@ import sys
 import time
 from hytils import lightcyan, purple, red
 from parsers import (
-    db,
+    DB,
     TaskName,
     calc_hash,
     ep_key,
@@ -33,13 +33,13 @@ def consolidate_target(
 
         ch_video: ChapterVideo
         if k_ch in ('g_debut', 'g_fin'):
-            ch_video = db[k_ch]['video']
+            ch_video = DB[k_ch]['video']
 
         elif k_ep == 'ep00':
             sys.exit(red("Missing episode no."))
 
         else:
-            ch_video = db[k_ep]['video']['target'][k_ch]
+            ch_video = DB[k_ep]['video']['target'][k_ch]
 
         # Do not generate clip for unused chapters
         if ch_video['count'] <= 0:

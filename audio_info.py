@@ -6,7 +6,7 @@ from hytils import lightcyan, red
 from parsers import (
     parse_database,
     logger,
-    db,
+    DB,
     Chapter,
     ep_key,
     get_frame_rate,
@@ -53,7 +53,7 @@ def main():
         )
 
         # prec
-        ch_audio: ChapterAudio = db[k_ep]['audio']['prec']
+        ch_audio: ChapterAudio = DB[k_ep]['audio']['prec']
         if 'count' in ch_audio and ch_audio['count'] != 0:
             prec[k_ep] = {
                 'avsync': ch_audio['avsync'],
@@ -66,7 +66,7 @@ def main():
                 raise ValueError(red(f"Error: {k_ep}: avsync!=0 ({ch_audio['avsync']})"))
 
         # A suivre
-        ch_audio: ChapterAudio = db[k_ep]['audio']['asuivre']
+        ch_audio: ChapterAudio = DB[k_ep]['audio']['asuivre']
         if 'count' in ch_audio and ch_audio['count'] != 0:
             asuivre[k_ep] = {
                 'avsync': ch_audio['avsync'],
@@ -80,7 +80,7 @@ def main():
 
 
         # A suivre
-        ch_audio: ChapterAudio = db[k_ep]['audio']['g_doc']
+        ch_audio: ChapterAudio = DB[k_ep]['audio']['g_doc']
         if 'count' in ch_audio and ch_audio['count'] != 0:
             g_doc[k_ep] = {
                 'avsync': ch_audio['avsync'],

@@ -37,7 +37,7 @@ from utils.mco_utils import (
     calculate_scene_frame_count,
 )
 from parsers import (
-    db,
+    DB,
     Chapter,
     all_chapter_keys,
     ep_key,
@@ -92,7 +92,7 @@ def upscale_scenes(
 
     print(f"upscale_scenes: {edition}:{episode}:{single_chapter}")
     if single_chapter in ('g_doc'):
-        pprint(db['ep01']['video']['target'].keys())
+        pprint(DB['ep01']['video']['target'].keys())
     # print(k_ep)
     # raise
 
@@ -107,13 +107,13 @@ def upscale_scenes(
 
         ch_video: ChapterVideo
         if k_ch in ('g_debut', 'g_fin'):
-            ch_video = db[k_ch]['video']
+            ch_video = DB[k_ch]['video']
 
         elif k_ep == 'ep00':
             sys.exit(red("Missing episode no."))
 
         else:
-            ch_video = db[k_ep]['video']['target'][k_ch]
+            ch_video = DB[k_ep]['video']['target'][k_ch]
 
         # Do not generate clip for unused chapters
         if ch_video['count'] <= 0:
@@ -198,9 +198,9 @@ def upscale_scenes(
         hashcode: str = calc_hash(hashes_str[:-1])
         basename: str = f"{k_ep}_{k_ch}_{task_name}_{hashcode}"
         cache_path = (
-            db[k_ch]['cache_path']
+            DB[k_ch]['cache_path']
             if k_ch in ('g_debut', 'g_fin')
-            else db[k_ep]['cache_path']
+            else DB[k_ep]['cache_path']
         )
 
         ch_vsettings: VideoSettings = task_video_settings[task_name]

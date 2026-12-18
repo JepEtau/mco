@@ -11,7 +11,7 @@ import time
 from typing import OrderedDict
 from hytils import cyan, lightcyan, lightgreen, red, yellow
 from parsers import (
-    db,
+    DB,
     logger as parse_logger,
     ep_key,
     parse_database,
@@ -183,7 +183,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
     )
 
     main_edition: str = (
-        db['ep01']['video']['target']['episode']['default_src']['k_ed']
+        DB['ep01']['video']['target']['episode']['default_src']['k_ed']
     )
     editions: list[str] = []
     [
@@ -214,7 +214,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
 
         for k_ep in dependencies[k_ed]:
             for k_c in all_chapter_keys():
-                input: Inputs = db[k_ep]['video'][k_ed][k_c]['inputs']
+                input: Inputs = DB[k_ep]['video'][k_ed][k_c]['inputs']
                 fp: Path = input.interlaced.filepath
 
                 segment: tuple[int, int] = (
@@ -235,7 +235,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
         print(cyan("Dependencies"))
         pprint(in_videos)
 
-    vsettings: VideoSettings = db['vsettings']['deinterlace']
+    vsettings: VideoSettings = DB['vsettings']['deinterlace']
 
     for in_video, value in in_videos.items():
         ed, ep = value['ed_ep']
@@ -279,7 +279,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             print(f"\tc_order: {d_c_order}")
             print(f"\tsize: {d_size}")
 
-        db_directories: dict[str, str] = db['common']['directories']
+        db_directories: dict[str, str] = DB['common']['directories']
 
 
         # QTGMC or FFmpeg

@@ -17,8 +17,8 @@ from utils.media import (
 )
 from parsers import (
     VideoSettings,
-    db,
-    directories,
+    DB,
+    DIRECTORIES,
     task_to_dirname,
     TaskName,
     TASK_NAMES,
@@ -26,40 +26,6 @@ from parsers import (
     scene_no_str,
 )
 from .logger import main_logger
-
-
-
-
-def ffmpeg_metadata(scene: Scene) -> list[str]:
-    """Returns a list of params to be added to the FFmpeg
-    command line"""
-    has_effects: bool = (
-        'effects' in scene.keys()
-        and scene['effects'].has_effects()
-    )
-    vsettings: VideoSettings = scene['task'].video_settings
-
-    metadata: list[str] = []
-    if vsettings.codec == VideoCodec.DNXHR:
-        metadata.extend(["-map_metadata", "-1"])
-        if len(vsettings.metadata.keys()):
-            for k, v in vsettings.metadata.items():
-                if not k.startswith("comment_"):
-                    k = f"comment_{k}"
-                metadata.extend(["-metadata", f"{k}={v}"])
-
-    else:
-        if not has_effects:
-            metadata.extend(["-map_metadata", "-1"])
-
-        if len(vsettings.metadata.keys()):
-            metadata.extend(["-movflags", "use_metadata_tags"])
-            for k, v in vsettings.metadata.items():
-                if k.startswith("comment_"):
-                    k = k.replace("comment_", "")
-                metadata.extend(["-metadata:s:v:0", f"{k}={v}"])
-    return metadata
-
 
 
 def scene_id_str(scene: Scene) -> str:
@@ -205,18 +171,18 @@ def get_target_audio(scene: Scene):
     k_ep = scene['dst']['k_ep']
     k_ch = scene['dst']['k_ch']
     if k_ch in ('g_debut', 'g_fin'):
-        return db[k_ch]['audio']
+        return DB[k_ch]['audio']
     else:
-        return db[k_ep]['audio'][k_ch]
+        return DB[k_ep]['audio'][k_ch]
 
 
 def get_target_video(scene: Scene) -> ChapterVideo:
     k_ep = scene['dst']['k_ep']
     k_ch = scene['dst']['k_ch']
     if k_ch in ('g_debut', 'g_fin'):
-        return db[k_ch]['video']
+        return DB[k_ch]['video']
     else:
-        return db[k_ep]['video']['target'][k_ch]
+        return DB[k_ep]['video']['target'][k_ch]
 
 
 def is_first_scene(scene: Scene) -> bool:
@@ -306,9 +272,9 @@ def nested_dict_set(d: dict, o: object, *keys) -> None:
 def get_scene_cache_dir(scene: Scene, compare: bool = False) -> Path:
     task_name: TaskName = scene['task'].name
     cache_dir = (
-        directories.cache.root
+        DIRECTORIES.cache.root
         if 'dst' not in scene or scene['dst']['k_ch'] != 'doc'
-        else directories.cache.doc
+        else DIRECTORIES.cache.doc
     )
     k_ch_dst: str = scene['dst']['k_ch'] if 'dst' in scene else scene['k_ch']
 
@@ -407,7 +373,7 @@ def get_dirname(scene: Scene, out: bool = False) -> tuple[str, str]:
 def get_out_directory(scene: Scene) -> Path:
     task_name: TaskName = scene['task'].name
     dirname: str = task_to_dirname[task_name]
-    cache_dir: Path = db['common']['directories']['cache']
+    cache_dir: Path = DIRECTORIES.cache
     s_no_str = scene_no_str(scene)
 
     if (

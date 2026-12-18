@@ -37,7 +37,8 @@ def main():
     episode: int = arguments.episode
     chapter: str = arguments.chapter
     if episode == 0 and chapter == '':
-        sys.exit("Error: at least an episode or a chapter shall be specified")
+        parser.print_help()
+        sys.exit(red("Error: at least an episode or a chapter shall be specified"))
 
     if episode < 0 or episode > 39:
         sys.exit(red("Episode must be between 1 and 39"))

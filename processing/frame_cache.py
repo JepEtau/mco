@@ -7,51 +7,55 @@ from hytils import darkgrey, yellow
 
 
 class FrameCache(UserDict):
-    def __init__(self, verbose: bool = False):
+    def __init__(self, debug: bool = False):
         super().__init__()
-        self.occurences: Counter = Counter()
+        self.occurrences: Counter = Counter()
         self.cached: Counter = Counter()
         self.exceptions: set = set()
-        self.verbose: bool = verbose
-        self.replacements: dict[int, int] = []
+        self.debug: bool = debug
+        self.replacements: dict[int, int] = {}
         self.segments: list[tuple[int, int, int]] = []
 
 
     def __getitem__(self, key: Any) -> Any:
-        if self.verbose:
+        if self.debug:
             print(darkgrey(f"ImageCache: GET {key}"))
+
         if key not in self.data:
             return None
+
         item = super().__getitem__(key)
         if item is not None:
             self.cached[key] -= 1
-            if self.verbose:
+            if self.debug:
                 print(darkgrey(f"  try removing {key}: {self.cached[key]}"))
+
             if self.cached[key] <= 0:
                 del self.cached[key]
                 del self.data[key]
-                if self.verbose:
+                if self.debug:
                     print("  Delete item from cache")
 
-        elif self.verbose:
+        elif self.debug:
             print(darkgrey(f"  ImageCache: not in cache"))
+
         return item
 
 
     def __setitem__(self, key: Any, item: Any) -> None:
-        if self.verbose:
+        if self.debug:
             print(darkgrey(f"  ImageCache: Add {key}"))
         if key in self.exceptions:
-            if self.verbose:
+            if self.debug:
                 print("  not cacheable, discard")
             return
         if key not in self.cached:
-            self.cached[key] = self.occurences[key] + 1
-            if self.verbose:
+            self.cached[key] = self.occurrences[key] + 1
+            if self.debug:
                 print(darkgrey(f"  set cached item of {key} to {self.cached[key]}"))
         else:
             self.cached[key] += 1
-            if self.verbose:
+            if self.debug:
                 print(darkgrey(f"  add cached item of {key} -> {self.cached[key]}"))
         return super().__setitem__(key, item)
 
@@ -59,12 +63,8 @@ class FrameCache(UserDict):
     def _set_exceptions(self) -> None:
         """Do not cache the frames that will be replaced. save the keys
         """
-        exceptions: set[int] | list[int] = list(self.replacements.keys())
-        if isinstance(exceptions, set):
-            self.exceptions = exceptions
-        else:
-            self.exceptions = set(exceptions)
-        if self.verbose:
+        self.exceptions = set(self.replacements.keys())
+        if self.debug:
             print(yellow("set exceptions"))
             pprint(self.exceptions)
 
@@ -73,26 +73,26 @@ class FrameCache(UserDict):
         """Save a counter of times a frame will be retrieved
         """
         self.replacements = replacements
-        self.occurences: Counter = Counter(replacements.values())
-        if self.verbose:
-            print(yellow("set occurences"))
-            pprint(self.occurences)
+        self.occurrences: Counter = Counter(replacements.values())
+        if self.debug:
+            print(yellow("set occurrences"))
+            pprint(self.occurrences)
         self._set_exceptions()
 
 
     def add(self, key: Any, item: Any, set_occurence: bool = True) -> None:
         """Add an item to the cache.
-            if set_occurence is False, the nb of occurences
+            if set_occurence is False, the nb of occurrences
             is not modified.
-            This boolen is used by the ReplaceNode to not count
+            This boolean is used by the ReplaceNode to not count
             an additionnal occurence if an item is put in cache while
             used
         """
-        # if key not in self.occurences:
+        # if key not in self.occurrences:
         #     return
         self.__setitem__(key, item)
         # if not set_occurence:
-        #     self.occurences[key] -= 1
+        #     self.occurrences[key] -= 1
 
 
     def add_loop_segment(self, segment: tuple[int, int, int]) -> None:

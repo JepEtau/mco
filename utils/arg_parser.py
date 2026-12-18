@@ -128,7 +128,7 @@ def common_argument_parser(
             choices=['en', 'fr'],
             required=False,
             default='fr',
-            help="Choose language"
+            help="Choose a language"
         )
 
 

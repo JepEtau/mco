@@ -19,7 +19,7 @@ from utils.logger import main_logger
 from utils.tools import avs_dir, nnedi3_weights
 from parsers import (
     calc_hash,
-    directories
+    DIRECTORIES
 )
 
 g_deint_algorithms = [
@@ -99,12 +99,12 @@ class QtgmcSettings:
 
 def get_template_script(k_ep: str, k_ed: str) -> str:
     # Find AviSynth+ template. Priorities: edition, episode, global
-    ep_db_dir: Path = directories.config / k_ep
+    ep_db_dir: Path = DIRECTORIES.config / k_ep
     template_script: str = ''
     for script in (
         ep_db_dir / f"{k_ep}_{k_ed}_deint.avs",
         ep_db_dir / f"{k_ep}_deint.avs",
-        directories.config / f"deint.avs"
+        DIRECTORIES.config / f"deint.avs"
     ):
         if script.is_file(follow_symlinks=True):
             template_script = script

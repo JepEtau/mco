@@ -16,7 +16,7 @@ from .helpers import (
     nested_dict_set,
 )
 from .logger import logger
-from .db import db
+from .db import DB
 from .geometry import ChapterGeometry
 
 
@@ -24,7 +24,7 @@ def get_video_chapter_frame_count(k_ep: str, k_ch: Chapter) -> int:
     video_count: str = 0
 
     if k_ch in ('g_debut', 'g_fin'):
-        db_video = db[k_ch]['video']
+        db_video = DB[k_ch]['video']
         scenes: list[Scene] = db_video['scenes']
         if len(scenes) == 1:
             if db_video['count'] != scenes[0]['count']:
@@ -37,7 +37,7 @@ def get_video_chapter_frame_count(k_ep: str, k_ch: Chapter) -> int:
         return video_count
 
     elif k_ch == 'doc':
-        ch_video = db[k_ep]['video']['target'][k_ch]
+        ch_video = DB[k_ep]['video']['target'][k_ch]
         scenes: list[Scene] = ch_video['scenes']
         for s in scenes:
             video_count += s['src'].frame_count()
@@ -67,14 +67,14 @@ def create_ch_target_video(k_ep: str, k_ch: str) -> None:
     )
 
     if k_ch in ('g_debut', 'g_fin'):
-        if k_ch in db:
+        if k_ch in DB:
             raise ValueError(f"{k_ep}:{k_ch} target video already exists")
-        nested_dict_set(db, keys=(k_ch, 'video', 'target'), o=ch_video)
+        nested_dict_set(DB, keys=(k_ch, 'video', 'target'), o=ch_video)
 
     else:
-        if k_ch in db[k_ep]['video']['target']:
+        if k_ch in DB[k_ep]['video']['target']:
             raise ValueError(f"{k_ep}:{k_ch} target video already exists")
-        db[k_ep]['video']['target'][k_ch] = ch_video
+        DB[k_ep]['video']['target'][k_ch] = ch_video
 
 
 
@@ -84,7 +84,7 @@ def parse_video_target(
     config: ConfigParser,
     k_section,
 ) -> None:
-    db_video = db[k_ep]['video']['target']
+    db_video = DB[k_ep]['video']['target']
     fps: float = get_frame_rate()
 
     logger.debug(lightgreen(f"parse_video_target: {k_ep}"))

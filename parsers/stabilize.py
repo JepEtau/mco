@@ -13,7 +13,7 @@ from ._helpers import get_chapter_video
 from ._keys import all_chapter_keys, credit_chapter_keys
 from utils.mco_types import Scene, ChapterVideo
 
-from .directories import directories
+from .directories import DIRECTORIES
 
 
 # This node is used to deshake a scene.
@@ -226,7 +226,7 @@ def parse_stabilize_file(k_ep: str, k_ch: str = '') -> None:
 
     # Open configuration file
     k_ep_or_g: str = k_ch if k_ch in credit_chapter_keys() else k_ep
-    filepath = directories.config / k_ep_or_g / f"{k_ep_or_g}_stabilize.ini"
+    filepath = DIRECTORIES.config / k_ep_or_g / f"{k_ep_or_g}_stabilize.ini"
     if not filepath.exists():
         return
 

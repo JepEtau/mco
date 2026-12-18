@@ -10,7 +10,7 @@ from hytils import green, lightcyan, lightgreen, red, yellow
 from parsers import (
     parse_database,
     logger,
-    db,
+    DB,
     Chapter,
     ep_key,
     get_frame_rate,
@@ -61,15 +61,15 @@ def main():
             avsync_stats=True
         )
 
-        ch_audio: ChapterAudio = db[k_ep]['audio'][k_ch]
-        ch_video: ChapterVideo = db[k_ep]['video']['target'][k_ch]
+        ch_audio: ChapterAudio = DB[k_ep]['audio'][k_ch]
+        ch_video: ChapterVideo = DB[k_ep]['video']['target'][k_ch]
 
         pprint(ch_audio)
 
         k_ed: str = ch_video['default_src']['k_ed']
         if k_ed != 'k':
             raise ValueError(red(f"edition for {k_ep}:{k_ch} is erroneous: {k_ed}"))
-        ch_src_video: ChapterVideo = db[k_ep]['video'][k_ed][k_ch]
+        ch_src_video: ChapterVideo = DB[k_ep]['video'][k_ed][k_ch]
         origin_video_count: int = (
             ch_src_video['scenes'][-1]['start']
             + ch_src_video['scenes'][-1]['count']

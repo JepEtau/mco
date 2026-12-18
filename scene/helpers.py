@@ -4,7 +4,7 @@ import re
 from hytils import lightcyan
 from utils.mco_types import Scene
 from parsers import (
-    db,
+    DB,
     VideoSettings,
     TaskName,
     TASK_NAMES,
@@ -12,7 +12,7 @@ from parsers import (
     scene_no_str,
     parse_target_chapter,
     Chapter,
-    directories,
+    DIRECTORIES,
     task_video_settings,
 )
 from denc import vcodec_to_extension
@@ -94,7 +94,7 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
     suffix = get_upscale_suffix(scene=scene, compare=compare)
 
     # Cache path, in/out files
-    in_cache_doc: Path = directories.cache.doc.parent / k_ch / k_ep
+    in_cache_doc: Path = DIRECTORIES.cache.doc.parent / k_ch / k_ep
     out_cache_doc = in_cache_doc
     in_basename: str = f"{k_ep}_{k_ch}_{s_no_str}__{primary_src_scene['k_ed_ep_ch_no'][0]}"
     out_basename = in_basename
@@ -109,7 +109,7 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
         in_cache_doc = in_cache_doc.parent
         out_cache_doc = in_cache_doc
         if task_name in ('sim_lr', 'final'):
-            out_cache_doc: Path = directories.cache.doc.parent / k_ch
+            out_cache_doc: Path = DIRECTORIES.cache.doc.parent / k_ch
             _k_ed, _k_ep, _k_ch, _no = primary_src_scene['k_ed_ep_ch_no']
             out_basename: str = f"{k_ep}_{k_ch}_{s_no_str}__{_k_ed}"
 
@@ -144,7 +144,7 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
 
     if scene['dst']['k_ch'] == 'g_doc' and task_name == 'final':
         task.video_file = (
-            db['common']['directories']['cache_doc'].parent
+            DIRECTORIES.cache_doc'].parent
             / k_ch / task_name / f"{out_basename}_{suffix}{task_name}{ext}"
         )
 
@@ -184,7 +184,7 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
 
 
     # Cache path, in/out files
-    in_cache_doc: Path = directories.cache.doc.parent / k_ch_dst / k_ep_dst
+    in_cache_doc: Path = DIRECTORIES.cache.doc.parent / k_ch_dst / k_ep_dst
     out_cache_doc = in_cache_doc
     in_basename: str = f"{k_ep_dst}_{k_ch_dst}_{s_no_str}__{primary_src_scene['k_ed_ep_ch_no'][0]}"
     out_basename = in_basename
@@ -200,7 +200,7 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
         in_cache_doc = in_cache_doc.parent
         out_cache_doc = in_cache_doc
         if task_name in ('final', 'sim_lr'):
-            out_cache_doc: Path = directories.cache.doc.parent / k_ch_dst / k_ep_dst
+            out_cache_doc: Path = DIRECTORIES.cache.doc.parent / k_ch_dst / k_ep_dst
             _k_ed, _k_ep, _k_ch, _no = primary_src_scene['k_ed_ep_ch_no']
             out_basename: str = f"{k_ep_dst}_{k_ch_dst}_{s_no_str}__{_k_ed}"
 
@@ -227,7 +227,7 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
         and task_name in ('sim_lr', 'final',)
     ):
         task.video_file = (
-            db['common']['directories']['cache_doc'].parent / k_ch_dst / task_name / f"{out_basename}_{suffix}{task_name}{ext}"
+            DIRECTORIES.cache_doc'].parent / k_ch_dst / task_name / f"{out_basename}_{suffix}{task_name}{ext}"
         )
 
 
@@ -240,16 +240,16 @@ def set_prec_asuivre_filepath_(scene: Scene, compare: bool = False) -> None:
     k_ep: str = scene['dst']['k_ep']
     k_ch: Chapter = scene['dst']['k_ch']
     vsettings = task.video_settings
-    lang = db[k_ep]['audio']['lang']
+    lang = DB[k_ep]['audio']['lang']
 
     in_k_ed, in_k_ep, in_k_ch, in_scene_no = primary_src_scene['k_ed_ep_ch_no']
     s_no_str: str = scene_no_str(scene)
 
     # Input/output cache directory
-    in_cache_path: str = db[in_k_ep]['cache_path']
+    in_cache_path: str = DB[in_k_ep]['cache_path']
     out_cache_path: str = in_cache_path
     if task_name == 'final':
-        out_cache_path: str = db[k_ep]['cache_path']
+        out_cache_path: str = DB[k_ep]['cache_path']
 
     # Get the
     in_s_no_str = s_no_str
@@ -325,7 +325,7 @@ def set_prec_asuivre_filepath_(scene: Scene, compare: bool = False) -> None:
             suffix = "tf_"
 
         # These taks use the same video settings as hr
-        in_vsettings: VideoSettings = db['vsettings']['hr']
+        in_vsettings: VideoSettings = DB['vsettings']['hr']
         in_ext: str = vcodec_to_extension[in_vsettings.codec]
 
         # Input basename/cache

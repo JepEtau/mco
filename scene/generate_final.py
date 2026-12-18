@@ -16,7 +16,7 @@ from processing.detect_inner_rect import calculate_autocrop_values, detect_inner
 from processing.resize_to_4_3 import TransformationValues, resize_to_4_3
 from parsers import (
     ColorSettings,
-    db,
+    DB,
     ProcessingTask,
     SceneGeometry,
     VideoSettings,
@@ -232,10 +232,10 @@ def generate_final_scene(
     k_ch: Chapter = scene['dst']['k_ch']
     if (
         k_ch in ('g_fin',)
-        and db[k_ch]['audio']['lang'] == 'en'
+        and DB[k_ch]['audio']['lang'] == 'en'
     ):
         # Validated on g_fin only
-        overwritten_scenes: dict[int, Scene] = db[k_ch]['video']['overwritten_scenes']
+        overwritten_scenes: dict[int, Scene] = DB[k_ch]['video']['overwritten_scenes']
         if scene['no'] in overwritten_scenes:
             original_scene = overwritten_scenes[scene['no']]
             original_start: int = original_scene['src'].primary_scene().start
@@ -251,9 +251,9 @@ def generate_final_scene(
         k_ep: str = scene['dst']['k_ep']
         if (
             k_ch in ('prec', 'asuivre')
-            or db[k_ep]['audio']['lang'] == 'en'
+            or DB[k_ep]['audio']['lang'] == 'en'
         ):
-            if db[k_ep]['audio']['lang'] == 'en':
+            if DB[k_ep]['audio']['lang'] == 'en':
                 warn(yellow(f"is {scene['no']} overwritten for english language"))
             primary_scene = scene['src'].primary_scene()
             src_seek_start = primary_scene.start - primary_scene.in_scene['start']

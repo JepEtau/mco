@@ -17,8 +17,8 @@ from ._keys import (
     credit_chapter_keys,
     ep_key,
 )
-from .db import db
-from .directories import directories
+from .db import DB
+from .directories import DIRECTORIES
 from .effects import Effects
 
 
@@ -26,23 +26,23 @@ from .effects import Effects
 def parse_credit_target():
     verbose = False
 
-    language = db['common']['settings']['language']
+    language = DB['common']['settings']['language']
 
     for k_chapter_g in credit_chapter_keys():
 
         # Open configuration file
-        filepath: Path = directories.config / k_chapter_g / f"{k_chapter_g}.ini"
+        filepath: Path = DIRECTORIES.config / k_chapter_g / f"{k_chapter_g}.ini"
         if not filepath.exists():
             if verbose:
                 print(f"Warning:{__name__}s.parse_generiques_target: missing file: {filepath}, continue")
             continue
 
         # Initialize structure for this generique
-        db[k_chapter_g] = {
-            'cache_path': directories.cache.root / k_chapter_g,
+        DB[k_chapter_g] = {
+            'cache_path': DIRECTORIES.cache.root / k_chapter_g,
         }
 
-        db[k_chapter_g]['audio'] = ChapterAudio(
+        DB[k_chapter_g]['audio'] = ChapterAudio(
             start=0,
             end=0,
             duration=-1,
@@ -55,10 +55,10 @@ def parse_credit_target():
             src=None,
             lang=language,
         )
-        ch_audio: ChapterAudio = db[k_chapter_g]['audio']
+        ch_audio: ChapterAudio = DB[k_chapter_g]['audio']
 
 
-        db[k_chapter_g]['video'] = ChapterVideo(
+        DB[k_chapter_g]['video'] = ChapterVideo(
             start=0,
             end=0,
             count=-1,
@@ -71,7 +71,7 @@ def parse_credit_target():
             inputs=None,
             default_src=VideoSrc,
         )
-        ch_video: ChapterVideo = db[k_chapter_g]['video']
+        ch_video: ChapterVideo = DB[k_chapter_g]['video']
 
 
         # Parse configuration
@@ -154,14 +154,14 @@ def parse_generiques(k_ed: str, verbose=False):
 
     for k_chapter_g in credit_chapter_keys():
         # Open db file
-        filepath = directories.config / k_chapter_g / f"{k_chapter_g}_{k_ed}.ini"
+        filepath = DIRECTORIES.config / k_chapter_g / f"{k_chapter_g}_{k_ed}.ini"
         if not filepath.exists():
             if verbose:
                 print(f"Warning: {__name__}.parse_generiques: missing file: {filepath}, continue")
             continue
 
         # Get config from edition
-        db_generique = db[k_chapter_g][k_ed]
+        db_generique = DB[k_chapter_g][k_ed]
 
         config = ConfigParser()
         config.read(filepath)
@@ -192,7 +192,7 @@ def parse_generiques(k_ed: str, verbose=False):
                         sys.exit("parse_generiques: to remove?")
                         k_ep = ep_key(value_str)
                         db_generique['video']['ep'] = k_ep
-                        db_generique['video']['input'] = db['editions'][k_ed]['inputs'][k_ep]
+                        db_generique['video']['input'] = DB['editions'][k_ed]['inputs'][k_ep]
 
 
             # Audio
@@ -229,7 +229,7 @@ def get_credits_dependencies(
     # Audio
     if track in ('audio', 'all'):
         try:
-            db_audio = db[k_chapter_g]['audio']
+            db_audio = DB[k_chapter_g]['audio']
             k_ed_src = db_audio['src']['k_ed']
             k_ep_src = db_audio['src']['k_ep']
             if k_ed_src not in dependencies.keys():
@@ -240,7 +240,7 @@ def get_credits_dependencies(
 
     # Video
     if track in ('video', 'all'):
-        chapter_video: ChapterVideo = db[k_chapter_g]['video']
+        chapter_video: ChapterVideo = DB[k_chapter_g]['video']
 
         # Common chapter contains the source
         k_ed_src = chapter_video['default_src']['k_ed']

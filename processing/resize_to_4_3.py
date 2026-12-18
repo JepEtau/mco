@@ -75,7 +75,10 @@ class TransformationValues:
     crop_2: tuple[int, int, int, int] | None
     # 4) pad [left, right]
     borders: tuple[int, int]
+
+    # unused ?
     out_size: tuple[int, int]
+
     # Add borders to indicate that something wrong happened
     err_borders: tuple[int, int, int, int] | None
 
@@ -85,12 +88,17 @@ def dimensions_from_crop(
     in_w: int,
     in_h: int,
     crop: tuple[int, int, int, int]
-) -> tuple[int, int, int, int]:
+) -> tuple[int, int, int, int, int, int]:
     c_t, c_b, c_l, c_r = crop
     c_w = in_w - (c_l + c_r)
     c_h = in_h - (c_t + c_b)
     return c_t, c_b, c_l, c_r, c_w, c_h
 
+
+def split_pad(total: int) -> tuple[int, int]:
+    # Le 1er côté reçoit le pixel en trop (comme int(total/2 + 0.5), total >= 0)
+    first = (total + 1) // 2
+    return first, total - first
 
 
 def calculate_transformation_values(
@@ -98,24 +106,22 @@ def calculate_transformation_values(
     in_h: int,
     out_w: int,
     params: ConvertTo43Params,
-    verbose: bool = False
+    debug: bool = False
 ):
     # Returns the values which will be used when resizing/cropping/padding an image
     out_h = params.final_height
     scene_w = params.scene_width
 
     # (1) Crop
-    c_t, c_b, c_l, c_r, c_w, c_h = dimensions_from_crop(
-        in_w, in_h, params.crop
-    )
-    if verbose:
+    c_t, c_b, c_l, c_r, c_w, c_h = dimensions_from_crop(in_w, in_h, params.crop)
+    if debug:
         print(lightgrey(f"\t-> cropped size ({c_w}, {c_h}). Crop values: [{c_t}, {c_b}, {c_l}, {c_r}]"))
 
     # (2) Resize image: calculate new dimensions
     if scene_w < 0:
         # Calculate target width because we ignore the scene width
-        # This is usefull when "simulating" the process among all scenes from
-        # an episode to calculate the maximum width we will use
+        # This is useful when "simulating" the process among all scenes from
+        # an episode to calculate the maximum width we can use
         # to generate the episode
         fit_to_width = False
         keep_ratio = True
@@ -133,17 +139,17 @@ def calculate_transformation_values(
         # (2a) & (2c)
 
         # Use the scene width to calculate new height, then crop to final height
-        if verbose:
+        if debug:
             print(green(f"\tKeep ratio, fit to part width {scene_w}"))
         resized_w, resized_h = scene_w, int(float(c_h * scene_w) / float(c_w))
-        if verbose:
+        if debug:
             print(lightgrey(f"\t-> resized ({resized_w}, {resized_h})"))
 
         if resized_h < out_h:
             # Warning: add top/bottom borders to inform the user
             # that the input image height is less than than the final height
             # i.e. upscale rather than downscale
-            print(red("\t-> Error: heigth is < final_height, add green padding"))
+            print(red("\t-> Error: height is < final_height, add green padding"))
             err_border_top = int(((out_h - resized_h) / 2) + 0.5)
             err_border_bottom = out_h - (resized_h + err_border_top)
             err_borders = [err_border_top, err_border_bottom, 0, 0]
@@ -153,24 +159,23 @@ def calculate_transformation_values(
         elif resized_h > out_h:
             # (3b)
             print(lightgrey(f"\t-> 2nd crop: height ({resized_h} -> {out_h})"))
-            crop_2_top = int((resized_h - out_h) / 2 + 0.5)
-            crop_2_bottom = (resized_h - out_h) - crop_2_top
-            crop_2 = [crop_2_top, crop_2_bottom, 0, 0]
+            crop_2_top, crop_2_bottom = split_pad(resized_h - out_h)
+            crop_2 = (crop_2_top, crop_2_bottom, 0, 0)
             # Recalculate resized_height (debug)
             resized_h_debug = resized_h - sum(crop_2)
 
     elif keep_ratio and not fit_to_width :
         # Use the height to calculate new width, then crop to final width
-        if verbose:
+        if debug:
             print(green(f"\tkeep ratio, fit to final height ({out_h})"))
         resized_w, resized_h = int(((c_w * out_h) / float(c_h)) / 2) * 2, out_h
-        if verbose:
+        if debug:
             print(lightgrey(f"\t-> resized ({resized_w}, {resized_h})"))
 
         if resized_w < scene_w:
             # Error: add borders because the resized image has its width
-            #   less than the scen width
-            if verbose:
+            #   less than the scene width
+            if debug:
                 print(red("\t-> Error: width is < final_width, add white padding"))
             err_border_left = int(((scene_w - resized_w) / 2) + 0.5)
             err_border_right = scene_w - (resized_w + err_border_left)
@@ -180,7 +185,7 @@ def calculate_transformation_values(
 
         elif resized_w > scene_w:
             # (3a)
-            if verbose:
+            if debug:
                 print(lightgrey(f"\t-> 2nd crop: width {resized_w} -> {scene_w}"))
             crop_2_left = int(float(resized_w - scene_w) / 2 + 0.5)
             crop_2_right = (resized_w - scene_w) - crop_2_left
@@ -190,10 +195,10 @@ def calculate_transformation_values(
 
     elif not keep_ratio and fit_to_width:
         # Adjust the image to the scene width and final height
-        if verbose:
+        if debug:
             print(green(f"\tDo not keep ratio, fit to part width and final height ({scene_w}, {out_h})"))
         resized_w, resized_h = scene_w, out_h
-        if verbose:
+        if debug:
             print(lightgrey(f"\t-> resized to ({resized_w}, {resized_h})"))
 
     elif not keep_ratio and not fit_to_width:
@@ -201,8 +206,7 @@ def calculate_transformation_values(
         raise ValueError(red("Error: no valid values for keep_ratio/fit_to_width"))
 
     # (4) Add borders to the cropped & resized image
-    border_left = int(((out_w - scene_w) / 2) + 0.5)
-    border_right = out_w - (scene_w + border_left)
+    border_left, border_right = split_pad(out_w - scene_w)
 
     # Verifications (debug)
     resized_w_debug = resized_w if resized_w_debug is None else resized_w_debug
@@ -226,7 +230,7 @@ def calculate_transformation_values(
         out_size=[out_w, out_h],
         err_borders=err_borders,
     )
-    if verbose:
+    if debug:
         print(lightcyan("transformations:"))
         pprint(transformations)
         print(lightcyan("-----------------------------"))
@@ -238,6 +242,8 @@ def resize_to_4_3(
     img: np.ndarray,
     transformation: TransformationValues,
 ) -> np.ndarray:
+    """Input image must have its dtype=np.float32
+    """
     in_h, in_w = img.shape[:2]
 
     # (1)
@@ -245,26 +251,13 @@ def resize_to_4_3(
     cropped_img: np.ndarray = np.ascontiguousarray(
         img[top : in_h - bottom, left : in_w - right, :]
     )
-    h1, w1 = cropped_img.shape[:2]
 
     # (2)
-
-    h2, w2 = transformation.resize_to
-    interpolation_alg: str = (
-        'lanczos' if w2 > w1 or h2 > h1
-        else 'bicubic'
-    )
-    # pimg = Image.fromarray(cropped_img)
-    # pimg = pimg.resize(
-    #     transformation.resize_to,
-    #     resample=PillowResizeAlgorithm[interpolation_alg],
-    # )
-    # resized_img = np.asarray(pimg)
     resized_img: np.ndarray = pillow_resize(
         cropped_img,
         transformation.resize_to[0],
         transformation.resize_to[1],
-        PillowResizeAlgorithm['bilinear'],
+        PillowResizeAlgorithm['bicubic'], # 'hamming' si trop de halos
     )
 
     # (3)
@@ -276,7 +269,7 @@ def resize_to_4_3(
             resized_img[top : h - bottom, left : w - right, :]
         )
 
-    # Erroneous geometry: add white borders
+    # Erroneous geometry: add white borders for debug
     err_borders = transformation.err_borders
     if err_borders is not None:
         resized_img = cv2.copyMakeBorder(
@@ -284,18 +277,19 @@ def resize_to_4_3(
             top=err_borders[0], bottom=err_borders[1],
             left=err_borders[2], right=err_borders[3],
             borderType=cv2.BORDER_CONSTANT,
-            value=[255, 255, 255]
+            value=[1, 1, 1]
         )
 
     # (4)
-    return cv2.copyMakeBorder(
-        resized_img,
-        top=0,
-        bottom=0,
-        left=transformation.borders[0],
-        right=transformation.borders[1],
-        borderType=cv2.BORDER_CONSTANT,
-        value=[0, 0, 0]
-        # value=[0, 255, 0]
-    )
+    if any(transformation.borders):
+        resized_img = cv2.copyMakeBorder(
+            resized_img,
+            top=0,
+            bottom=0,
+            left=transformation.borders[0],
+            right=transformation.borders[1],
+            borderType=cv2.BORDER_CONSTANT,
+            value=[0, 0, 0]
+        )
 
+    return resized_img

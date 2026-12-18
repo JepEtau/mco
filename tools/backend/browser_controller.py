@@ -21,7 +21,7 @@ from PySide6.QtCore import (
 from logger import log
 from parsers import (
     TASK_NAMES,
-    directories,
+    DIRECTORIES,
     ep_key,
     get_frame_rate,
 )
@@ -253,7 +253,7 @@ class BrowserController(CommonController):
             k_ep=self.current_selection.k_ep,
             k_ch=self.current_selection.k_ch,
             scenes=list(self.current_selection.scenes),
-            cache_root=directories.cache.root,
+            cache_root=DIRECTORIES.cache.root,
             parent=self,
         )
         worker.signal_thumbnail_ready.connect(self._on_thumbnail_ready)
@@ -291,11 +291,11 @@ class BrowserController(CommonController):
             return grouped
 
         base_dirs: list[Path] = []
-        ep_dir = directories.cache.root / k_ep
+        ep_dir = DIRECTORIES.cache.root / k_ep
         if ep_dir.is_dir():
             base_dirs.append(ep_dir)
         if k_ch in ("g_debut", "g_fin"):
-            ch_dir = directories.cache.root / k_ch
+            ch_dir = DIRECTORIES.cache.root / k_ch
             if ch_dir.is_dir() and ch_dir not in base_dirs:
                 base_dirs.append(ch_dir)
 

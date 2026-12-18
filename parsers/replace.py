@@ -6,8 +6,8 @@ from hytils import blue, darkgrey, lightcyan, lightgreen, red, yellow
 
 from .scenes import get_scene_from_frame_no
 from .helpers import nested_dict_set
-from .db import db
-from .directories import directories
+from .db import DB
+from .directories import DIRECTORIES
 from ._keys import Chapter, ep_no
 
 from typing import TYPE_CHECKING
@@ -21,11 +21,11 @@ def replace_scene_bounds_(k_ep: str, k_ed: str, verbose: bool = False) -> None:
     if verbose:
         print(yellow("replace_scene_bounds_"), k_ep)
     k_chapter: Chapter = 'episode'
-    if 'scenes' not in db[k_ep]['video'][k_ed][k_chapter]:
+    if 'scenes' not in DB[k_ep]['video'][k_ed][k_chapter]:
         print(red(f"no scenes for {k_ed}:{k_ep}:{k_chapter}"))
         return
     try:
-        scenes: list[Scene] = db[k_ep]['video'][k_ed][k_chapter]['scenes']
+        scenes: list[Scene] = DB[k_ep]['video'][k_ed][k_chapter]['scenes']
     except:
         print(f"no scenes for {k_ed}:{k_ep}:{k_chapter}")
         raise
@@ -111,7 +111,7 @@ def parse_replace_file(k_ep_or_g:str) -> None:
 
 
     # Open configuration file
-    filepath: Path = directories.config / k_ep_or_g / f"{k_ep_or_g}_replace.ini"
+    filepath: Path = DIRECTORIES.config / k_ep_or_g / f"{k_ep_or_g}_replace.ini"
     if not filepath.exists():
         # print(f"warning: {filepath} does not exist, ignore")
         if (

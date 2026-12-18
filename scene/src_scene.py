@@ -4,7 +4,7 @@ from typing import Any
 from hytils import red
 from utils.mco_types import Scene
 from parsers import (
-    db,
+    DB,
 )
 from typing import TYPE_CHECKING
 
@@ -181,7 +181,7 @@ class SrcScenes:
     ) -> None:
         _scene = None
         try:
-            _scene: Scene = db[k_ep]['video'][k_ed][k_ch]['scenes'][no]
+            _scene: Scene = DB[k_ep]['video'][k_ed][k_ch]['scenes'][no]
         except:
             # print(f"no scene for {':'.join((k_ed, k_ep, k_ch, str(no)))}")
             pass
@@ -227,7 +227,7 @@ class SrcScenes:
     def _consolidate_scene(self, src_scene: SrcScene) -> None:
         k_ed, k_ep, k_ch, no = src_scene['k_ed_ep_ch_no']
         try:
-            _src_scene: Scene = db[k_ep]['video'][k_ed][k_ch]['scenes'][no]
+            _src_scene: Scene = DB[k_ep]['video'][k_ed][k_ch]['scenes'][no]
         except:
             # pprint(db[k_ep]['video'][k_ed][k_ch]['scenes'])
             raise ValueError(red(f"cannot access to scene no. {src_scene['k_ed_ep_ch_no']}"))

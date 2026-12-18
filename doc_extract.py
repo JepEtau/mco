@@ -9,7 +9,7 @@ import time
 from hytils import cyan, lightcyan, lightgreen, red
 from parsers import (
     Chapter,
-    db,
+    DB,
     ep_key,
     parse_database,
     parse_episode,
@@ -71,9 +71,10 @@ def main():
 
     episode: int = arguments.episode
     if episode == 0:
+        parser.print_help()
         sys.exit("Error: at least an episode shall be specified")
-
     if not (episode > 0 or episode <= 39 or episode == 99):
+        parser.print_help()
         sys.exit(red("Episode must be between 1 and 39"))
 
     k_ep = ep_key(episode)
@@ -91,19 +92,19 @@ def main():
     k_ed_ref: str = (
         arguments.edition
         if arguments.edition != ''
-        else db[k_ep]['video']['target'][k_ch]['default_src']['k_ed']
+        else DB[k_ep]['video']['target'][k_ch]['default_src']['k_ed']
     )
     print(f"  - edition: {k_ed_ref}")
 
     k_ed = k_ed_ref
-    if k_ed_ref != db[k_ep]['video']['target'][k_ch]['default_src']['k_ed']:
+    if k_ed_ref != DB[k_ep]['video']['target'][k_ch]['default_src']['k_ed']:
         parse_episode(k_ed=k_ed_ref, k_ep=k_ep)
     else:
-        k_ed = db[k_ep]['video']['target'][k_ch]['default_src']['k_ed']
+        k_ed = DB[k_ep]['video']['target'][k_ch]['default_src']['k_ed']
 
     ch_video: ChapterVideo | None = None
     try:
-        ch_video: ChapterVideo | None = db[k_ep]['video'][k_ed][k_ch]
+        ch_video: ChapterVideo | None = DB[k_ep]['video'][k_ed][k_ch]
     except:
         raise ValueError(f"no doc in {k_ed}:{k_ep}")
 
@@ -114,11 +115,11 @@ def main():
 
     # Input
     in_video_path: str = scene['inputs'].progressive().filepath
-    vsettings: VideoSettings = db['vsettings']['initial']
+    vsettings: VideoSettings = DB['vsettings']['initial']
 
     # Output video filename
     cache_path: str = os.path.join(
-        db['common']['directories']['cache_doc'],
+        DIRECTORIES.cache_doc'],
         'progressive'
     )
     os.makedirs(cache_path, exist_ok=True)
@@ -129,7 +130,7 @@ def main():
 
     # Create folders for HR
     hr_directory: str = os.path.join(
-        db['common']['directories']['cache_doc'], k_ep
+        DIRECTORIES.cache_doc'], k_ep
     )
     os.makedirs(hr_directory, exist_ok=True)
 
@@ -145,7 +146,7 @@ def main():
     _scene = {
         'task': ProcessingTask(
             name='initial',
-            video_settings=db['vsettings']['initial']
+            video_settings=DB['vsettings']['initial']
         )
     }
     _scene['task'].video_settings.metadata = {

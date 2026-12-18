@@ -11,8 +11,8 @@ from utils.mco_types import ChapterVideo
 
 from ._keys import all_chapter_keys
 from .logger import logger
-from .db import db
-from .directories import directories
+from .db import DB
+from .directories import DIRECTORIES
 from .hash import calc_hash
 
 from processing.resize_to_4_3 import (
@@ -36,6 +36,21 @@ class DetectInnerRectParams:
     erode_kernel: int = 5
     erode_iterations: int = 1
     do_add_borders: bool = True
+
+    # --- Seuil de repli (valeur d'origine : 15) ---
+    min_brightness: float = 15.0
+
+    # --- Expérimentations : contraste ---
+    do_auto_contrast: bool = False
+    auto_contrast_below: float = 40.0      # appliqué si la luminosité moyenne < ce seuil
+    auto_contrast_clip_percent: float = 1.0
+    auto_contrast_gain_only: bool = True   # True : beta = 0 (les 0 du padding restent à 0)
+    auto_contrast_max_gain: float = 8.0    # évite d'amplifier le bruit sur les images quasi noires
+    stats_on_valid_area: bool = False      # luminosité/contraste calculés hors pixels à 0
+
+    # --- Expérimentation : choix du contour ---
+    use_largest_contour: bool = False      # False : comportement d'origine (dernier contour)
+
 
 
 
@@ -116,7 +131,7 @@ class SceneGeometry:
                 in_h=self._in_size[0],
                 out_w=self.final_width,
                 params=to_43_params,
-                verbose=False
+                debug=False
             )
         except:
             pass
@@ -168,12 +183,12 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
     # Open configuration file
     if k_ch in ('g_asuivre', 'g_doc'):
         # raise ValueError(f"k_ep_or_g: {k_ep_or_g}, k_ch: {k_ch}")
-        ch_video = db[k_ep_or_g]['video']['target'][k_ch]
+        ch_video = DB[k_ep_or_g]['video']['target'][k_ch]
         _k_ed, _k_ep, _k_ch, _ = ch_video['scenes'][0]['src'].primary_scene()['k_ed_ep_ch_no']
-        filepath = directories.config / _k_ep / f"{_k_ep}_geometry.ini"
+        filepath = DIRECTORIES.config / _k_ep / f"{_k_ep}_geometry.ini"
 
     else:
-        filepath = directories.config / k_ep_or_g / f"{k_ep_or_g}_geometry.ini"
+        filepath = DIRECTORIES.config / k_ep_or_g / f"{k_ep_or_g}_geometry.ini"
 
     if not filepath.exists():
         return
@@ -191,11 +206,11 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
         # Get db target video
         ch_video: ChapterVideo
         if k_ep_or_g in ('g_debut', 'g_fin'):
-            ch_video = db[k_ep_or_g]['video']
+            ch_video = DB[k_ep_or_g]['video']
         else:
-            if section not in db[k_ep_or_g]['video']['target']:
-                db[k_ep_or_g]['video']['target'][section] = {'scenes': []}
-            ch_video = db[k_ep_or_g]['video']['target'][section]
+            if section not in DB[k_ep_or_g]['video']['target']:
+                DB[k_ep_or_g]['video']['target'][section] = {'scenes': []}
+            ch_video = DB[k_ep_or_g]['video']['target'][section]
 
         # for each option
         for k_str in config.options(section):
@@ -214,7 +229,7 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
                 k_ch_src: str = result.group(4)
                 scene_no_src: int = int(result.group(5))
 
-                src_ch_video = db[k_ep_src]['video'][k_ed_src][k_ch_src]
+                src_ch_video = DB[k_ep_src]['video'][k_ed_src][k_ch_src]
                 try:
                     src_scene: SrcScene = src_ch_video['scenes'][scene_no_src]
                 except:

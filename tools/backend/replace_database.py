@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from scene.src_scene import SrcScene
 from parsers import (
     credit_chapter_keys,
-    db,
+    DB,
 )
 
 
@@ -168,7 +168,7 @@ class ReplaceDatabase:
             # k = k_ch if k_ch in credit_chapter_keys() else k_ep
             k = k_ep
             replace_fp = str(
-                Path(db['common']['directories']['config']) / k / f"{k}_replace.ini"
+                Path(DIRECTORIES.config']) / k / f"{k}_replace.ini"
             )
 
             # Parse the file

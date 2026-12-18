@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from scene.src_scene import SrcScene
 from parsers import (
-    db,
+    DB,
     Warp,
 )
 
@@ -167,7 +167,7 @@ class WarpDatabase:
             # k = k_ch if k_ch in credit_chapter_keys() else k_ep
             k = k_ep
             warp_fp = str(
-                Path(db['common']['directories']['config']) / k / f"{k}_warp.ini"
+                Path(DIRECTORIES.config']) / k / f"{k}_warp.ini"
             )
 
             # Parse the file

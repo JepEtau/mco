@@ -14,7 +14,7 @@ from utils.mco_types import (
     ChapterVideo, Scene,
 )
 from parsers import (
-    db,
+    DB,
     Filter,
     TASK_NAMES,
     ProcessingTask,
@@ -75,9 +75,9 @@ def consolidate_scene(
 
     lang: str = 'fr'
     if k_ch in ('g_debut', 'g_fin'):
-        lang = db[k_ch]['audio']['lang']
+        lang = DB[k_ch]['audio']['lang']
     else:
-        lang = db[k_ep]['audio']['lang']
+        lang = DB[k_ep]['audio']['lang']
 
     if verbose:
         print(lightgreen("Consolidate scene:"))
@@ -122,7 +122,7 @@ def consolidate_scene(
     if k_ch in ['g_asuivre', 'g_doc']:
         # Use following chapter to set this geometry
         ch_geometry: ChapterGeometry = deepcopy(
-            db[scene['dst']['k_ep']]['video']['target'][k_ch[2:]]['geometry']
+            DB[scene['dst']['k_ep']]['video']['target'][k_ch[2:]]['geometry']
         )
         if ch_geometry is None:
             raise ValueError(yellow(f"no geometry for chapter: {k_ch}"))
@@ -140,9 +140,9 @@ def consolidate_scene(
             print(f"\t\tconsolidate_scene: get geometry for {k_ep}:{k_ch}")
         chapter: ChapterVideo | None = None
         if k_ch in ('g_debut', 'g_fin'):
-            chapter = db[k_ch]['video']
+            chapter = DB[k_ch]['video']
         else:
-            chapter = db[k_ep]['video']['target'][k_ch]
+            chapter = DB[k_ep]['video']['target'][k_ch]
         try:
             scene['geometry'].chapter = deepcopy(chapter['geometry'])
         except:
@@ -196,7 +196,7 @@ def consolidate_scene(
         task.video_settings = deepcopy(in_vsettings)
         vsettings = task.video_settings
         if task_name == 'hr':
-            vsettings.pad = db['vsettings'][task_name].pad
+            vsettings.pad = DB['vsettings'][task_name].pad
 
     # elif task_name_index > TASK_NAMES.index('upscale'):
     else:
@@ -311,11 +311,11 @@ def consolidate_scene(
         # Output video filename
         cache_path: Path
         if k_ch in ('g_debut', 'g_fin'):
-            cache_path = db[k_ch]['cache_path']
+            cache_path = DB[k_ch]['cache_path']
             basename = f"{k_ch}_{s_no_str}__{in_k_ed}_{in_k_ep}"
 
         else:
-            cache_path = db[k_ep]['cache_path']
+            cache_path = DB[k_ep]['cache_path']
             basename = f"{k_ep}_{k_ch}_{s_no_str}__{in_k_ed}"
 
         suffix: str = ""
@@ -371,7 +371,7 @@ def consolidate_scene(
                 suffix = "tf_"
 
             # These taks use the same video settings as hr
-            in_vsettings: VideoSettings = db['vsettings']['hr']
+            in_vsettings: VideoSettings = DB['vsettings']['hr']
             in_ext: str = vcodec_to_extension[in_vsettings.codec]
 
             # Input basename/cache

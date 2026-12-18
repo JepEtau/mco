@@ -1,25 +1,33 @@
+from decimal import Decimal
+from fractions import Fraction
 import re
 import subprocess
 import sys
 from pathlib import Path
 from hytils import lightcyan, lightgreen, red
 from parsers import (
-    db,
+    DB,
     ep_key,
     get_frame_rate,
     TaskName,
     Chapter,
+    DIRECTORIES,
 )
 from utils.logger import main_logger
 from audio import get_audio_frame_count
 from utils.mco_types import ChapterVideo
 from utils.mco_utils import run_simple_command
-from utils.mco_path import makedirs
-from utils.tools import ffprobe_exe, ffmpeg_exe
+from utils.path_utils import makedirs
 from video.consolidate_scenes import get_chapter_video
+from denc import (
+    ffmpeg_exe,
+    ffprobe_exe,
+)
 
-
-def get_video_duration(filename: str, integrity: bool = True) -> tuple[float, int]:
+def get_video_duration(
+    filename: str,
+    integrity: bool = True
+) -> tuple[Decimal, int]:
     fps = get_frame_rate()
 
     command: list[str] = [ffprobe_exe, "-hide_banner"]
@@ -27,37 +35,39 @@ def get_video_duration(filename: str, integrity: bool = True) -> tuple[float, in
         command.extend(["-count_frames"])
     command.extend(["-i", filename])
 
-    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    stdout: str = ''
+    result = subprocess.run(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT
+    )
+    stdout: str = ""
     try:
         stdout = result.stdout.decode('utf-8')
     except:
         pass
 
-    duration: int = 0
+    duration: Decimal = Decimal()
     frame_count: int = 0
     if integrity:
-        if (result := re.search(re.compile(r"(File ended prematurely)"), stdout)):
+        if result := re.search(re.compile(r"(File ended prematurely)"), stdout):
             return 0.0, 0
 
-    if (result := re.search(
-        re.compile(r"Duration: ([0-9]{2}):([0-9]{2}):([0-9]{2}).([0-9]{2}),"),
-        stdout
-    )):
-        duration = int(result[1]) * 60
-        duration = (duration + int(result[2])) * 60
-        duration = (duration + int(result[3])) * 100
-        duration += int(result[4])
-        frame_count = int(duration * fps / 100)
+    if result := re.search(
+        re.compile(r"Duration: (\d{2}):(\d{2}):(\d{2})\.(\d{2}),"), stdout
+    ):
+        hours, minutes, seconds, centis = map(int, result.groups())
+        total_centis = ((hours * 60 + minutes) * 60 + seconds) * 100 + centis
+        duration = Decimal(total_centis) / 100
+        frame_count = int(Fraction(total_centis, 100) * fps)
 
-    return float(duration)/100.0, frame_count
+    return duration, frame_count
 
 
 
 def combine_av_tracks(
     k_ep: str,
     k_ch: Chapter = '',
-    task: TaskName='lr',
+    task: TaskName = 'lr',
     force: bool = False,
     simulation: bool = False
 ):
@@ -69,11 +79,11 @@ def combine_av_tracks(
     print(lightcyan("Combine audio and video tracks:"), f"{k_ep_or_g}")
 
     # Output filepath
-    cache_path: Path = db[k_ep_or_g]['cache_path']
+    cache_path: Path = DB[k_ep_or_g]['cache_path']
 
-    language: str = db[k_ep_or_g]['audio']['lang']
-    language = '' if language == 'fr' else f"_{language}"
-    suffix = '' if task == '' or task == 'final' else f"_{task}"
+    language: str = DB[k_ep_or_g]['audio']['lang']
+    language = "" if language == 'fr' else f"_{language}"
+    suffix = "" if not task or task == 'final' else f"_{task}"
 
     audio_video_filepath: str = (
         cache_path / f"{k_ep_or_g}{suffix}{language}.mkv"
@@ -97,19 +107,19 @@ def combine_av_tracks(
         pass
 
     # Get equivalent nb of frames from audio stream
-    audio_dir: Path = db['common']['directories']['audio']
-    audio_fp =  audio_dir / f"{k_ep_or_g}_audio{language}.{db['common']['settings']['audio_format']}"
+    audio_dir: Path = DIRECTORIES.audio
+    audio_fp =  audio_dir / f"{k_ep_or_g}_audio{language}.{DB['common']['settings']['audio_format']}"
     audio_frames_count: int = 0
     try:
         if not simulation:
             audio_frames_count = get_audio_frame_count(k_ep, k_ch)
     except:
-        k_ep_or_g: str = f"episode {k_ep}" if k_ch == '' else k_ch
+        k_ep_or_g: str = f"episode {k_ep}" if not k_ch else k_ch
         raise RuntimeError(f"No valid audio for {k_ep_or_g}")
 
-    print(f"  video: {video_fp}: {video_frames_count}")
-    print(f"  audio: {audio_fp}: {audio_frames_count}")
-    print(f"  AV file: {audio_video_filepath}")
+    print(f"    video: {video_fp}: {video_frames_count}")
+    print(f"    audio: {audio_fp}: {audio_frames_count}")
+    print(f"    AV file: {audio_video_filepath}")
 
     # Cannot continue if nb of frames differ
     if audio_frames_count != video_frames_count and not simulation:
@@ -142,12 +152,12 @@ def concatenate_all(
     k_ep: str = ep_key(k_ep)
     print(lightgreen(f"Concatenate all A/V files:"), lightcyan(f"{k_ep}"))
 
-    language = db[k_ep]['audio']['lang']
-    lang_str = '' if language == 'fr' else f"_{language}"
+    language = DB[k_ep]['audio']['lang']
+    lang_str = "" if language == 'fr' else f"_{language}"
 
-    suffix = '' if task == '' or task == 'final' else f"_{task}"
+    suffix = "" if task == "" or task == 'final' else f"_{task}"
 
-    cache_directory: Path = db[k_ep]['cache_path']
+    cache_directory: Path = DB[k_ep]['cache_path']
     output_filepath = cache_directory / f"{k_ep}_no_chapters{suffix}{lang_str}.mkv"
     main_logger.debug(f"A/V file (without chapters): {output_filepath}")
 
@@ -156,13 +166,13 @@ def concatenate_all(
     concat_fp = cache_directory / "concat" / f"{k_ep}.txt"
     concat_file = open(concat_fp, "w")
 
-    p = str(Path(db['g_debut']['cache_path']) / f"g_debut{suffix}{lang_str}.mkv")
+    p = str(Path(DB['g_debut']['cache_path']) / f"g_debut{suffix}{lang_str}.mkv")
     concat_file.write(f"file \'{p}\' \n")
 
     p = str(Path(cache_directory) / f"{k_ep}_av{suffix}{lang_str}.mkv")
     concat_file.write(f"file \'{p}\' \n")
 
-    p = str(Path(db['g_fin']['cache_path']) / f"g_fin{suffix}{lang_str}.mkv")
+    p = str(Path(DB['g_fin']['cache_path']) / f"g_fin{suffix}{lang_str}.mkv")
     concat_file.write(f"file \'{p}\' \n")
 
     concat_file.close()

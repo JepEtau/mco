@@ -14,7 +14,7 @@ from denc import (
     ms_to_frame,
 )
 from utils.mco_types import ChapterAudio, Scene, ChapterVideo
-from .db import db
+from .db import DB
 from .effects import Effect, Effects
 
 
@@ -29,8 +29,8 @@ def consolidate_av_tracks(k_ep, k_ch: str = '', verbose: bool = False) -> None:
     # K_EP_DEBUG = 'ep05'
     # K_CHAPTER_DEBUG = 'prec'
     try:
-        db_video = db[k_ep]['video']['target']
-        db_audio = db[k_ep]['audio']
+        db_video = DB[k_ep]['video']['target']
+        db_audio = DB[k_ep]['audio']
     except:
         sys.exit(f"consolidate_av_tracks: error, audio or video does not exist in {k_ep}:common")
 
@@ -95,7 +95,7 @@ def consolidate_av_tracks(k_ep, k_ch: str = '', verbose: bool = False) -> None:
         [ch_video['scenes'][i]['src'].frame_count() for i in range(3)]
     )
     e_s0_acount: int = (
-        db[k_ep]['video'][k_ed_audio_src]['episode']['scenes'][3]['start']
+        DB[k_ep]['video'][k_ed_audio_src]['episode']['scenes'][3]['start']
         - ms_to_frame(ch_audio['start'], fps)
     )
     if verbose:
@@ -384,14 +384,14 @@ def consolidate_av_tracks_g_debut_fin(k_ch: str, verbose: bool = False) -> None:
     """
     if verbose:
         print(darkgrey(f"[I] consolidate_av_tracks_g_debut_fin: {k_ch}"))
-        print(f"  language: {db[k_ch]['audio']['lang']}")
+        print(f"  language: {DB[k_ch]['audio']['lang']}")
     frame_rate = get_frame_rate()
     if k_ch not in ('g_debut', 'g_fin'):
         return
 
     # video and audio tracks
-    ch_video: ChapterVideo = db[k_ch]['video']
-    ch_audio: ChapterAudio = db[k_ch]['audio']
+    ch_video: ChapterVideo = DB[k_ch]['video']
+    ch_audio: ChapterAudio = DB[k_ch]['audio']
 
     # Get nb of frames for the video track
     video_count: int = get_video_chapter_frame_count(k_ep='', k_ch=k_ch)

@@ -14,7 +14,7 @@ from utils.p_print import *
 from utils.time_conversions import s_to_sexagesimal
 from utils.tools import ffmpeg_exe
 from parsers import (
-    db,
+    DB,
     Chapter,
     all_chapter_keys,
     calc_hash,
@@ -126,18 +126,18 @@ def final_scenes(
         hashcode: str = calc_hash(hashes_str[:-1])
         if k_ch in ('g_debut', 'g_fin'):
             basename: str = f"{k_ch}_{task_name}_{hashcode}"
-            cache_path: str = db[k_ch]['cache_path']
+            cache_path: str = DB[k_ch]['cache_path']
         else:
             basename: str = f"{k_ep}_{k_ch}_{task_name}_{hashcode}"
-            cache_path: str = db[k_ep]['cache_path']
+            cache_path: str = DB[k_ep]['cache_path']
 
-        vsettings: VideoSettings = db['vsettings']['final']
+        vsettings: VideoSettings = DB['vsettings']['final']
         ext: str = vcodec_to_extension[vsettings.codec]
         out_video_file: str = str(Path(cache_path) / "video" / f"{basename}{ext}")
         if k_ch == "doc":
             out_video_file = str(
                 Path(
-                    db['common']['directories']['cache_doc'],
+                    DIRECTORIES.cache_doc'],
                     k_ep,
                     task_name,
                     f"{basename}{ext}"
@@ -184,14 +184,14 @@ def final_scenes(
         )
 
         # Get language
-        language = db[k_ep]['audio']['lang']
+        language = DB[k_ep]['audio']['lang']
         lang_str = '' if language == 'fr' else f"_{language}"
 
         # Concatenate video clips
-        vsettings: VideoSettings = db['vsettings'][task_name]
+        vsettings: VideoSettings = DB['vsettings'][task_name]
         ext: str = vcodec_to_extension[vsettings.codec]
         episode_video_filepath = os.path.join(
-            db[k_ep]['cache_path'],
+            DB[k_ep]['cache_path'],
             "video",
             f"{k_ep}_video{lang_str}{ext}"
         )

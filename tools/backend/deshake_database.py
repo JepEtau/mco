@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 from parsers import (
     Chapter,
     credit_chapter_keys,
-    db,
+    DB,
     scene_no_str,
 )
 
@@ -73,9 +73,9 @@ class DeshakeDatabase:
         chapter: ChapterVideo
         k_ch_key: str = self._chapter_key(scenes[0])
         if k_ch in ('g_debut', 'g_fin'):
-            chapter = db[k_ch]['video']
+            chapter = DB[k_ch]['video']
         else:
-            chapter = db[k_ep]['video']['target'][k_ch]
+            chapter = DB[k_ep]['video']['target'][k_ch]
         pprint(chapter)
         self._db[k_ch_key] = deepcopy(chapter['deshake'])
 
@@ -240,7 +240,7 @@ class DeshakeDatabase:
         k_ep: str = scene['dst']['k_ep']
         k: str = k_ch if k_ch in ('g_debut', 'g_fin') else k_ep
         deshake_fp = str(
-            Path(db['common']['directories']['config']) / k / f"{k}_deshake.ini"
+            Path(DIRECTORIES.config']) / k / f"{k}_deshake.ini"
         )
 
         print(deshake_fp)

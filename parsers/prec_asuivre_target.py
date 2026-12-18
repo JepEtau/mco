@@ -4,7 +4,7 @@ from pathlib import Path
 from pprint import pprint
 import re
 import sys
-from .db import db
+from .db import DB
 from ._keys import Chapter, all_chapter_keys, ep_key, main_chapter_keys
 from scene.src_scene import SrcScenes, SrcScene, Scene
 
@@ -39,7 +39,7 @@ def get_dst_scene_nos(
             raise ValueError(f"episode no is different for scene no.{src_ed_ep_ch_no[3]}")
 
         scene: Scene
-        for scene in db[k_ep]['video']['target'][k_ch]['scenes']:
+        for scene in DB[k_ep]['video']['target'][k_ch]['scenes']:
             if scene['src'].primary_scene().k_ed_ep_ch_no == src_ed_ep_ch_no:
                 scene_list.append(scene['no'])
                 break
@@ -73,7 +73,7 @@ def get_ed_to_src_scene(
 def parse_target_chapter(k_ep: str, k_ch: Chapter) -> list[SrcScene]:
     # Open configuration file
     config = ConfigParser()
-    config.read(db['common']['directories']['config'] / k_ep / f"{k_ep}.ini")
+    config.read(DIRECTORIES.config'] / k_ep / f"{k_ep}.ini")
 
     db_scenes: list[Scene] = []
 

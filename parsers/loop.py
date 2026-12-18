@@ -4,8 +4,8 @@ from pprint import pprint
 import re
 
 from hytils import darkgrey, lightcyan, red, yellow
-from .db import db
-from .directories import directories
+from .db import DB
+from .directories import DIRECTORIES
 from .effects import (
     Effects,
     Effect,
@@ -34,7 +34,7 @@ def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> Non
 
     # Open configuration file
     k_ep_or_g: str = k_ch if k_ch in credit_chapter_keys() else k_ep
-    filepath: Path = directories.config / k_ep_or_g / f"{k_ep_or_g}_loop.ini"
+    filepath: Path = DIRECTORIES.config / k_ep_or_g / f"{k_ep_or_g}_loop.ini"
     if not filepath.exists():
         if verbose:
             print(f"[I] Loop configuration not found: {filepath}")
@@ -55,7 +55,7 @@ def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> Non
                 scene_no, f_no = map(int, option.split("_"))
             except:
                 scene_no = int(option.split("_")[0])
-                src_scene: Scene = db[k_ep]['video'][k_ed][k_ch]['scenes'][scene_no]
+                src_scene: Scene = DB[k_ep]['video'][k_ed][k_ch]['scenes'][scene_no]
                 f_no = src_scene['start']
                 if verbose:
                     print(yellow(f"[W] {filepath.name}: missing frame no."))

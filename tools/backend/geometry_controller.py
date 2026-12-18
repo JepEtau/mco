@@ -30,7 +30,7 @@ from utils.mco_types import ChapterVideo, Scene
 from utils.p_print import *
 from parsers import (
     SceneGeometryStat,
-    db,
+    DB,
     ep_key,
     TaskName,
     ChGeometryStats,

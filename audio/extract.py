@@ -1,13 +1,14 @@
 from pathlib import Path
 import sys
-from hytils import lightgreen
+from hytils import lightgreen, red
 from parsers import (
-    db,
+    DB,
     ep_key,
     logger,
+    DIRECTORIES,
 )
 from .helpers import run_ffmpeg_command
-from utils.tools import ffmpeg_exe
+from denc import ffmpeg_exe
 
 
 
@@ -21,18 +22,18 @@ def extract_audio_track(
     k_ep: str = ep_key(episode)
 
     if chapter in ('g_debut', 'g_fin'):
-        k_src = db[chapter]['audio']['src']['k_ep']
-        k_ed = db[chapter]['audio']['src']['k_ed']
+        k_src = DB[chapter]['audio']['src']['k_ep']
+        k_ed = DB[chapter]['audio']['src']['k_ed']
 
     else:
         k_src = k_ep
-        k_ed = db[k_src]['audio']['src']['k_ed'] if not edition else edition
+        k_ed = DB[k_src]['audio']['src']['k_ed'] if not edition else edition
 
     logger.debug(lightgreen(f"{__name__}: {k_ed}:{k_src}:{chapter}"))
 
     # Input audio file
     try:
-        in_filepath: Path = db['editions'][k_ed]['inputs']['audio'][k_src]
+        in_filepath: Path = DB['editions'][k_ed]['inputs']['audio'][k_src]
     except:
         raise(red(f"Missing file: edition {k_ed}, episode {k_src}"))
     if force:
@@ -42,10 +43,10 @@ def extract_audio_track(
         sys.exit(f"Error: audio: input file is missing, edition: {k_ed}")
 
     # Output audio file
-    out_directory: Path = db['common']['directories']['audio']
+    out_directory: Path = DIRECTORIES.audio
     out_directory.mkdir(parents=True, exist_ok=True)
 
-    out_filename: str = f"{k_src}_{k_ed}_audio.{db['common']['settings']['audio_format']}"
+    out_filename: str = f"{k_src}_{k_ed}_audio.{DB['common']['settings']['audio_format']}"
     out_filepath: Path = out_directory / out_filename
 
     if out_filepath.exists():
