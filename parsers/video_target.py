@@ -3,7 +3,7 @@ from configparser import ConfigParser
 import re
 import sys
 
-from hytils import lightgreen, lightgrey, red
+from hytils import lightcyan, lightgrey, red
 from utils.mco_types import ChapterVideo,  Scene, VideoSrc
 from ._keys import (
     non_credit_chapter_keys,
@@ -87,7 +87,7 @@ def parse_video_target(
     db_video = DB[k_ep]['video']['target']
     fps: float = get_frame_rate()
 
-    logger.debug(lightgreen(f"parse_video_target: {k_ep}"))
+    logger.debug(lightcyan(f"parse_video_target: {k_ep}"))
     k_ed_src: str = ''
 
     for k_option in config.options(k_section):
@@ -166,10 +166,11 @@ def parse_video_target_g(
     fps: float = get_frame_rate()
     k_ep: str = "ep99"
 
+    logger.debug(lightcyan(f"parse_video_target_g: {k_ch}"))
     for k_option in config.options(k_section):
         value_str = config.get(k_section, k_option)
         value_str = value_str.replace(' ','')
-        logger.debug(f"{k_section}:{k_option}={value_str}")
+        logger.debug(f"  {k_option}={value_str}")
 
         if k_option == 'source':
             tmp = re.search(re.compile(r"([a-z_0-9]+):(ep[0-9]{2})"), value_str)

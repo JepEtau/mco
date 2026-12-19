@@ -46,9 +46,11 @@ def main():
 
     arguments = parser.parse_args()
 
+    # logger.addHandler(logging.StreamHandler(sys.stdout))
     if arguments.debug:
-        logger.addHandler(logging.StreamHandler(sys.stdout))
-        logger.setLevel("DEBUG")
+        logger.setLevel(logging.DEBUG)
+    else:
+        logger.setLevel(logging.INFO)
 
     episode: int = arguments.episode
     chapter: str = arguments.chapter
@@ -63,19 +65,16 @@ def main():
     if chapter in ('g_debut', 'g_fin'):
         episode = 0
     if episode != 0:
-        print(f"Episode: {episode}")
+        print(f"{lightcyan("Episode:")} {episode}")
     if chapter != '':
-        print(f"Chapter: {chapter}")
-    print(f"Language: {arguments.lang}")
-    print("Tasks:")
-    print("\t- parse database")
+        print(f"{lightcyan("Chapter:")} {chapter}")
+    print(f"{lightcyan("Language:")} {arguments.lang}")
 
     # Parse database
     dependencies = parse_database(episode=episode, lang=arguments.lang)
     gc.collect()
 
-    print(lightcyan("dependencies:"))
-    pprint(dependencies)
+
     # For inspection
     # db_ep: dict = g_database['ep01']
     # print(db_ep.keys())

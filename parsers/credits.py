@@ -6,7 +6,7 @@ import sys
 import re
 from typing import Literal
 
-from hytils import yellow
+from hytils import red, yellow
 
 from .geometry import ChapterGeometry
 from utils.mco_types import ChapterAudio, ChapterVideo, VideoSrc
@@ -259,10 +259,8 @@ def get_credits_dependencies(
 
         # scenes
         if 'scenes' not in chapter_video:
-            sys.exit("get_dependencies_for_generique: error, list of scenes is missing")
+            raise ValueError(red("get_dependencies_for_generique: error, list of scenes is missing"))
 
-        # print("get_dependencies_for_generique: %s" % (k_chapter_g))
-        # pprint(db_video['scenes'])
         for scene in chapter_video['scenes']:
             for k_ed, k_eps in scene['src'].get_dependencies().items():
                 if k_ed not in dependencies:

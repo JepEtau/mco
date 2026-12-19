@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from pprint import pprint
 import re
-from hytils import lightgreen, lightgrey, red, yellow
+from hytils import lightcyan, lightgreen, lightgrey, red, yellow
 from ._keys import ep_key
 from .logger import logger
 from .db import DB, database_path
@@ -44,7 +44,7 @@ def parser_edition_common(db_common: dict, filename: Path, verbose=False):
 def parse_editions():
     db_common = DB['common']
 
-    logger.debug(lightgreen(f"parse edition folder"))
+    logger.debug(lightcyan(f"parse edition folders:"))
 
     inputs_dir: Path = DIRECTORIES.inputs
     if 'editions' not in DB:
@@ -122,7 +122,7 @@ def parse_editions():
     # Get directory path
     if not database_path.is_dir():
         sys.exit(red(f"Error: parse_editions: {database_path} is not a valid directory"))
-    logger.info(lightgreen("Discard editions:") + f"{db_common['editions']['discard']}")
+    logger.debug(lightcyan("Discard editions: ") + f", ".join(db_common['editions']['discard']))
 
     # Remove editions that should not be parsed
     for k_ed in db_common['editions']['discard']:
@@ -144,4 +144,4 @@ def parse_editions():
 
         db_editions['available'].append(k_ed)
 
-    logger.info(lightgreen("Available editions:") + f"{db_editions['available']}")
+    logger.debug(lightcyan("Available editions: ") + f", ".join(db_editions['available']))

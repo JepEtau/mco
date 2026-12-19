@@ -3,8 +3,7 @@ import sys
 
 from hytils import purple
 
-logger: logging.Logger = logging.getLogger("logger_mco_main")
-
+logger: logging.Logger = logging.getLogger("mco_parser")
 
 
 class ColorFormatter(logging.Formatter):
@@ -27,7 +26,7 @@ if not logger.handlers:
 
 
 logger.propagate = False
-logger.setLevel(logging.DEBUG)
+# logger.setLevel(logging.DEBUG)
 
 
 __all__ = [

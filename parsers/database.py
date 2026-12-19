@@ -1,5 +1,6 @@
 from __future__ import annotations
 from collections import OrderedDict
+import logging
 from pprint import pprint
 import sys
 import time
@@ -79,12 +80,9 @@ def parse_database(
     for k in DB['editions']['available']:
         parse_generiques(k_ed=k, verbose=False)
 
-
     # Parse targets
-    start_time = time.time()
     parse_episodes_target()
     parse_credit_target()
-    logger.info(purple(f"Parsed targets in ") +f"{1000 * (time.time()-start_time):.01f}ms")
 
     # Create a dict of dependencies for generiques
     dependencies: dict[str, list] = {}
@@ -95,7 +93,6 @@ def parse_database(
                 dependencies[k] = list()
             dependencies[k] = list(set(dependencies[k] + v))
 
-    print(k_ep)
     if k_ep != 'ep00':
         # Parse episode at first (required to generate dependencies)
         for k in DB['editions']['available']:
@@ -111,7 +108,7 @@ def parse_database(
         print("------------------------------------")
         pprint(DB[k_ep]['video'].keys())
         print("------------------------------------")
-        sys.exit()
+        raise
 
     # Add the reference
     if lang == 'fr':
@@ -125,22 +122,21 @@ def parse_database(
             dependencies[k_ed] = list()
         dependencies[k_ed] = list(set(dependencies[k_ed] + v))
 
-    logger.debug(lightcyan("dependencies: "), dependencies)
-    print(lightcyan("dependencies: "), dependencies)
+    lines = "\n".join(f"    {key:}: {', '.join(deps)}" for key, deps in dependencies.items())
+    print(lightcyan("Dependencies:\n") + lines)
+
     if edition != '':
         if edition not in dependencies:
             dependencies[edition] = list()
         dependencies[edition].append(k_ep)
 
     # Parse episodes which are required (dependencies)
-    logger.debug(dependencies)
     for k_ed_tmp, v in dependencies.items():
         for k_ep_tmp in v:
             if k_ep_tmp == k_ep:
                 # Do not parse this episode another time
                 continue
-            logger.debug(lightgrey(f"parse dependency: {k_ed_tmp}:{k_ep_tmp}"))
-            print(lightgrey(f"parse dependency: {k_ed_tmp}:{k_ep_tmp}"))
+            logger.debug(lightcyan(f"Parse dependency: {k_ed_tmp}:{k_ep_tmp}"))
             parse_episode(k_ed=k_ed_tmp, k_ep=k_ep_tmp)
 
     # Parse other config files for each dependency

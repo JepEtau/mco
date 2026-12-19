@@ -185,14 +185,13 @@ def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
 def parse_episode(k_ed: str, k_ep: str | int):
     verbose = False
     k_ep: str = ep_key(k_ep)
-    logger.debug(lightgreen(f"parse_episode: {k_ed}:{k_ep}"))
 
     # Open configuration file
     config_fp: Path = DIRECTORIES.config / k_ep / f"{k_ep}_{k_ed}.ini"
 
     # If the input video file has not been found, do not parse the config file
     if k_ed not in DB[k_ep]['video']:
-        logger.debug(orange(f"\twarning: {k_ed}:{k_ep}: ignore missing file: {config_fp}"))
+        logger.debug(yellow(f"    warning: {k_ed}:{k_ep}: ignore missing file: {config_fp}"))
         return
 
     # Video db for this edition
@@ -223,7 +222,7 @@ def parse_episode(k_ed: str, k_ep: str | int):
     config.read(config_fp)
     for k_section in config.sections():
         k_section: str
-        logger.debug(lightgrey(f"\tsection: {k_section}"))
+        logger.debug(f"    section: {k_section}")
 
         # De-interlace
         #----------------------------------------------------
@@ -231,7 +230,7 @@ def parse_episode(k_ed: str, k_ep: str | int):
             for k_option in config.options(k_section):
                 value_str = config.get(k_section, k_option)
                 value_str = value_str.replace(' ','')
-                logger.debug("\t\t%s=%s" % (k_option, value_str))
+                logger.debug(f"        {k_option}: {value_str}")
 
                 for k_ch in all_chapter_keys():
                     if k_option == 'range':

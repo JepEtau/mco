@@ -230,7 +230,7 @@ def consolidate_target_scenes_g(k_ep: int | str, k_ch: str, verbose: bool = Fals
     """
     k_ep: str = ep_key(k_ep)
     fps = get_frame_rate()
-    logger.debug(lightgreen(f"consolidate_target_scenes_g: {k_ep}:{k_ch}"))
+    logger.debug(lightcyan(f"consolidate_target_scenes_g: {f"{k_ep}:{k_ch}" if k_ep else k_ch}"))
 
     # Get the default source
     default_src = DB[k_ch]['video']['default_src']
@@ -323,15 +323,8 @@ def consolidate_target_scenes_g(k_ep: int | str, k_ch: str, verbose: bool = Fals
             start=scene_src['start'],
             count=scene_src['count'],
         )
-    # if k_ch == 'g_fin':
-    #     pprint(ch_video['scenes'])
-    #     raise
+
     ch_video['scenes'] = sorted(ch_video['scenes'], key=lambda s: s['no'])
-
-
-
-    # k_ed_ref: str = 's' if k_ch == 'g_fin' else k_ed_ref
-    # k_ep_ref: str = 'ep11' if k_ch == 'g_fin' else k_ep_ref
 
     logger.debug(f"reference for {k_ch}: {k_ed_ref}:{k_ep_ref}:{k_ch}")
     ref_scenes: list[Scene] = (
