@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from utils.p_print import lightcyan, red
+from hytils import lightcyan, red
 
 from .stylesheet import (
     set_stylesheet,

@@ -1,18 +1,15 @@
 from __future__ import annotations
 from collections import OrderedDict
 from configparser import ConfigParser
-from copy import copy, deepcopy
+from copy import deepcopy
 from logger import log
-import os
 from pathlib import Path
-from pprint import pprint
 from utils.mco_types import Scene
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from scene.src_scene import SrcScene
 from parsers import (
-    credit_chapter_keys,
-    DB,
+    DIRECTORIES
 )
 
 
@@ -167,9 +164,7 @@ class ReplaceDatabase:
             k_ed, k_ep, k_ch, src_scene_no = src_scene_key.split(':')
             # k = k_ch if k_ch in credit_chapter_keys() else k_ep
             k = k_ep
-            replace_fp = str(
-                Path(DIRECTORIES.config']) / k / f"{k}_replace.ini"
-            )
+            replace_fp = DIRECTORIES.config / k / f"{k}_replace.ini"
 
             # Parse the file
             if Path(replace_fp).exists():

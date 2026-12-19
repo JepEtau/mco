@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 from parsers import (
     DB,
     Warp,
+    DIRECTORIES
 )
 
 
@@ -166,9 +167,7 @@ class WarpDatabase:
             k_ed, k_ep, k_ch, src_scene_no = src_scene_key.split(':')
             # k = k_ch if k_ch in credit_chapter_keys() else k_ep
             k = k_ep
-            warp_fp = str(
-                Path(DIRECTORIES.config']) / k / f"{k}_warp.ini"
-            )
+            warp_fp = DIRECTORIES.config / k / f"{k}_warp.ini"
 
             # Parse the file
             if Path(warp_fp).exists():
@@ -179,7 +178,7 @@ class WarpDatabase:
 
             # Update the config file, select section
             k_section = '.'.join((k_ed, k_ep, k_ch))
-            in_scene: Scene = db[k_ep]['video'][k_ed][k_ch]['scenes'][int(src_scene_no)]
+            in_scene: Scene = DB[k_ep]['video'][k_ed][k_ch]['scenes'][int(src_scene_no)]
             initial_scene_warp: Warp = None
             if 'warp' in in_scene:
                 initial_scene_warp = in_scene['warp']

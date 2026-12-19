@@ -15,6 +15,7 @@ from parsers import (
     parse_episode,
     ProcessingTask,
     VideoSettings,
+    DIRECTORIES,
 )
 from scene.consolidate_src import consolidate_src_scene
 from utils.mco_types import (
@@ -118,21 +119,16 @@ def main():
     vsettings: VideoSettings = DB['vsettings']['initial']
 
     # Output video filename
-    cache_path: str = os.path.join(
-        DIRECTORIES.cache_doc'],
-        'progressive'
-    )
-    os.makedirs(cache_path, exist_ok=True)
+    cache_path = DIRECTORIES.cache.doc / 'progressive'
+    cache_path.mkdir(exist_ok=True)
     out_filepath: str = os.path.join(
         cache_path,
         f"{k_ep}_{k_ch}_{k_ed}_{scene['task'].hash}{vcodec_to_extension[vsettings.codec]}"
     )
 
     # Create folders for HR
-    hr_directory: str = os.path.join(
-        DIRECTORIES.cache_doc'], k_ep
-    )
-    os.makedirs(hr_directory, exist_ok=True)
+    hr_directory = DIRECTORIES.cache.doc / k_ep
+    hr_directory.mkdir(exist_ok=True)
 
     # Extract input video info
     in_video_info: VideoStream = extract_media_info_mco(in_video_path).video

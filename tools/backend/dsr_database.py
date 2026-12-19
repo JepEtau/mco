@@ -2,16 +2,11 @@ from __future__ import annotations
 from collections import OrderedDict
 from configparser import ConfigParser
 from copy import deepcopy
-import re
-import sys
 from logger import log
-import os
 from pathlib import Path
-from pprint import pprint
 
 from ._types import (
     DsrAction,
-    Selection,
 )
 from utils.mco_types import (
     Scene,
@@ -21,9 +16,9 @@ if TYPE_CHECKING:
     from scene.src_scene import SrcScene
 
 from parsers import (
-    DB,
     SceneDsr,
     DsrPatch,
+    DIRECTORIES,
 )
 
 
@@ -174,9 +169,7 @@ class DsrDatabase:
             print ("to save")
 
             k_ed, k_ep, k_ch, src_scene_no = src_scene_key.split(':')
-            dsr_fp = str(
-                Path(DIRECTORIES.config']) / k_ep / f"{k_ep}_dsr.ini"
-            )
+            dsr_fp = DIRECTORIES.config / k_ep / f"{k_ep}_dsr.ini"
 
             # Parse the file
             if Path(dsr_fp).exists():

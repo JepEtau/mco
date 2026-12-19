@@ -55,10 +55,8 @@ class Directories:
 
         def resolve(name: str) -> Path:
             path = Path(values[name])
-
             if not path.is_absolute():
                 path = root_path / path
-
             return path
 
         def get_directory(name: str) -> Path:

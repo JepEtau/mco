@@ -144,7 +144,7 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
 
     if scene['dst']['k_ch'] == 'g_doc' and task_name == 'final':
         task.video_file = (
-            DIRECTORIES.cache_doc'].parent
+            DIRECTORIES.cache_doc.parent
             / k_ch / task_name / f"{out_basename}_{suffix}{task_name}{ext}"
         )
 
@@ -227,7 +227,7 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
         and task_name in ('sim_lr', 'final',)
     ):
         task.video_file = (
-            DIRECTORIES.cache_doc'].parent / k_ch_dst / task_name / f"{out_basename}_{suffix}{task_name}{ext}"
+            DIRECTORIES.cache.doc.parent / k_ch_dst / task_name / f"{out_basename}_{suffix}{task_name}{ext}"
         )
 
 

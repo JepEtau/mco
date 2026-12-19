@@ -7,6 +7,7 @@ import sys
 from .db import DB
 from ._keys import Chapter, all_chapter_keys, ep_key, main_chapter_keys
 from scene.src_scene import SrcScenes, SrcScene, Scene
+from .directories import DIRECTORIES
 
 
 def get_dst_scene_nos(
@@ -73,7 +74,7 @@ def get_ed_to_src_scene(
 def parse_target_chapter(k_ep: str, k_ch: Chapter) -> list[SrcScene]:
     # Open configuration file
     config = ConfigParser()
-    config.read(DIRECTORIES.config'] / k_ep / f"{k_ep}.ini")
+    config.read(DIRECTORIES.config / k_ep / f"{k_ep}.ini")
 
     db_scenes: list[Scene] = []
 
