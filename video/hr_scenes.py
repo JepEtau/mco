@@ -46,7 +46,7 @@ from parsers import (
     Filter,
     calc_hash,
     VideoSettings,
-    task_video_settings,
+    VIDEO_SETTINGS,
 )
 from nn_inference import (
     nnlogger,
@@ -203,7 +203,7 @@ def upscale_scenes(
             else DB[k_ep]['cache_path']
         )
 
-        ch_vsettings: VideoSettings = task_video_settings[task_name]
+        ch_vsettings: VideoSettings = VIDEO_SETTINGS[task_name]
         ext: str = vcodec_to_extension[ch_vsettings.codec]
         ch_video['task'] = ProcessingTask(
             name=task_name,

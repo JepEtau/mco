@@ -1,12 +1,15 @@
+import logging
 import sys
 import tomllib
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
 from typing import Self
-
 from hytils import lightcyan
-
+from ._proxy import Slot
 from .db import database_path
+from .logger import logger
+
+DIRECTORIES: Directories = Slot("DIRECTORIES")
 
 _IS_LINUX = sys.platform == "linux"
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -25,12 +28,22 @@ def _pick(root: Path, configured: str, default: str) -> Path:
     return path
 
 
-def _format(obj: object, indent: int) -> list[str]:
+def _format(obj: object, indent: int, width: int = 22) -> list[str]:
     pad = " " * indent
-    return [f"{pad}{f.name:<22}: {getattr(obj, f.name)}" for f in fields(obj)]
+    lines = []
 
+    for f in fields(obj):
+        value = getattr(obj, f.name)
 
-@dataclass(frozen=True, slots=True)
+        if is_dataclass(value):
+            lines.append(f"{pad}{f.name:<{width}}:")
+            lines.extend(_format(value, indent + 4, width - 4))
+        else:
+            lines.append(f"{pad}{f.name:<{width}}: {value}")
+
+    return lines
+
+@dataclass(slots=True)
 class CacheDirectories:
     root: Path
     progressive: Path
@@ -38,10 +51,9 @@ class CacheDirectories:
     audio: Path
 
     def __str__(self) -> str:
-        return "\n".join(["", *_format(self, 8)])
+        return "\n".join(_format(self, indent=8, width=18))
 
-
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class Directories:
     config: Path
     inputs: Path
@@ -86,8 +98,12 @@ class Directories:
         )
 
     def __str__(self) -> str:
-        return "\n".join([lightcyan("Directories:"), *_format(self, 4)])
+        return "\n".join(_format(self, indent=4, width=22))
 
 
-DIRECTORIES: Directories = Directories.load(database_path)
-print(DIRECTORIES)
+
+def parse_directory_settings() -> None:
+    loaded = Directories.load(database_path)
+    DIRECTORIES._set(loaded)
+    if logger.isEnabledFor(logging.DEBUG):
+        logger.debug(lightcyan("Directories:\n") + str(DIRECTORIES))

@@ -6,12 +6,20 @@ import time
 from typing import Any, Literal
 
 from hytils import lightcyan, lightgrey, purple
-from .common import parse_common_configuration
+
+from .audio import parse_audio_settings
+from .av_sync import (
+    consolidate_av_tracks,
+    consolidate_av_tracks_g_debut_fin,
+)
+from .common import parse_common_settings
 from .credits import (
     parse_credit_target,
     parse_generiques,
     get_credits_dependencies,
 )
+from .directories import parse_directory_settings
+from .dsr import parse_dsr_file
 from .edition import parse_editions
 from .episode import (
     parse_episodes_target,
@@ -19,29 +27,26 @@ from .episode import (
     db_init_episodes,
     parse_episode,
 )
+from .geometry import parse_geometry_file
 from .logger import logger
+from .loop import parse_loop_file
+from .p_print import pprint_episode, pprint_g_debut_fin
+from .replace import parse_replace_file
+from .stabilize import parse_stabilize_file
 from .target_scenes import (
     consolidate_target_scenes,
     consolidate_target_scenes_g,
 
 )
-from .av_sync import (
-    consolidate_av_tracks,
-    consolidate_av_tracks_g_debut_fin,
-)
-from .geometry import parse_geometry_file
-from .replace import parse_replace_file
-from .dsr import parse_dsr_file
-from .stabilize import parse_stabilize_file
+from .video_settings import parse_video_settings
 from .warp import parse_warp_file
+
 from ._keys import (
     credit_chapter_keys,
     non_credit_chapter_keys,
 )
-from .loop import parse_loop_file
 from .db import DB
-from .p_print import pprint_episode, pprint_g_debut_fin
-from .video_settings import parse_video_settings
+
 
 
 def parse_database(
@@ -57,28 +62,22 @@ def parse_database(
         - avsync_stats: to consolidate AV sync only -> ignore geometry, ....
     """
 
-
     k_ep = f"ep{episode:02}" if isinstance(episode, int) else episode
     logger.debug(lightcyan(f"parse database, target: ") + f"{k_ep if k_ep != "ep00" else ''}")
 
     # Parse and merge dictionaries -> common configuration
-    parse_common_configuration(language=lang)
-    parse_video_settings(verbose=verbose)
-    pprint(DB)
-
-    # Parse editions: folders, files and additional settings: dimension
-    start_time = time.time()
-    parse_editions(verbose=False)
-    logger.info(purple(f"Parsed editions in ") +f"{1000 * (time.time()-start_time):.01f}ms")
+    parse_directory_settings()
+    parse_common_settings(language=lang)
+    parse_video_settings()
+    parse_audio_settings()
+    parse_editions()
 
     # Initialize dictionary for episodes per edition
     for k in DB['editions']['available']:
         db_init_episodes(k_ed=k)
 
-    start_time = time.time()
     for k in DB['editions']['available']:
         parse_generiques(k_ed=k, verbose=False)
-    logger.info(purple(f"Parsed generiques in ") +f"{1000 * (time.time()-start_time):.01f}ms")
 
 
     # Parse targets

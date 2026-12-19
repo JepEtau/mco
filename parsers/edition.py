@@ -41,7 +41,7 @@ def parser_edition_common(db_common: dict, filename: Path, verbose=False):
 #   Get editions from folder
 #
 #===========================================================================
-def parse_editions(verbose: bool = False):
+def parse_editions():
     db_common = DB['common']
 
     logger.debug(lightgreen(f"parse edition folder"))

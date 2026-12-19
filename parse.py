@@ -14,7 +14,9 @@ from parsers import (
     ProcessingTask,
     TaskName,
     pprint_scene_mapping,
+    VIDEO_SETTINGS,
 )
+
 from parsers._helpers import get_chapter_audio
 from scene.consolidate import consolidate_scene
 from scene.src_scene import SrcScenes
@@ -51,9 +53,11 @@ def main():
     episode: int = arguments.episode
     chapter: str = arguments.chapter
     if episode == 0 and chapter == '':
+        parser.print_help()
         sys.exit("Error: at least an episode or a chapter shall be specified")
 
     if episode < 0 or episode > 39:
+        parser.print_help()
         sys.exit(red("Episode must be between 1 and 39"))
 
     if chapter in ('g_debut', 'g_fin'):

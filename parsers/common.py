@@ -1,156 +1,56 @@
 from __future__ import annotations
-from configparser import ConfigParser
-import os
-from pathlib import Path
-from pprint import pprint
+
+import logging
 import sys
+import tomllib
+from pprint import pformat
 
 from hytils import lightcyan
-from .directories import Directories
-from .helpers import (
-    nested_dict_set,
-)
-from .db import (
-    DB,
-    database_path,
-)
 
+from .db import DB, database_path
+from .logger import logger
 
+COMMON_SETTINGS: dict | None = None
 
-def parse_common_configuration(language:str=''):
-    verbose = False
+def parse_common_settings(language: str = '') -> None:
+    filepath = database_path / "common.toml"
 
-    if verbose:
-        print(lightcyan("Parse common configuration, file: "), end='')
-
-    DB['common'] = dict()
-    db_common: dict[str, str | list[str]] = DB['common']
-
-
-    # Get common configuration file
-    filepath = database_path / "common.ini"
-    if not Path(filepath).exists():
+    if not filepath.is_file():
         sys.exit(f"[E] fichier de configuration manquant: {filepath}")
+
     try:
-        config_general = ConfigParser()
-        config_general.read(filepath)
+        with filepath.open("rb") as file:
+            data = tomllib.load(file)
 
-        for k_section in config_general.sections():
-            k_section: str
-            if k_section.startswith('video_format'):
-                continue
+        # Ignore video_format sections
+        DB['common'] = {key: value for key, value in data.items()}
 
-            db_common[k_section] = {}
-            for _option in config_general.options(k_section):
-                value = config_general.get(k_section, _option)
-                db_common[k_section][_option] = value
-    except:
-        print("[E] parse_common_configuration: fichier de configuration non trouvé ou erroné: %s \n\n" % (filepath))
-        sys.exit("Unexpected error:", sys.exc_info()[0])
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        sys.exit(
+            f"[E] parse_common_configuration: "
+            f"fichier de configuration erroné: {filepath}\n{exc}"
+        )
 
+    db_common = DB['common']
 
-    # Clean settings
-    for k, v in db_common['settings'].items():
-        for c in ['\"', '\'','\r', '\n']:
-            v = v.replace(c, '')
-        db_common['settings'][k] = v
+    # Editions to discard
+    db_common.setdefault('editions', {}).setdefault('discard', [])
 
-    # # Directories
-    # directories: dict[str, Path] = db_common['directories']
-    # directories['config'] = database_path
-    # for d in (
-    #     'config',
-    #     'inputs',
-    #     'outputs',
-    #     'cache',
-    #     'cache_progressive',
-    #     'cache_progressive_default',
-    #     'cache_default',
-    #     'cache_doc',
-    #     'cache_doc_default',
-    #     'hashes',
-    #     'audio',
-    #     'audio_default',
-    # ):
-    #     v: str = directories[d]
-    #     for c in ['\"', '\r', '\n']:
-    #         v = v.replace(c, '')
-    #     directories[d] = Path(v)
-
-
-    # root_path: Path = Path(__file__).resolve().parent.parent
-
-    # # Clean
-    # for d, v in directories.items():
-    #     for c in ['\"', '\r', '\n']:
-    #         v = v.replace(c, '')
-    #     directories[d] = root_path / v
-
-    # # Use default values
-    # for d in (
-    #     'cache',
-    #     'cache_progressive',
-    #     'audio',
-    #     'inputs',
-    #     'outputs',
-    # ):
-    #     if not directories[d].exists() or sys.platform == 'linux':
-    #         directories[d] = directories[f"{d}_default"]
-    #     try:
-    #         del directories[f"{d}_default"]
-    #     except:
-    #         pass
-
-    # if sys.platform == 'linux':
-    #     d: str = 'cache_doc'
-    #     if not directories[d].exists():
-    #         directories[d] = directories[f"{d}_default"]
-    #     try:
-    #         del directories[f"{d}_default"]
-    #     except:
-    #         pass
-
-    # for k in (
-    #     'audio',
-    #     'cache',
-    #     'cache_doc',
-    #     'cache_progressive',
-    # ):
-    #     directories[k].mkdirs(parents=True, exist_ok=True)
-
-    # directories['images'] = directories['inputs'] / "img"
-
-    # Others
-    #===========================================================================
-
-    # Discard editions
-    try:
-        editions_to_discard = list(db_common['editions']['discard'].replace(' ', '').split(','))
-    except:
-        editions_to_discard = list()
-        pass
-    nested_dict_set(
-        db_common,
-        keys=('editions', 'discard'),
-        o=editions_to_discard,
-    )
-    if verbose:
-        pprint(DB)
-        sys.exit()
-
+    # Settings
+    settings = db_common.setdefault('settings', {})
 
     # Language
-    #===========================================================================
-    # lower priority: common.ini
-    if 'language' not in db_common['settings'].keys():
-        db_common['settings']['language'] = 'fr'
+    # ------------------------------------------------------------------
+    # Lowest priority: common.toml
+    settings.setdefault('language', 'fr')
 
-    # middle priority: 'en' file stored in database folder
-    if (Path(database_path) / 'en').resolve().exists():
-        db_common['settings']['language'] = 'en'
+    # Middle priority: 'en' file stored in database folder
+    if (database_path / 'en').resolve().exists():
+        settings['language'] = 'en'
 
-    # highest priority: argument
-    if language != '':
-        db_common['settings']['language'] = language
+    # Highest priority: argument
+    if language:
+        settings['language'] = language
 
-
+    if logger.isEnabledFor(logging.DEBUG):
+        logger.debug(lightcyan("Common settings:\n    ") + pformat(db_common))

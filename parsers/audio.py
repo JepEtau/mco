@@ -1,10 +1,13 @@
 from __future__ import annotations
 from configparser import ConfigParser
+from dataclasses import dataclass
 from fractions import Fraction
+import logging
 import re
 import sys
+import tomllib
 
-from hytils import red
+from hytils import lightcyan, red
 from ._keys import (
     ep_key,
     main_chapter_keys
@@ -15,8 +18,48 @@ from .helpers import(
 )
 from denc import frame_to_ms
 from utils.mco_types import AudioSrc, ChapterAudio
+from .directories import DIRECTORIES
+from ._proxy import Slot
+from .logger import logger
 
-# TODO: refactoring, what are the differences between generique and other chapters ?
+AUDIO_SETTINGS: AudioSettings = Slot("AUDIO_SETTINGS")
+
+
+@dataclass(slots=True)
+class AudioSettings:
+    format: str = "wav"
+
+    def __str__(self) -> str:
+        return f"        {'format':<16}: {self.format}"
+
+
+
+def parse_audio_settings() -> AudioSettings:
+    """Load audio settings from audio_settings.toml."""
+
+    filepath = DIRECTORIES.config / "audio_settings.toml"
+
+    if not filepath.is_file():
+        sys.exit(f"[E] fichier de configuration manquant: {filepath}")
+
+    try:
+        with filepath.open("rb") as file:
+            data = tomllib.load(file)
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        sys.exit(
+            f"[E] parse_audio_settings: "
+            f"fichier de configuration erroné: {filepath}\n{exc}"
+        )
+
+    settings = data.get("common", {})
+
+    loaded = AudioSettings(format=settings.get("format", "wav"))
+    AUDIO_SETTINGS._set(loaded)
+    if logger.isEnabledFor(logging.DEBUG):
+        logger.debug(lightcyan("Audio settings:\n") + str(AUDIO_SETTINGS))
+
+
+
 
 def parse_audio_g(
     ch_audio: ChapterAudio,

@@ -13,7 +13,7 @@ from parsers import (
     parse_target_chapter,
     Chapter,
     DIRECTORIES,
-    task_video_settings,
+    VIDEO_SETTINGS,
 )
 from denc import vcodec_to_extension
 
@@ -121,7 +121,7 @@ def set_doc_filepath_(scene: Scene, compare: bool = False) -> None:
     elif task_name in ('tf', ):
         suffix = "_"
 
-    in_vsettings: VideoSettings = task_video_settings['hr']
+    in_vsettings: VideoSettings = VIDEO_SETTINGS['hr']
     in_ext: str = vcodec_to_extension[in_vsettings.codec]
     suffix = (
         f"{suffix}{prev_task_name}"
@@ -208,7 +208,7 @@ def set_g_asuivre_filepath_(scene: Scene,compare: bool = False) -> None:
     # Input file for this task
     prev_task_name: TaskName = _g_asuivre_previous_task[task_name]
     suffix = "hr_" if task_name in ('final', ) else ""
-    in_vsettings: VideoSettings = task_video_settings['hr']
+    in_vsettings: VideoSettings = VIDEO_SETTINGS['hr']
     in_ext: str = vcodec_to_extension[in_vsettings.codec]
     task.in_video_file = (
         in_cache_doc / prev_task_name / f"{in_basename}_{suffix}{prev_task_name}{in_ext}"

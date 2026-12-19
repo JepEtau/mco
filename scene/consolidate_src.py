@@ -23,7 +23,7 @@ from parsers import (
     TaskName,
     scene_no_str,
     DIRECTORIES,
-    task_video_settings,
+    VIDEO_SETTINGS,
 )
 from denc import (
     vcodec_to_extension
@@ -95,7 +95,7 @@ def consolidate_src_scene(
 
     # Set the progressive filepath
     basename: str = scene_inputs.interlaced.filepath.stem
-    vsettings: VideoSettings = task_video_settings['deinterlace']
+    vsettings: VideoSettings = VIDEO_SETTINGS['deinterlace']
     ext: str = vcodec_to_extension[vsettings.codec]
     filename: str = f"{basename}_{deint_hashcode}{ext}"
     progressive_fp: Path = DIRECTORIES.cache.progressive / filename
@@ -114,7 +114,7 @@ def consolidate_src_scene(
     if compare:
         _vsettings_key = 'compare'
 
-    vsettings: VideoSettings = task_video_settings.get(_vsettings_key, None)
+    vsettings: VideoSettings = VIDEO_SETTINGS.get(_vsettings_key, None)
     if vsettings is not None:
         scene['task'].video_settings = deepcopy(vsettings)
         vsettings = scene['task'].video_settings

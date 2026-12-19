@@ -28,7 +28,7 @@ from parsers import (
     calc_hash,
     Effects,
     Effect,
-    task_video_settings,
+    VIDEO_SETTINGS,
 )
 from utils.mco_utils import get_scene_cache_dir
 from .src_scene import SrcScene
@@ -191,7 +191,7 @@ def consolidate_scene(
     elif task_name == 'cg':
         _task_name = 'tf'
 
-    in_vsettings: VideoSettings = task_video_settings.get(_task_name, None)
+    in_vsettings: VideoSettings = VIDEO_SETTINGS.get(_task_name, None)
     if in_vsettings is not None:
         task.video_settings = deepcopy(in_vsettings)
         vsettings = task.video_settings
@@ -200,7 +200,7 @@ def consolidate_scene(
 
     # elif task_name_index > TASK_NAMES.index('upscale'):
     else:
-        task.video_settings = deepcopy(task_video_settings.get(task_name, None))
+        task.video_settings = deepcopy(VIDEO_SETTINGS.get(task_name, None))
         task.video_settings.pad = 0
 
     # pprint(task)

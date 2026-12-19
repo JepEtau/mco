@@ -24,7 +24,7 @@ from parsers import (
     VideoSettings,
     calc_hash,
     get_chapter_video,
-    task_video_settings,
+    VIDEO_SETTINGS,
 )
 
 
@@ -155,7 +155,7 @@ def extract_scenes(
                 if 'task' in scene:
                     concat_file.write(f"file \'{scene['task'].video_file}\' \n")
 
-        vsettings: VideoSettings = task_video_settings[task_name]
+        vsettings: VideoSettings = VIDEO_SETTINGS[task_name]
         ch_video['task'] = ProcessingTask(
             name=task_name,
             hash=hashcode,

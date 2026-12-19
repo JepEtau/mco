@@ -24,6 +24,9 @@ from .effects import Effects
 
 
 def parse_credit_target():
+    from . import directories as directories_mod
+    directories = directories_mod.DIRECTORIES
+
     verbose = False
 
     language = DB['common']['settings']['language']
@@ -31,7 +34,7 @@ def parse_credit_target():
     for k_chapter_g in credit_chapter_keys():
 
         # Open configuration file
-        filepath: Path = DIRECTORIES.config / k_chapter_g / f"{k_chapter_g}.ini"
+        filepath: Path = directories.config / k_chapter_g / f"{k_chapter_g}.ini"
         if not filepath.exists():
             if verbose:
                 print(f"Warning:{__name__}s.parse_generiques_target: missing file: {filepath}, continue")
@@ -39,7 +42,7 @@ def parse_credit_target():
 
         # Initialize structure for this generique
         DB[k_chapter_g] = {
-            'cache_path': DIRECTORIES.cache.root / k_chapter_g,
+            'cache_path': directories.cache.root / k_chapter_g,
         }
 
         DB[k_chapter_g]['audio'] = ChapterAudio(
@@ -151,10 +154,15 @@ def parse_credit_target():
 #
 #===========================================================================
 def parse_generiques(k_ed: str, verbose=False):
+    from . import directories as directories_mod
+    directories = directories_mod.DIRECTORIES
+    if directories is None:
+        raise RuntimeError("DIRECTORIES has not been initialized; call parse_directory_settings() first.")
+
 
     for k_chapter_g in credit_chapter_keys():
         # Open db file
-        filepath = DIRECTORIES.config / k_chapter_g / f"{k_chapter_g}_{k_ed}.ini"
+        filepath = directories.config / k_chapter_g / f"{k_chapter_g}_{k_ed}.ini"
         if not filepath.exists():
             if verbose:
                 print(f"Warning: {__name__}.parse_generiques: missing file: {filepath}, continue")

@@ -20,7 +20,7 @@ from processing.resize_to_4_3 import (
     TransformationValues,
     calculate_transformation_values,
 )
-from .video_settings import task_video_settings
+from .video_settings import VIDEO_SETTINGS
 
 
 @dataclass
@@ -75,7 +75,7 @@ class SceneGeometry:
         self._defined: bool = False
         self._in_size: tuple[int, int] | None = None
         self.transformation: TransformationValues | None = None
-        self.final_width, self.final_height = task_video_settings['final'].size
+        self.final_width, self.final_height = VIDEO_SETTINGS['final'].size
 
 
     @property
