@@ -6,6 +6,7 @@ from parsers import (
     ep_key,
     logger,
     DIRECTORIES,
+    AUDIO_SETTINGS,
 )
 from .helpers import run_ffmpeg_command
 from denc import ffmpeg_exe
@@ -18,8 +19,8 @@ def extract_audio_track(
     edition: str = '',
     force: bool = False
 ) -> Path:
-    print("Extracting audio from input files")
     k_ep: str = ep_key(episode)
+    logger.info(f"{k_ep}: Extracting audio from input files")
 
     if chapter in ('g_debut', 'g_fin'):
         k_src = DB[chapter]['audio']['src']['k_ep']
@@ -43,10 +44,10 @@ def extract_audio_track(
         sys.exit(f"Error: audio: input file is missing, edition: {k_ed}")
 
     # Output audio file
-    out_directory: Path = DIRECTORIES.audio
+    out_directory: Path = DIRECTORIES.cache.audio
     out_directory.mkdir(parents=True, exist_ok=True)
 
-    out_filename: str = f"{k_src}_{k_ed}_audio.{DB['common']['settings']['audio_format']}"
+    out_filename: str = f"{k_src}_{k_ed}_audio.{AUDIO_SETTINGS.format}"
     out_filepath: Path = out_directory / out_filename
 
     if out_filepath.exists():

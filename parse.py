@@ -71,7 +71,7 @@ def main():
     print(f"{lightcyan("Language:")} {arguments.lang}")
 
     # Parse database
-    dependencies = parse_database(episode=episode, lang=arguments.lang)
+    parse_database(episode=episode, lang=arguments.lang)
     gc.collect()
 
 

@@ -9,6 +9,7 @@ from .helpers import nested_dict_set
 from .db import DB
 from .directories import DIRECTORIES
 from ._keys import Chapter, ep_no
+from .logger import logger
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -36,7 +37,7 @@ def replace_scene_bounds_(k_ep: str, k_ed: str, verbose: bool = False) -> None:
         frame_no = scene['start']
         new_frame_no = frame_no + 1
         if frame_no in sr:
-            print(yellow(f"{k_ep}:{scene['no']} (start) already in replace list {frame_no} <- {sr[frame_no]}"))
+            logger.warning(yellow(f"{k_ep}:{scene['no']} (start) already in replace list {frame_no} <- {sr[frame_no]}"))
             if sr[frame_no] != new_frame_no:
                 print(red(f"  different: {sr[frame_no]} != {new_frame_no}"))
 

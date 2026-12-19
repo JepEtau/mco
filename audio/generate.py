@@ -5,9 +5,10 @@ from denc import (
     ms_to_frame,
     frame_to_ms,
 )
-from hytils import lightgreen, red
+from hytils import lightcyan, lightgreen, red
 from parsers import (
     DB,
+    AUDIO_SETTINGS,
     get_frame_rate,
     ep_key,
     logger,
@@ -34,222 +35,222 @@ def generate_audio_track(
     fps = get_frame_rate()
     db_audio = DB[k]['audio']
 
-    if Path(out_filepath).exists() and not force:
-        target_str: str = f"{k}:{chapter}" if episode is not None and chapter is not None else f"{k}"
-        print(f"{target_str}: audio track already generated: {out_filepath}")
+    target_str: str = f"{k}:{chapter}" if episode and chapter else f"{k}"
+    if out_filepath.exists() and not force:
+        print(f"{lightcyan(target_str)}: audio track already exist: {out_filepath}")
         return
 
-    # Use a specific function
+    # Use a specific function for opening and closing credits
     if k in ('g_debut', 'g_fin'):
         _generate_audio_track_g(
             k_ch=k,
             out_filepath=out_filepath,
             force=force,
         )
-        return
 
-    # Source
-    k_ed, k_ep = db_audio['src']['k_ed'], ep_key(episode)
-    logger.debug(f"extract audio from {k_ed}:{k_ep}")
-
-    # Extract audio file if needed
-    input_filepath = extract_audio_track(
-        episode=k_ep,
-        edition=k_ed,
-        force=force
-    )
-
-    print(f"{k}: generate audio track")
-
-    # Read the input audio file
-    channel_count, sample_rate, in_track, duration = read_audio(
-        input_filepath,
-    )
-    sample_rate = int(sample_rate / 1000)
-
-    logger.debug(f"{k_ep}: generate audio, settings:")
-    logger.debug(f" sample rate: {sample_rate}")
-    logger.debug(f" in_track: {in_track}")
-    logger.debug(f" duration: {duration}")
-    logger.debug(f" channels: {channel_count}")
-
-    # Create output buffers
-    out_left_channel = np.empty((0,0), dtype=np.int32)
-    out_right_channel = np.empty((0,0), dtype=np.int32)
-    if channel_count > 1:
-        in_left_channel = in_track[:, 0]
-        in_right_channel = in_track[:, 1]
     else:
-        in_left_channel = in_track
-    in_track_dtype = in_left_channel.dtype
+        # Source
+        k_ed, k_ep = db_audio['src']['k_ed'], ep_key(episode)
+        logger.debug(f"extract audio from {k_ed}:{k_ep}")
 
-    # Generate an output file
-    ext = DB['common']['settings']['audio_format']
+        # Extract audio file if needed
+        input_filepath = extract_audio_track(
+            episode=k_ep,
+            edition=k_ed,
+            force=force
+        )
 
-    frame_count_prev: int = 0
-    frame_count: int = 0
-    samples_count: int = 0
-    for k in main_chapter_keys():
-        if db_audio[k]['duration'] == 0:
-            continue
+        # Read the input audio file
+        channel_count, sample_rate, in_track, duration = read_audio(
+            input_filepath,
+        )
+        sample_rate = int(sample_rate / 1000)
 
-        logger.debug(f"  {k}:")
-        # Add silence for A/V sync
-        if db_audio[k]['avsync'] > 0:
-            samples_count = int(db_audio[k]['avsync'] * sample_rate)
-            logger.debug(f"\t  avsync: {db_audio[k]['avsync']} -> {samples_count} (({ms_to_frame(samples_count/sample_rate, fps):.1f}f")
-            out_left_channel = np.append(out_left_channel, np.full(abs(samples_count), 0, dtype=in_track_dtype))
-            if channel_count > 1:
-                out_right_channel = np.append(out_right_channel, np.full(abs(samples_count), 0, dtype=in_track_dtype))
+        logger.debug(f"{k_ep}: generate audio, settings:")
+        logger.debug(f" sample rate: {sample_rate}")
+        logger.debug(f" in_track: {in_track}")
+        logger.debug(f" duration: {duration}")
+        logger.debug(f" channels: {channel_count}")
 
-        # Concatenate segments
-        for s in db_audio[k]['segments']:
-            start = int(s['start'] * sample_rate)
-            end = int(s['end'] * sample_rate)
+        # Create output buffers
+        out_left_channel = np.empty((0,0), dtype=np.int32)
+        out_right_channel = np.empty((0,0), dtype=np.int32)
+        if channel_count > 1:
+            in_left_channel = in_track[:, 0]
+            in_right_channel = in_track[:, 1]
+        else:
+            in_left_channel = in_track
+        in_track_dtype = in_left_channel.dtype
 
-            if 'k_ep' in s.keys():
-                # Import this segment from another episode
-                logger.debug("Generate_audio_track: import from other episode")
-                k_ep_src = s['k_ep']
-                tmp_filepath: Path = out_filepath.parent / f"{k_ep_src}_{k_ed}_audio.{ext}"
-                if not tmp_filepath.exists():
-                    tmp_filepath = extract_audio_track(
-                        episode=k_ep_src,
-                        edition=k_ed,
-                        force=force
-                    )
-                logger.debug("\n    ".join([
-                    f"sample rate: {sample_rate}",
-                    f"in_track: {in_track}",
-                    f"duration: {duration}",
-                    f"channels: {channel_count}",
-                ]))
+        # Generate an output file
+        ext = AUDIO_SETTINGS.format
 
-                channel_count, sample_rate_src, in_track, duration = read_audio(tmp_filepath)
-                if channel_count > 1:
-                    in_left_channel_tmp = in_track[:, 0]
-                    in_right_channel_tmp = in_track[:, 1]
-                else:
-                    in_left_channel_tmp = in_track
-
-                sample_rate_src = int(sample_rate_src / 1000)
-                start = int(s['start'] * sample_rate_src)
-                end = int(s['end'] * sample_rate_src)
-                logger.debug(" ".join([
-                    f"    [{start} ... {end}] ({end-start})",
-                    f"([{ms_to_frame(start/sample_rate_src, fps)}f",
-                    f"... {ms_to_frame(end/sample_rate_src, fps)}f]",
-                    f"({ms_to_frame((end-start)/sample_rate_src, fps)}f)",
-                ]))
-                out_left_channel = np.append(
-                    out_left_channel,
-                    in_left_channel_tmp[start:end]
-                )
-                if channel_count > 1:
-                    out_right_channel = np.append(
-                        out_right_channel,
-                        in_right_channel_tmp[start:end]
-                    )
+        frame_count_prev: int = 0
+        frame_count: int = 0
+        samples_count: int = 0
+        for k in main_chapter_keys():
+            if db_audio[k]['duration'] == 0:
                 continue
 
-            else:
-                tmp_left = np.array(in_left_channel[start:end])
+            logger.debug(f"  {k}:")
+            # Add silence for A/V sync
+            if db_audio[k]['avsync'] > 0:
+                samples_count = int(db_audio[k]['avsync'] * sample_rate)
+                logger.debug(f"\t  avsync: {db_audio[k]['avsync']} -> {samples_count} (({ms_to_frame(samples_count/sample_rate, fps):.1f}f")
+                out_left_channel = np.append(out_left_channel, np.full(abs(samples_count), 0, dtype=in_track_dtype))
                 if channel_count > 1:
-                    tmp_right = np.array(in_right_channel[start:end])
+                    out_right_channel = np.append(out_right_channel, np.full(abs(samples_count), 0, dtype=in_track_dtype))
 
-            if 'silence' in s:
-                samples_count = frame_to_ms(ms_to_frame(int(s['silence'], fps), fps) * sample_rate)
-                logger.debug("\t\tsilence: %d ms" % (samples_count / sample_rate))
-                out_left_channel = np.append(out_left_channel, np.full(samples_count, 0, dtype=in_track_dtype))
-                if channel_count > 1:
-                    out_right_channel = np.append(out_right_channel, np.full(samples_count, 0, dtype=in_track_dtype))
-            else:
-                # Append segment
-                logger.debug("\t\t[%d ... %d] (%d) ([(%.1ff) ... (%.1ff)] (%.1ff))" % (
-                        start, end, end-start,
-                        ms_to_frame(start/sample_rate, fps),
-                        ms_to_frame(end/sample_rate, fps),
-                        ms_to_frame((end-start)/sample_rate, fps)
+            # Concatenate segments
+            for s in db_audio[k]['segments']:
+                start = int(s['start'] * sample_rate)
+                end = int(s['end'] * sample_rate)
+
+                if 'k_ep' in s.keys():
+                    # Import this segment from another episode
+                    logger.debug("Generate_audio_track: import from other episode")
+                    k_ep_src = s['k_ep']
+                    tmp_filepath: Path = out_filepath.parent / f"{k_ep_src}_{k_ed}_audio.{ext}"
+                    if not tmp_filepath.exists():
+                        tmp_filepath = extract_audio_track(
+                            episode=k_ep_src,
+                            edition=k_ed,
+                            force=force
+                        )
+                    logger.debug("\n    ".join([
+                        f"sample rate: {sample_rate}",
+                        f"in_track: {in_track}",
+                        f"duration: {duration}",
+                        f"channels: {channel_count}",
+                    ]))
+
+                    channel_count, sample_rate_src, in_track, duration = read_audio(tmp_filepath)
+                    if channel_count > 1:
+                        in_left_channel_tmp = in_track[:, 0]
+                        in_right_channel_tmp = in_track[:, 1]
+                    else:
+                        in_left_channel_tmp = in_track
+
+                    sample_rate_src = int(sample_rate_src / 1000)
+                    start = int(s['start'] * sample_rate_src)
+                    end = int(s['end'] * sample_rate_src)
+                    logger.debug(" ".join([
+                        f"    [{start} ... {end}] ({end-start})",
+                        f"([{ms_to_frame(start/sample_rate_src, fps)}f",
+                        f"... {ms_to_frame(end/sample_rate_src, fps)}f]",
+                        f"({ms_to_frame((end-start)/sample_rate_src, fps)}f)",
+                    ]))
+                    out_left_channel = np.append(
+                        out_left_channel,
+                        in_left_channel_tmp[start:end]
+                    )
+                    if channel_count > 1:
+                        out_right_channel = np.append(
+                            out_right_channel,
+                            in_right_channel_tmp[start:end]
+                        )
+                    continue
+
+                else:
+                    tmp_left = np.array(in_left_channel[start:end])
+                    if channel_count > 1:
+                        tmp_right = np.array(in_right_channel[start:end])
+
+                if 'silence' in s:
+                    samples_count = frame_to_ms(ms_to_frame(int(s['silence'], fps), fps) * sample_rate)
+                    logger.debug("\t\tsilence: %d ms" % (samples_count / sample_rate))
+                    out_left_channel = np.append(out_left_channel, np.full(samples_count, 0, dtype=in_track_dtype))
+                    if channel_count > 1:
+                        out_right_channel = np.append(out_right_channel, np.full(samples_count, 0, dtype=in_track_dtype))
+                else:
+                    # Append segment
+                    logger.debug("\t\t[%d ... %d] (%d) ([(%.1ff) ... (%.1ff)] (%.1ff))" % (
+                            start, end, end-start,
+                            ms_to_frame(start/sample_rate, fps),
+                            ms_to_frame(end/sample_rate, fps),
+                            ms_to_frame((end-start)/sample_rate, fps)
+                    ))
+                    out_left_channel = np.append(
+                        out_left_channel,
+                        tmp_left.astype(in_track.dtype)
+                    )
+                    if channel_count > 1:
+                        out_right_channel = np.append(
+                            out_right_channel,
+                            tmp_right.astype(in_track.dtype)
+                        )
+
+            # Apply fadeout at the end of this part
+            if db_audio[k]['fadeout'] != 0:
+                samples_count = int(db_audio[k]['fadeout'] * sample_rate)
+                logger.debug("\t\tfadeout: alg:%s, %d (%.1ff)" % (
+                    db_audio[k]['fade_alg'],
+                    samples_count,
+                    ms_to_frame(samples_count/sample_rate, fps)
                 ))
+                # https://www.hackaudio.com/digital-signal-processing/combining-signals/fade-inout/
+                # https://github.com/spatialaudio/selected-topics-in-audio-signal-processing-exercises/blob/master/tools.py
+                fade_curve = np.arange(samples_count) / samples_count
+
+                if db_audio[k]['fade_alg'] == 'sin':
+                    fade_curve = 1 - np.sin(fade_curve * np.pi / 2)
+                elif db_audio[k]['fade_alg'] == 'cos':
+                    fade_curve = 1 - ((1 - np.cos(fade_curve * np.pi)) / 2)
+                else:
+                    # logarithmic
+                    fade_curve = np.power(0.1, fade_curve * 5)
+
+                out_len = len(out_left_channel)
+                logger.debug(f" out_len(L): {out_len}")
+                logger.debug(f" out_len(R): {len(out_right_channel)}")
+                out_left_channel[out_len - samples_count:] = out_left_channel[out_len - samples_count:] * fade_curve
+                if channel_count > 1:
+                    out_right_channel[out_len - samples_count:] = out_right_channel[out_len - samples_count:] * fade_curve
+
+            # Add a silence between 2 chapters
+            if db_audio[k]['silence'] != 0:
+                # round to a number a frame
+                samples_count = int(frame_to_ms(
+                    ms_to_frame(int(db_audio[k]['silence']), fps) * sample_rate,
+                    fps
+                ))
+                # note, patch 'count' set only for debug
+                # db_audio[k]['silence'] = ms_to_frame(samples_count/sample_rate)
+                logger.debug("\t\tsilence: %d (%.1ff)" % (
+                    samples_count, ms_to_frame(samples_count/sample_rate, fps))
+                )
                 out_left_channel = np.append(
                     out_left_channel,
-                    tmp_left.astype(in_track.dtype)
+                    np.full(samples_count, 0, dtype=in_track_dtype)
                 )
                 if channel_count > 1:
                     out_right_channel = np.append(
                         out_right_channel,
-                        tmp_right.astype(in_track.dtype)
+                        np.full(samples_count, 0, dtype=in_track_dtype)
                     )
 
-        # Apply fadeout at the end of this part
-        if db_audio[k]['fadeout'] != 0:
-            samples_count = int(db_audio[k]['fadeout'] * sample_rate)
-            logger.debug("\t\tfadeout: alg:%s, %d (%.1ff)" % (
-                db_audio[k]['fade_alg'],
-                samples_count,
-                ms_to_frame(samples_count/sample_rate, fps)
-            ))
-            # https://www.hackaudio.com/digital-signal-processing/combining-signals/fade-inout/
-            # https://github.com/spatialaudio/selected-topics-in-audio-signal-processing-exercises/blob/master/tools.py
-            fade_curve = np.arange(samples_count) / samples_count
-
-            if db_audio[k]['fade_alg'] == 'sin':
-                fade_curve = 1 - np.sin(fade_curve * np.pi / 2)
-            elif db_audio[k]['fade_alg'] == 'cos':
-                fade_curve = 1 - ((1 - np.cos(fade_curve * np.pi)) / 2)
-            else:
-                # logarithmic
-                fade_curve = np.power(0.1, fade_curve * 5)
-
-            out_len = len(out_left_channel)
-            logger.debug(f" out_len(L): {out_len}")
-            logger.debug(f" out_len(R): {len(out_right_channel)}")
-            out_left_channel[out_len - samples_count:] = out_left_channel[out_len - samples_count:] * fade_curve
-            if channel_count > 1:
-                out_right_channel[out_len - samples_count:] = out_right_channel[out_len - samples_count:] * fade_curve
-
-        # Add a silence between 2 chapters
-        if db_audio[k]['silence'] != 0:
-            # round to a number a frame
-            samples_count = int(frame_to_ms(
-                ms_to_frame(int(db_audio[k]['silence']), fps) * sample_rate,
-                fps
-            ))
-            # note, patch 'count' set only for debug
-            # db_audio[k]['silence'] = ms_to_frame(samples_count/sample_rate)
-            logger.debug("\t\tsilence: %d (%.1ff)" % (
-                samples_count, ms_to_frame(samples_count/sample_rate, fps))
+            frame_count = ms_to_frame(len(out_left_channel)/sample_rate, fps)
+            logger.debug(
+                f"\t  total: {frame_count - frame_count_prev} frames (count={frame_count}, count_prev={frame_count_prev})"
             )
-            out_left_channel = np.append(
-                out_left_channel,
-                np.full(samples_count, 0, dtype=in_track_dtype)
+            frame_count_prev = frame_count
+
+
+        logger.debug(f" ->{out_filepath}")
+
+        if channel_count > 1:
+            out_track_stereo = np.ascontiguousarray(np.vstack((out_left_channel, out_right_channel)).transpose())
+        else:
+            # Create a stereo buffer (16bit)
+            out_track_stereo = np.ascontiguousarray(
+                np.vstack(
+                    (out_left_channel.astype(np.int16), out_left_channel.astype(np.int16))
+                ).transpose()
             )
-            if channel_count > 1:
-                out_right_channel = np.append(
-                    out_right_channel,
-                    np.full(samples_count, 0, dtype=in_track_dtype)
-                )
 
-        frame_count = ms_to_frame(len(out_left_channel)/sample_rate, fps)
-        logger.debug(
-            f"\t  total: {frame_count - frame_count_prev} frames (count={frame_count}, count_prev={frame_count_prev})"
-        )
-        frame_count_prev = frame_count
+        write_audio(out_filepath, out_track_stereo, sample_rate=sample_rate*1000)
 
-
-    logger.debug(f" ->{out_filepath}")
-
-    if channel_count > 1:
-        out_track_stereo = np.ascontiguousarray(np.vstack((out_left_channel, out_right_channel)).transpose())
-    else:
-        # Create a stereo buffer (16bit)
-        out_track_stereo = np.ascontiguousarray(
-            np.vstack(
-                (out_left_channel.astype(np.int16), out_left_channel.astype(np.int16))
-            ).transpose()
-        )
-
-    write_audio(out_filepath, out_track_stereo, sample_rate=sample_rate*1000)
+    print(f"{lightcyan(target_str)}: {out_filepath}")
 
 
 
@@ -285,7 +286,6 @@ def _generate_audio_track_g(
         edition=k_ed,
         force=force
     )
-    print(f"{k_ch}: generate audio track")
 
     channel_count, sample_rate, in_track, duration = read_audio(in_filepath)
     sample_rate = int(sample_rate / 1000)

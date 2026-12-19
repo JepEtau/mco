@@ -11,6 +11,7 @@ from parsers import (
     ep_key,
     get_frame_rate,
     DIRECTORIES,
+    AUDIO_SETTINGS,
 )
 
 
@@ -103,12 +104,12 @@ def get_output_filepath(
     db_audio = DB[k_ep_or_ch]['audio']
 
     # Working dir, maybe customized
-    out_directory: Path = DIRECTORIES.audio
+    out_directory: Path = DIRECTORIES.cache.audio
     out_directory.mkdir(parents=True, exist_ok=True)
 
     # Output filename
     suffix = f"_{db_audio['lang']}" if db_audio['lang'] != 'fr' else ''
-    out_filename = f"{k_ep_or_ch}_audio{suffix}.{DB['common']['settings']['audio_format']}"
+    out_filename = f"{k_ep_or_ch}_audio{suffix}.{AUDIO_SETTINGS.format}"
     out_filepath = out_directory / out_filename
 
     logger.debug(f"  {k_ep_or_ch}, {out_filepath}")

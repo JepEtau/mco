@@ -8,7 +8,7 @@ from audio import (
     generate_audio_track,
     get_audio_frame_count,
 )
-from hytils import lightgreen, orange, red
+from hytils import lightgreen, red
 from parsers import (
     DB,
     ep_key,
@@ -45,8 +45,7 @@ def main():
     arguments = parser.parse_args()
 
     if arguments.debug:
-        logger.addHandler(logging.StreamHandler(sys.stdout))
-        logger.setLevel("DEBUG")
+        logger.setLevel(logging.DEBUG)
 
     episode: int = arguments.episode
     chapter: str = arguments.chapter
@@ -97,11 +96,8 @@ def main():
 
         elif process == 'generate' and chapter in ('g_debut', 'g_fin'):
             if edition != DB[chapter]['audio']['src']['k_ed']:
-                print(orange(
-                    f"[I] use edition: \'{DB[chapter]['audio']['src']['k_ed']}\'")
-                )
+                logger.info(f"Use edition: \'{DB[chapter]['audio']['src']['k_ed']}\'")
             generate_audio_track(
-                DB,
                 chapter=chapter,
                 force=arguments.force
             )

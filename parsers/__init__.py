@@ -1,12 +1,13 @@
 from .db import DB
-from .directories import DIRECTORIES
-from .video_settings import VIDEO_SETTINGS
-
 from .database import (
     parse_database,
     get_dependencies,
 )
 from .logger import logger
+
+from .directories import DIRECTORIES
+from .video_settings import VIDEO_SETTINGS
+from .audio import AUDIO_SETTINGS
 
 from ._types import (
     Database,
@@ -108,6 +109,8 @@ __all__ = [
     "DB",
     "DIRECTORIES",
     "VIDEO_SETTINGS",
+    "AUDIO_SETTINGS",
+
     "clean_ffmpeg_filter",
     "logger",
     "parse_database",

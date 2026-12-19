@@ -43,6 +43,24 @@ def _format(obj: object, indent: int, width: int = 22) -> list[str]:
 
     return lines
 
+
+def _resolve_cache_dir(root: Path, configured: str, default: str) -> Path:
+    target = _absolute(root, configured)
+    if _IS_LINUX:
+        target = _absolute(root, default)
+    else:
+        try:
+            target.mkdir(parents=True, exist_ok=True)
+            return target
+        except OSError:
+            target = _absolute(root, default)
+
+    target.mkdir(parents=True, exist_ok=True)
+    return target
+
+
+
+
 @dataclass(slots=True)
 class CacheDirectories:
     root: Path
@@ -52,6 +70,8 @@ class CacheDirectories:
 
     def __str__(self) -> str:
         return "\n".join(_format(self, indent=8, width=18))
+
+
 
 @dataclass(slots=True)
 class Directories:
@@ -70,9 +90,7 @@ class Directories:
             with filepath.open("rb") as file:
                 data = tomllib.load(file)
         except FileNotFoundError:
-            raise FileNotFoundError(
-                f"Configuration file not found: {filepath}"
-            ) from None
+            raise FileNotFoundError(f"Configuration file not found: {filepath}") from None
 
         paths, defaults = data["paths"], data["defaults"]
         root = Path(data["linux"]["root"]) if _IS_LINUX else _PROJECT_ROOT
@@ -81,7 +99,7 @@ class Directories:
         outputs = _pick(root, paths["outputs"], defaults["outputs"])
 
         cache = CacheDirectories(**{
-            name: _pick(root, paths["cache"][name], defaults["cache"][name])
+            name: _resolve_cache_dir(root, paths["cache"][name], defaults["cache"][name])
             for name in ("root", "progressive", "doc", "audio")
         })
 
