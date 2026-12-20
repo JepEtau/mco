@@ -50,7 +50,7 @@ def main():
     print("\t- parse database")
 
     # Parse database
-    parse_database(episode=episode, lang=arguments.lang)
+    parse_database(episode=episode, language=arguments.lang)
     gc.collect()
 
 

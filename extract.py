@@ -10,7 +10,7 @@ from parsers import (
     Chapter,
 )
 from parsers.episode import parse_episode
-from utils.arg_parser import common_argument_parser
+from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger as main_logger
 from video.extract_scenes import extract_scenes
 
@@ -19,7 +19,7 @@ from video.extract_scenes import extract_scenes
 def main():
     # Arguments
     parser: ArgumentParser = common_argument_parser(
-        description="Generate the HR scenes",
+        description="Extract the scene from deinterlaced videos",
         add_language=True
     )
 
@@ -31,49 +31,37 @@ def main():
     )
 
     arguments = parser.parse_args()
+    (
+        episode,
+        chapter,
+        debug,
+        task,
+        language,
+        scene_no, scene_min, scene_max
+    ) = extract_and_validate_args(parser=parser, arguments=arguments)
+    edition: str = arguments.edition
+    simulate: bool = arguments.simulate
 
-    if arguments.debug:
-        main_logger.addHandler(logging.StreamHandler(sys.stdout))
+    if debug:
         main_logger.setLevel("DEBUG")
 
-    episode: int = arguments.episode
-    chapter: Chapter = arguments.chapter
-    if episode == 0 and chapter == '':
-        parser.print_help()
-        sys.exit(red("Error: at least an episode or a chapter shall be specified"))
-
-    if episode != 0 and chapter == '':
-        chapter = 'episode'
-
-    if not (episode > 0 or episode <= 39 or episode == 99):
-        sys.exit(red("Episode must be between 1 and 39"))
-
-    if chapter in ('g_debut', 'g_fin'):
-        episode = 0
-    if episode != 0:
-        print(f"Episode: {episode}")
-    if chapter != '':
-        print(f"Chapter: {chapter}")
-    print("Tasks:")
-    print("\t- parse database")
-
     # Parse database
-    parse_database(episode=episode, edition=arguments.edition)
+    parse_database(episode=episode, edition=edition)
     gc.collect()
 
-    parse_episode(k_ed=arguments.edition, k_ep=arguments.episode)
+    parse_episode(k_ed=edition, k_ep=episode)
     extract_scenes(
-        episode=arguments.episode,
-        single_chapter=arguments.chapter,
+        episode=episode,
+        single_chapter=chapter,
         task_name='extract',
         force=arguments.force,
-        simulation=arguments.simulate,
-        scene_no=arguments.scene,
-        scene_min=arguments.scene_min,
-        scene_max=arguments.scene_max,
+        simulate=simulate,
+        scene_no=scene_no,
+        scene_min=scene_min,
+        scene_max=scene_max,
         watermark=arguments.watermark,
-        edition=arguments.edition,
-        debug=arguments.debug
+        edition=edition,
+        debug=debug
     )
 
 

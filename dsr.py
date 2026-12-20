@@ -105,7 +105,7 @@ def main():
         episode = arguments.episode
     parse_database(
         episode=episode,
-        lang=arguments.lang,
+        language=arguments.lang,
         edition=arguments.edition,
     )
     gc.collect()

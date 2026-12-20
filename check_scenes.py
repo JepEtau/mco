@@ -14,7 +14,7 @@ from parsers import (
 )
 from parsers.p_print import pprint_scene_mapping
 from scene.consolidate import consolidate_scene
-from utils.arg_parser import common_argument_parser
+from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger as main_logger
 from utils.mco_types import ChapterVideo, Scene
 from utils.mco_utils import calculate_scene_frame_count
@@ -29,40 +29,29 @@ def main():
     # Arguments
     parser: ArgumentParser = common_argument_parser('Upscale scenes', add_language=True)
     arguments = parser.parse_args()
+    (
+        episode,
+        chapter,
+        debug,
+        task,
+        language,
+        scene_no, scene_min, scene_max
+    ) = extract_and_validate_args(parser=parser, arguments=arguments)
+    edition: str = arguments.edition
+    simulate: bool = arguments.simulate
 
     if arguments.debug:
-        main_logger.addHandler(logging.StreamHandler(sys.stdout))
         main_logger.setLevel("DEBUG")
 
-    episode: int = arguments.episode
-    chapter: str = arguments.chapter
-    if episode == 0 and chapter == '':
-        parser.print_help()
-        sys.exit(red("Error: at least an episode or a chapter shall be specified"))
-
-    if episode < 0 or episode > 39:
-        sys.exit(red("Episode must be between 1 and 39"))
-
-    if chapter in ('g_debut', 'g_fin'):
-        episode = 0
-    if episode != 0:
-        print(f"Episode: {episode}")
-    if chapter != '':
-        print(f"Chapter: {chapter}")
-    print(f"Language: {arguments.lang}")
-    print("Tasks:")
-    print("\t- parse database")
-
     # Parse database
-    k_ep: str = ep_key(arguments.episode)
+    k_ep: str = ep_key(episode)
     k_ch: Chapter = 'episode'
 
-    parse_database(episode=k_ep, lang=arguments.lang)
+    parse_database(episode=k_ep, language=language)
     gc.collect()
 
-    task_name: TaskName = arguments.task
-    if not task_name:
-        task_name = 'cg'
+    if not task:
+        task = 'cg'
 
 
     ch_video: ChapterVideo = get_chapter_video(k_ep, k_ch)
@@ -71,7 +60,7 @@ def main():
     for scene in scenes:
         pprint_scene_mapping(scene)
         # Consolidate this scene
-        consolidate_scene(scene, task_name=task_name)
+        consolidate_scene(scene, task_name=task)
 
         # Out vidoe file
         out_video_fp: Path = scene['task'].video_file

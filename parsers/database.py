@@ -52,23 +52,26 @@ from .db import DB
 
 def parse_database(
     episode: str | int,
-    lang: Literal['en', 'fr'] = 'fr',
+    language: Literal['en', 'fr'] = 'fr',
     edition: str = '',
     ignore_av_sync: bool = False,
     avsync_stats: bool = False,
-    verbose: bool = False,
+    debug: bool = False,
 ) -> dict[str, tuple[int]]:
     """Parse the database for a specified episode
         - ignore avsync when called by a tool or for stats before aligning AV channels
         - avsync_stats: to consolidate AV sync only -> ignore geometry, ....
     """
 
+    if debug:
+        logger.setLevel("DEBUG")
+
     k_ep = f"ep{episode:02}" if isinstance(episode, int) else episode
     logger.debug(lightcyan(f"parse database, target: ") + f"{k_ep if k_ep != "ep00" else ''}")
 
     # Parse and merge dictionaries -> common configuration
     parse_directory_settings()
-    parse_common_settings(language=lang)
+    parse_common_settings(language=language)
     parse_video_settings()
     parse_audio_settings()
     parse_editions()
@@ -111,7 +114,7 @@ def parse_database(
         raise
 
     # Add the reference
-    if lang == 'fr':
+    if language == 'fr':
         if 'k' not in dependencies:
             dependencies['k'] = []
         dependencies['k'].append('ep01')
@@ -220,7 +223,7 @@ def parse_database(
 
     stats: dict[str, Any] | None = None
     if k_ep != 'ep00':
-        consolidate_av_tracks(k_ep=k_ep, verbose=verbose)
+        consolidate_av_tracks(k_ep=k_ep, verbose=debug)
 
         stats = pprint_episode(k_ep=k_ep)
     else:

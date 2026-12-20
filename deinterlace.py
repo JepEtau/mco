@@ -29,6 +29,7 @@ from processing.deint import (
     generate_avs_script,
 )
 from processing.decoder import decoder_frame_prop
+from utils.arg_parser import extract_and_validate_args
 from utils.mco_types import Inputs
 from utils.media import (
     extract_media_info_mco,
@@ -45,52 +46,6 @@ from utils.logger import main_logger
 def main():
     # Arguments
     parser = argparse.ArgumentParser(description="Deinterlace")
-    parser.add_argument(
-        "--episode",
-        "-ep",
-        type=int,
-        default=0,
-        required=False,
-        help="from 1 to 39"
-    )
-
-    parser.add_argument(
-        "--chapter",
-        choices=all_chapter_keys(),
-        default='',
-        required=False,
-        help="Chapter"
-    )
-
-    parser.add_argument(
-        "--en",
-        action="store_true",
-        required=False,
-        help="English version"
-    )
-
-    parser.add_argument(
-        "--debug",
-        action="store_true",
-        required=False,
-        help="debug"
-    )
-
-    parser.add_argument(
-        "--force",
-        action="store_true",
-        required=False,
-        help="force"
-    )
-
-    parser.add_argument(
-        "--edition",
-        "-ed",
-        choices=['f', 'k', 's', 'j', 's0'],
-        default='',
-        required=False,
-        help="deinterlace video of this edition only"
-    )
 
     # Deinterlace
     parser.add_argument(
@@ -140,38 +95,19 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
     )
 
     arguments = parser.parse_args()
-
-    if arguments.debug:
-        parse_logger.addHandler(logging.StreamHandler(sys.stdout))
-        parse_logger.setLevel("WARNING")
-
-        main_logger.addHandler(logging.StreamHandler(sys.stdout))
-        main_logger.setLevel("DEBUG")
-
-    episode: int = arguments.episode
-    chapter: str = arguments.chapter
-    if episode == 0 and chapter == '':
-        sys.exit("Error: at least an episode or a chapter shall be specified")
-
-    if not (episode > 0 or episode <= 39 or episode == 99):
-        sys.exit(red("Episode must be between 1 and 39"))
-
-    if chapter in ('g_debut', 'g_fin'):
-        episode = 0
-    if episode != 0:
-        print(f"Episode: {episode}")
-    if chapter != '':
-        print(f"Chapter: {chapter}")
-    print(f"Language: {'en' if arguments.en else 'fr'}")
-    print("Tasks:")
-    print("\t- parse database")
+    (
+        episode,
+        chapter,
+        debug,
+        task,
+        language,
+        scene_no, scene_min, scene_max
+    ) = extract_and_validate_args(parser=parser, arguments=arguments)
+    edition: str = arguments.edition
+    simulate: bool = arguments.simulate
 
     # Parse database
-    parse_database(
-        episode=episode,
-        lang='en' if arguments.en else 'fr',
-        edition=arguments.edition
-    )
+    parse_database(episode=episode, edition=edition)
     gc.collect()
 
     ep: str = ep_key(episode)
@@ -192,12 +128,12 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
         if ed not in editions
     ]
 
-    if arguments.edition not in dependencies:
-        dependencies[arguments.edition] = [f"ep{arguments.episode:02}"]
-    if arguments.edition not in editions:
-        editions.append(arguments.edition)
+    if edition not in dependencies:
+        dependencies[edition] = [f"ep{episode:02}"]
+    if edition not in editions:
+        editions.append(edition)
 
-    if arguments.debug:
+    if debug:
         print(cyan("Dependencies"))
         pprint(dependencies)
         pprint(editions)
@@ -206,10 +142,10 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
     in_videos: OrderedDict[Path, dict[str, set]] = OrderedDict()
 
     for k_ed in editions:
-        if k_ed not in dependencies and k_ed != arguments.edition:
+        if k_ed not in dependencies and k_ed != edition:
             continue
 
-        if arguments.edition != '' and k_ed != arguments.edition:
+        if edition != '' and k_ed != edition:
             continue
 
         for k_ep in dependencies[k_ed]:
@@ -231,7 +167,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
                     }
                 in_videos[fp]['segments'].add(segment)
 
-    if arguments.debug:
+    if debug:
         print(cyan("Dependencies"))
         pprint(in_videos)
 
@@ -239,8 +175,6 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
 
     for in_video, value in in_videos.items():
         ed, ep = value['ed_ep']
-        # if arguments.edition != '' and ed != arguments.edition:
-        #     continue
 
         # Input media
         in_media_fp: Path = in_video
@@ -254,7 +188,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             extract_media_info_mco(in_media_fp)
             sys.exit(f"[E] {in_media_fp} is not a valid input media file")
 
-        if arguments.debug:
+        if debug:
             print(lightcyan("FFmpeg media info:"))
             print(in_media_fp)
             print(lightcyan("to media info:"))
@@ -272,7 +206,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             in_video_info,
             deint_algo=arguments.deint,
         )
-        if arguments.debug:
+        if debug:
             print(cyan("Decoder:"))
             print(f"\tshape: {d_shape}")
             print(f"\tdtype: {d_dtype}")
@@ -392,7 +326,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
         )
         print(cyan(f"Number of frames:"), f"{frame_count}")
 
-        if arguments.debug:
+        if debug:
             print(f"{hashcode} -> {filter_str}")
             print(' '.join(e_command))
 
@@ -406,7 +340,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
         )
 
         stdout, stderr = sub_process.communicate()
-        if arguments.debug:
+        if debug:
             if stderr is not None:
                 for line in stderr.decode('utf-8').split('\n'):
                     print(line)

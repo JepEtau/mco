@@ -69,7 +69,7 @@ def main():
         single_chapter=k_ch,
         task_name='lr',
         force=arguments.force,
-        simulation=arguments.simulate,
+        simulate=arguments.simulate,
         scene_no=scene_no,
         scene_min=arguments.scene_min,
         scene_max=arguments.scene_max,

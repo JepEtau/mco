@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from av_merge.chapters import add_chapters
 from hytils import lightcyan, lightgreen, red
 from parsers import (
     DB,
@@ -70,7 +71,7 @@ def combine_av_tracks(
     k_ch: Chapter = '',
     task: TaskName = 'lr',
     force: bool = False,
-    simulation: bool = False
+    simulate: bool = False
 ):
     k_ep_or_g: str = ''
     if k_ch in ('g_debut', 'g_fin') or k_ep is None:
@@ -101,7 +102,7 @@ def combine_av_tracks(
 
     video_frames_count: int = 0
     try:
-        if not simulation:
+        if not simulate:
             print(f"  get video frame count: {video_fp}")
             _, video_frames_count = get_video_duration(video_fp, integrity=False)
     except:
@@ -112,7 +113,7 @@ def combine_av_tracks(
     audio_fp =  audio_dir / f"{k_ep_or_g}_audio{language}.{AUDIO_SETTINGS.format}"
     audio_frames_count: int = 0
     try:
-        if not simulation:
+        if not simulate:
             audio_frames_count = get_audio_frame_count(k_ep, k_ch)
     except:
         k_ep_or_g: str = f"episode {k_ep}" if not k_ch else k_ch
@@ -123,7 +124,7 @@ def combine_av_tracks(
     print(f"    AV file: {audio_video_filepath}")
 
     # Cannot continue if nb of frames differ
-    if audio_frames_count != video_frames_count and not simulation:
+    if audio_frames_count != video_frames_count and not simulate:
         sys.exit(red(f"Error: cannot merge audio and video tracks: nb of frames differs"))
 
     # Merge Audio and Video tracks
@@ -139,7 +140,7 @@ def combine_av_tracks(
     ]
 
     main_logger.debug(' '.join(ffmpeg_command))
-    if not simulation:
+    if not simulate:
         return run_simple_command(ffmpeg_command)
 
     return True
@@ -148,7 +149,7 @@ def combine_av_tracks(
 def concatenate_all(
     k_ep: str,
     task: TaskName,
-    simulation: bool = False
+    simulate: bool = False
 ) -> None:
     k_ep: str = ep_key(k_ep)
     print(lightgreen(f"Concatenate all A/V files:"), lightcyan(f"{k_ep}"))
@@ -191,10 +192,58 @@ def concatenate_all(
     ]
 
     main_logger.debug(' '.join(ffmpeg_command))
-    if not simulation:
+    if not simulate:
         run_simple_command(ffmpeg_command)
 
 
 
+def generate_episode(
+    episode: str,
+    chapter: str,
+    task_name: TaskName,
+    force: bool,
+    simulate: bool = False
+):
+    k_ep = ep_key(episode)
 
+    if chapter in ('g_debut', 'g_fin'):
+        combine_av_tracks(
+            k_ep=k_ep,
+            k_ch=chapter,
+            task=task_name,
+            force=force,
+            simulate=simulate
+        )
+
+    # Full generation if no chapter specified
+    if not chapter:
+        for k_ch in ('g_debut', 'g_fin'):
+            combine_av_tracks(
+                k_ep='',
+                k_ch=k_ch,
+                task=task_name,
+                force=force,
+                simulate=simulate,
+            )
+
+        combine_av_tracks(
+            k_ep=k_ep,
+            k_ch='',
+            task=task_name,
+            force=force,
+            simulate=simulate,
+        )
+
+        # Merge video and audio stream from all parts (except g_debut and g_fin)
+        concatenate_all(
+            k_ep=k_ep,
+            task=task_name,
+            simulate=simulate,
+        )
+
+        add_chapters(
+            k_ep=k_ep,
+            task=task_name,
+            simulate=simulate,
+        )
 

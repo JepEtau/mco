@@ -188,7 +188,7 @@ class CommonController(QObject, metaclass=QMeta):
         ):
             parse_database(
                 episode=selection.k_ep,
-                lang='fr',
+                language='fr',
                 # ignore_av_sync=True
             )
             consolidate_target(

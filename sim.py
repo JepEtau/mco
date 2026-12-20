@@ -3,9 +3,9 @@ import gc
 import logging
 import signal
 import sys
-from hytils import lightcyan
+from hytils import lightcyan, red
 from parsers import parse_database
-from utils.arg_parser import common_argument_parser
+from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger as main_logger
 from av_merge.combine_av import combine_av_tracks, concatenate_all
 from av_merge.chapters import add_chapters
@@ -21,88 +21,79 @@ def main():
     )
 
     arguments = parser.parse_args()
+    (
+        episode,
+        chapter,
+        debug,
+        task,
+        language,
+        scene_no, scene_min, scene_max
+    ) = extract_and_validate_args(parser=parser, arguments=arguments)
+    simulate: bool = arguments.simulate
 
-    if arguments.debug:
+    if debug:
         main_logger.addHandler(logging.StreamHandler(sys.stdout))
         main_logger.setLevel("DEBUG")
 
-    episode: int = arguments.episode
-    chapter: str = arguments.chapter
-    if episode == 0 and chapter == '':
-        sys.exit("Error: at least an episode or a chapter shall be specified")
-
-    if episode < 0 or episode > 39:
-        sys.exit(red("Episode must be between 1 and 39"))
-
-    if chapter in ('g_debut', 'g_fin'):
-        episode = 0
-    if episode != 0:
-        print(f"Episode: {episode}")
-    if chapter != '':
-        print(f"Chapter: {chapter}")
-    print(f"Language: {arguments.lang}")
-    print("Tasks:")
-    print("\t- parse database")
 
     # Parse database
-    parse_database(episode=episode, lang=arguments.lang)
+    parse_database(episode=episode, language=language)
     gc.collect()
 
-    scene_no: int = arguments.scene
     task = 'sim'
 
     generate_lr_scenes(
-        episode=arguments.episode,
-        single_chapter=arguments.chapter,
+        episode=episode,
+        single_chapter=chapter,
         task_name=task,
         force=arguments.force,
-        simulation=arguments.simulate,
+        simulation=simulate,
         scene_no=scene_no,
         watermark=arguments.watermark,
-        debug=arguments.debug
+        debug=debug
     )
 
 
     print(lightcyan("Combine audio and video tracks"))
-    if arguments.chapter in ('g_debut', 'g_fin') and scene_no == -1:
-        print(lightcyan("Combine audio and video tracks:"), arguments.chapter)
+    if chapter in ('g_debut', 'g_fin') and scene_no == -1:
+        print(lightcyan("Combine audio and video tracks:"), chapter)
         combine_av_tracks(
-            k_ep=arguments.episode,
-            k_ch=arguments.chapter,
+            k_ep=episode,
+            k_ch=chapter,
             task=task,
             force=True,
-            simulation=arguments.simulate
+            simulate=simulate
         )
 
-    if arguments.chapter == '':
+    if chapter == '':
         for k in ('g_debut', 'g_fin'):
             combine_av_tracks(
                 k_ep='',
                 k_ch=k,
                 task=task,
                 force=True,
-                simulation=arguments.simulate
+                simulate=simulate
             )
 
         combine_av_tracks(
-            k_ep=arguments.episode,
+            k_ep=episode,
             k_ch='',
             task=task,
             force=True,
-            simulation=arguments.simulate
+            simulate=simulate
         )
 
         # Merge video and audio stream from all parts (except g_debut and g_fin)
         concatenate_all(
-            k_ep=arguments.episode,
+            k_ep=episode,
             task=task,
-            simulation=arguments.simulate
+            simulate=simulate
         )
 
         add_chapters(
-            k_ep=arguments.episode,
+            k_ep=episode,
             task=task,
-            simulation=arguments.simulate
+            simulate=simulate
         )
 
 

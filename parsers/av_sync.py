@@ -57,10 +57,6 @@ def consolidate_av_tracks(k_ep, k_ch: str = '', verbose: bool = False) -> None:
         else:
             consolidate_last_scene_effect(ch_video, verbose=verbose)
 
-    else:
-        print(darkgrey(f"[I] No chapter: \'{k_ch}\'"))
-
-
     # episode
     #---------------------------------------------------------------------------
     k_ch = 'episode'
@@ -238,9 +234,6 @@ def consolidate_av_tracks(k_ep, k_ch: str = '', verbose: bool = False) -> None:
             if k_ep == K_EP_DEBUG:
                 print(f"\ndb_video: %s:\n--------------------------------------" % (k_ch))
                 pprint(ch_video)
-        elif verbose:
-            print(darkgrey(f"[I] No chapter: \'{k_ch}\'"))
-
 
     # asuivre
     #---------------------------------------------------------------------------
@@ -353,11 +346,12 @@ def consolidate_av_tracks(k_ep, k_ch: str = '', verbose: bool = False) -> None:
         if verbose:
             print(f"  to_remove: {to_remove}")
         last_scene['dst']['count'] -= to_remove
-        last_scene['src'].last_scene()['count'] -= to_remove
+        last_scene['src'].last_scene().count -= to_remove
         if verbose:
             print(f"-> frame count: {last_scene['src'].frame_count()}")
         ch_video['count'] = ch_audio['count']
-        raise ValueError(f"remove frames")
+        # raise ValueError(f"remove frames")
+        warnings.warn(red(f"removing frames to be validated"))
 
     if video_count == audio_count:
         consolidate_last_scene_effect(ch_video, verbose=verbose)

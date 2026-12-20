@@ -1,26 +1,21 @@
 import gc
-import logging
 from pprint import pprint
 import signal
-import sys
-from hytils import blue, lightcyan, red
+from hytils import blue, lightcyan
 from parsers import (
     parse_database,
-    logger,
     DB,
     Chapter,
     all_chapter_keys,
     ep_key,
     ProcessingTask,
-    TaskName,
     pprint_scene_mapping,
-    VIDEO_SETTINGS,
 )
 
 from parsers._helpers import get_chapter_audio
 from scene.consolidate import consolidate_scene
 from scene.src_scene import SrcScenes
-from utils.arg_parser import common_argument_parser
+from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.mco_types import (
     ChapterAudio,
     Scene,
@@ -45,49 +40,21 @@ def main():
     )
 
     arguments = parser.parse_args()
-
-    # logger.addHandler(logging.StreamHandler(sys.stdout))
-    if arguments.debug:
-        logger.setLevel(logging.DEBUG)
-    else:
-        logger.setLevel(logging.INFO)
-
-    episode: int = arguments.episode
-    chapter: str = arguments.chapter
-    if episode == 0 and chapter == '':
-        parser.print_help()
-        sys.exit("Error: at least an episode or a chapter shall be specified")
-
-    if episode < 0 or episode > 39:
-        parser.print_help()
-        sys.exit(red("Episode must be between 1 and 39"))
-
-    if chapter in ('g_debut', 'g_fin'):
-        episode = 0
-    if episode != 0:
-        print(f"{lightcyan("Episode:")} {episode}")
-    if chapter != '':
-        print(f"{lightcyan("Chapter:")} {chapter}")
-    print(f"{lightcyan("Language:")} {arguments.lang}")
+    (
+        episode,
+        chapter,
+        debug,
+        task,
+        language,
+        scene_no, scene_min, scene_max
+    ) = extract_and_validate_args(parser=parser, arguments=arguments)
 
     # Parse database
-    parse_database(episode=episode, lang=arguments.lang)
+    parse_database(episode=episode, language=language)
     gc.collect()
 
-
-    # For inspection
-    # db_ep: dict = g_database['ep01']
-    # print(db_ep.keys())
-    # print(db_ep['cache_path'])
-    # pprint(db_ep['audio'])
-
-    # print(db.keys())
-    # pprint(db['common'])
     k_ep = ep_key(episode)
-    task_name: TaskName = arguments.task
-
-
-    chapters: list[Chapter] = all_chapter_keys() if arguments.chapter == '' else [arguments.chapter]
+    chapters: list[Chapter] = all_chapter_keys() if not chapter else [chapter]
     for k_ch in chapters:
         print(lightcyan(f"\nepisode: {k_ep}, chapter: {k_ch}"))
         ch_video: ChapterVideo = get_chapter_video(k_ep, k_ch)
@@ -96,7 +63,7 @@ def main():
             continue
         if ch_video is None:
             continue
-        ch_video['task'] = ProcessingTask(name=task_name)
+        ch_video['task'] = ProcessingTask(name=task)
 
         # Walk through target scenes
         scenes: list[Scene] = ch_video['scenes']
@@ -135,10 +102,6 @@ def main():
                 print("Ignore reference as it has not been parsed")
 
         if arguments.verbose:
-            # if 'effects' in scenes[0]:
-            #     print(lightcyan("first scene effect:"))
-            #     pprint(scenes[0]['effects'])
-
             if 'effects' in scenes[-1]:
                 print(blue("  Last scene effect:"))
                 pprint(scenes[-1]['effects'])
@@ -163,7 +126,7 @@ def main():
             if ch_video is None:
                 continue
 
-            consolidate_scene(scenes[scene_no], task_name=task_name)
+            consolidate_scene(scenes[scene_no], task_name=task)
 
             pprint(ch_video.keys())
             pprint(scenes[scene_no])

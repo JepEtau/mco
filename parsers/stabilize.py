@@ -349,9 +349,15 @@ def parse_stabilize_file(k_ep: str, k_ch: str = '') -> None:
                 scene=scene, segments=stabilize.segments
             )
             if not are_segments_valid:
-                print(red(f"Error: parse_stabilize_configurations: erroneous parameters:\n\t{filepath}\n\t{k_ed}:{k_ep}:{_k_ch} scene no. {scene['no']}, {scene['start']}->{scene['start']+scene['count']}"))
+                print(
+                    red(
+                        f"Error: parse_stabilize_configurations: erroneous parameters:\n",
+                        f"\t{filepath}\n\t{k_ed}:{k_ep}:{_k_ch} scene no. {scene['no']},",
+                        # f"{scene['start']}->{scene['start']+scene['count']}"
+                    )
+                )
                 pprint(stabilize.segments)
-                sys.exit()
+
             if verbose:
                 pprint(scene['stabilize'])
                 # if k_ed == 'f' and scene['no'] == 23:

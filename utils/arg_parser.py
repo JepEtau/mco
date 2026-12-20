@@ -1,7 +1,13 @@
-from argparse import ArgumentParser
+from argparse import ArgumentParser, Namespace
+import logging
+import sys
+
+from hytils import lightcyan, red
 from parsers import (
     all_chapter_keys,
     TASK_NAMES,
+    TaskName,
+    logger,
 )
 
 
@@ -133,3 +139,53 @@ def common_argument_parser(
 
 
     return parser
+
+
+def extract_and_validate_args(
+    parser: ArgumentParser,
+    arguments: Namespace,
+) -> tuple[int, str, bool, TaskName, str, int, int, int]:
+    """Returns the most common arguments
+        - Episode no.
+        - Chapter
+        - task
+        - language
+        - debug
+    Note: do not parse here the argument because of optional one
+    """
+    if arguments.debug:
+        logger.setLevel(logging.DEBUG)
+    else:
+        logger.setLevel(logging.INFO)
+
+    episode: int = arguments.episode
+    chapter: str = arguments.chapter
+    if episode == 0 and chapter == '':
+        parser.print_help()
+        sys.exit(red("Error: at least an episode or a chapter shall be specified"))
+
+    if episode < 0 or episode > 39:
+        parser.print_help()
+        sys.exit(red("Episode must be between 1 and 39"))
+
+    if chapter in ('g_debut', 'g_fin'):
+        episode = 0
+
+    if episode != 0:
+        print(f"{lightcyan("Episode:")} {episode}")
+
+    if chapter != '':
+        print(f"{lightcyan("Chapter:")} {chapter}")
+
+    print(f"{lightcyan("Language:")} {arguments.lang}")
+
+    return (
+        episode,
+        chapter,
+        arguments.debug,
+        arguments.task,
+        arguments.lang,
+        arguments.scene,
+        arguments.scene_min,
+        arguments.scene_max
+    )

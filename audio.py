@@ -2,7 +2,6 @@ from __future__ import annotations
 import gc
 import logging
 import signal
-import sys
 from audio import (
     extract_audio_track,
     generate_audio_track,
@@ -16,7 +15,7 @@ from parsers import (
     parse_database,
 )
 from parsers import credit_chapter_keys
-from utils.arg_parser import common_argument_parser
+from utils.arg_parser import common_argument_parser, extract_and_validate_args
 
 
 def main():
@@ -43,28 +42,19 @@ def main():
     )
 
     arguments = parser.parse_args()
+    (
+        episode,
+        chapter,
+        debug,
+        task,
+        language,
+        scene_no, scene_min, scene_max
+    ) = extract_and_validate_args(parser=parser, arguments=arguments)
+    edition: str = arguments.edition
+    force: bool = arguments.force
 
-    if arguments.debug:
+    if debug:
         logger.setLevel(logging.DEBUG)
-
-    episode: int = arguments.episode
-    chapter: str = arguments.chapter
-    if episode == 0 and chapter == '':
-        parser.print_help()
-        sys.exit(red("Error: at least an episode or a chapter shall be specified"))
-    if episode < 0 or episode > 39:
-        parser.print_help()
-        sys.exit(red("Episode must be between 1 and 39"))
-
-    if chapter in ('g_debut', 'g_fin'):
-        episode = 0
-    if episode != 0:
-        print(f"Episode: {episode}")
-    if chapter != '':
-        print(f"Chapter: {chapter}")
-    print(f"Language: {arguments.lang}")
-    print("Tasks:")
-    print("\t- parse database")
 
     process: str = arguments.process
     print("\t- audio: ", end='')
@@ -80,18 +70,17 @@ def main():
     elif process == 'generate':
         print("extract, generate")
 
-    stats = parse_database(episode=episode, lang=arguments.lang)
+    stats = parse_database(episode=episode, language=language)
     gc.collect()
 
     # Process
-    edition = arguments.edition
     if chapter in credit_chapter_keys():
         if process == 'extract':
             extract_audio_track(
                 DB,
                 chapter=chapter,
                 edition=edition,
-                force=arguments.force
+                force=force
             )
 
         elif process == 'generate' and chapter in ('g_debut', 'g_fin'):
@@ -99,7 +88,7 @@ def main():
                 logger.info(f"Use edition: \'{DB[chapter]['audio']['src']['k_ed']}\'")
             generate_audio_track(
                 chapter=chapter,
-                force=arguments.force
+                force=force
             )
 
     elif chapter != '':
@@ -109,13 +98,13 @@ def main():
                 episode=episode,
                 chapter=chapter,
                 edition=edition,
-                force=arguments.force
+                force=force
             )
 
         elif process == 'generate':
             generate_audio_track(
                 episode=episode,
-                force=arguments.force
+                force=force
             )
 
     else:
@@ -124,37 +113,35 @@ def main():
             for _chapter in ('g_debut', 'g_fin'):
                 extract_audio_track(
                     edition=edition,
-                    force=arguments.force
+                    force=force
                 )
 
             extract_audio_track(
                 episode=episode,
                 chapter=_chapter,
                 edition=edition,
-                force=arguments.force
+                force=force
             )
 
         elif process == 'generate':
             for _chapter in ('g_debut', 'g_fin'):
                 generate_audio_track(
                     episode=_chapter,
-                    force=arguments.force
+                    force=force
                 )
 
             generate_audio_track(
                 episode=episode,
-                force=arguments.force
+                force=force
             )
 
     # Verify generated audio file
     if arguments.stats:
-        _episode = ep_key(episode) if episode != 0 and chapter not in ('g_debut', 'g_fin') else None
+        _episode = ep_key(episode) if episode and chapter not in ('g_debut', 'g_fin') else None
         _chapter = chapter if _episode is not None else chapter
         print(f"\nVerify generated audio file: {_episode}:{_chapter}")
-        frame_count = get_audio_frame_count(
-            episode=_episode,
-            chapter=_chapter,
-        )
+        frame_count = get_audio_frame_count(episode=_episode, chapter=_chapter)
+
         if _episode is not None:
             video_count, audio_count = stats[_episode]
         else:

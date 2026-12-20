@@ -1,17 +1,14 @@
 from argparse import ArgumentParser
 import gc
-import logging
-from pprint import pprint
 import signal
-import sys
 from parsers import (
     ep_key,
     parse_database,
     TaskName,
 )
-from utils.arg_parser import common_argument_parser
+from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger as main_logger
-from av_merge.combine_av import combine_av_tracks, concatenate_all
+from av_merge.combine_av import combine_av_tracks, concatenate_all, generate_episode
 from av_merge.chapters import add_chapters
 from video.lr_scenes import generate_lr_scenes
 
@@ -25,89 +22,49 @@ def main():
     )
 
     arguments = parser.parse_args()
+    (
+        episode,
+        chapter,
+        debug,
+        task,
+        language,
+        scene_no, scene_min, scene_max
+    ) = extract_and_validate_args(parser=parser, arguments=arguments)
+    simulate: bool = arguments.simulate
+    force: bool = arguments.force
 
-    if arguments.debug:
-        main_logger.addHandler(logging.StreamHandler(sys.stdout))
+    if debug:
         main_logger.setLevel("DEBUG")
 
-    ep_no: int = arguments.episode
-    chapter: str = arguments.chapter
-    if ep_no == 0 and chapter == '':
-        sys.exit("Error: at least an episode or a chapter shall be specified")
-
-    if ep_no < 0 or ep_no > 39:
-        sys.exit(red("Episode must be between 1 and 39"))
-
-    if chapter in ('g_debut', 'g_fin'):
-        ep_no = 0
-    if ep_no != 0:
-        print(f"Episode: {ep_no}")
-    if chapter != '':
-        print(f"Chapter: {chapter}")
-    print(f"Language: {arguments.lang}")
-    print("Tasks:")
-    print("\t- parse database")
 
     # Parse database
-    parse_database(episode=ep_no, lang=arguments.lang, verbose=arguments.verbose)
+    parse_database(episode=episode, language=language, debug=arguments.verbose)
     gc.collect()
 
-    k_ep = ep_key(ep_no)
+    k_ep = ep_key(episode)
     task: TaskName = 'sim_lr'
 
     generate_lr_scenes(
         episode=k_ep,
-        single_chapter=arguments.chapter,
+        single_chapter=chapter,
         task_name=task,
-        force=arguments.force,
-        simulation=arguments.simulate,
-        scene_no=arguments.scene,
-        scene_min=arguments.scene_min,
-        scene_max=arguments.scene_max,
+        force=force,
+        simulation=simulate,
+        scene_no=scene_no,
+        scene_min=scene_min,
+        scene_max=scene_max,
         watermark=arguments.watermark,
-        debug=arguments.debug,
+        debug=debug,
     )
 
-    # Merge audio and video files of 'g_debut' and 'g_fin' and no scene
-    if arguments.chapter in ('g_debut', 'g_fin') and arguments.scene == -1:
-        combine_av_tracks(
-            k_ep=k_ep,
-            k_ch=arguments.chapter,
-            task=task,
-            force=True,
-            simulation=arguments.simulate
-        )
-
-    # Don't merge if chapter is specified
-    if arguments.chapter == '':
-        # for k in ('g_debut', 'g_fin'):
-        #     combine_av_tracks(
-        #         episode='',
-        #         chapter=k,
-        #         task=task,
-        #         force=True,
-        #         simulation=arguments.simulate
-        #     )
-
-        combine_av_tracks(
-            k_ep=k_ep,
-            k_ch='',
-            task=task,
-            force=True,
-            simulation=arguments.simulate
-        )
-
-        # Merge video and audio stream from all parts (except g_debut and g_fin)
-        concatenate_all(
-            k_ep=k_ep,
-            task=task,
-            simulation=arguments.simulate
-        )
-
-        add_chapters(
-            k_ep=k_ep,
-            task=task,
-            simulation=arguments.simulate
+    # Generate the full episode
+    if scene_no == -1:
+        generate_episode(
+            episode=episode,
+            chapter=chapter,
+            task_name=task,
+            force=force,
+            simulate=simulate,
         )
 
 

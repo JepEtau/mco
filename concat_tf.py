@@ -53,7 +53,7 @@ def main():
     print("\t- parse database")
 
     # Parse database
-    parse_database(episode=ep_no, lang=arguments.lang)
+    parse_database(episode=ep_no, language=arguments.lang)
     gc.collect()
 
     k_ep = ep_key(arguments.episode)

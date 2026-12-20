@@ -33,7 +33,7 @@ def extract_scenes(
     single_chapter: Chapter = '',
     task_name: TaskName = '',
     force: bool = False,
-    simulation: bool = False,
+    simulate: bool = False,
     scene_no: int = -1,
     scene_min: int = -1,
     scene_max: int = -1,
@@ -117,7 +117,7 @@ def extract_scenes(
                 print(ed_scene['inputs'])
                 print(lightcyan("==============================================================================="))
 
-            if not simulation:
+            if not simulate:
                 result = extract_scene(
                     scene=ed_scene,
                     compare=compare,

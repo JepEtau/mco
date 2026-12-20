@@ -48,7 +48,7 @@ def main():
         k_ep = ep_key(ep_no)
         parse_database(
             episode=k_ep,
-            lang='fr',
+            language='fr',
             avsync_stats=True
         )
 

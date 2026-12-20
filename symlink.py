@@ -8,7 +8,7 @@ from parsers import (
     parse_database,
     TaskName,
 )
-from utils.arg_parser import common_argument_parser
+from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger
 from video.consolidate_scenes import consolidate_scenes
 
@@ -35,42 +35,30 @@ def main():
         help="Create symlinks for color grading"
     )
 
-
     arguments = parser.parse_args()
+    (
+        episode,
+        chapter,
+        debug,
+        task,
+        language,
+        scene_no, scene_min, scene_max
+    ) = extract_and_validate_args(parser=parser, arguments=arguments)
 
-    if arguments.debug:
-        main_logger.addHandler(logging.StreamHandler(sys.stdout))
+    if debug:
         main_logger.setLevel("DEBUG")
 
-    episode: int = arguments.episode
-    chapter: str = arguments.chapter
-    if episode == 0 and chapter == '':
-        sys.exit("Error: at least an episode or a chapter shall be specified")
-
-    if episode < 0 or episode > 39:
-        sys.exit(red("Episode must be between 1 and 39"))
-
-    if chapter in ('g_debut', 'g_fin'):
-        episode = 0
-    if episode != 0:
-        print(f"Episode: {episode}")
-    if chapter != '':
-        print(f"Chapter: {chapter}")
-    print(f"Language: {arguments.lang}")
-    print("Tasks:")
-    print("\t- parse database")
-
     # Parse database
-    parse_database(episode=episode, lang=arguments.lang)
+    parse_database(episode=episode, language=language)
     gc.collect()
 
     task: TaskName = 'cg' if arguments.cg else 'final'
     consolidate_scenes(
-        episode=arguments.episode,
-        single_chapter=arguments.chapter,
-        scene_no=arguments.scene,
+        episode=episode,
+        single_chapter=chapter,
+        scene_no=scene_no,
         task=task,
-        debug=arguments.debug,
+        debug=debug,
         symlink=True
     )
 

@@ -35,7 +35,7 @@ CHAPTER_NAMES: dict[str, tuple[str]] = {
 def add_chapters(
     k_ep: str,
     task: TaskName,
-    simulation:bool=False
+    simulate:bool=False
 ) -> None:
     k_ep: str = ep_key(k_ep)
     fps = get_frame_rate()
@@ -129,7 +129,7 @@ def add_chapters(
     ]
 
     main_logger.debug(' '.join(mkvmerge_command))
-    if not simulation:
+    if not simulate:
         run_simple_command(mkvmerge_command)
 
 
