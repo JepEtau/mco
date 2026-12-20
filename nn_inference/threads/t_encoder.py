@@ -245,7 +245,7 @@ class EncoderThread(BaseThread):
                     cuda_stream=cuda_stream,
                 )
 
-                in_f_no: int = frame.f_no
+                in_f_no: int = frame.no
                 in_frame: McoFrame = McoFrame(
                     no=in_f_no,
                     img=out_img,
@@ -259,7 +259,7 @@ class EncoderThread(BaseThread):
                 src_scene: SrcScene = frame.scene['src'].scenes()[frame.src_scene_index]
                 out_f_no: int = src_scene.start + e_index
                 if debug:
-                    print(yellow(f"[V][E] out_f_no: {out_f_no}, {e_index}: send {frame.f_no}"), flush=True)
+                    print(yellow(f"[V][E] out_f_no: {out_f_no}, {e_index}: send {frame.no}"), flush=True)
                 out_frames: list[McoFrame] = apply_upscale_effects(
                     out_f_no=out_f_no, frame=in_frame, out_i=e_index, verbose=debug
                 )

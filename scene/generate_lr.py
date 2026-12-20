@@ -390,7 +390,7 @@ def generate_lr_scene(
 
             # Create a frame object
             frame: McoFrame = McoFrame(
-                f_no=f_no,
+                no=f_no,
                 tensor=img,
                 last=False,
 
@@ -436,20 +436,20 @@ def generate_lr_scene(
                     ref_frame = frame
                     while frame_warp_cache.cached:
                         pop_frame: McoFrame = frame_warp_cache.popleft()
-                        if pop_frame.f_no in in_scene['warp']:
-                            print(lightgreen(f"wrap {pop_frame.f_no} with ref {ref_frame.f_no}"))
+                        if pop_frame.no in in_scene['warp']:
+                            print(lightgreen(f"wrap {pop_frame.no} with ref {ref_frame.no}"))
 
                             pop_frame.tensor = warp_image(
                                 img=pop_frame.tensor,
                                 ref_img=ref_frame.tensor,
-                                warp=in_scene['warp'][pop_frame.f_no]
+                                warp=in_scene['warp'][pop_frame.no]
                             )
 
                             frames.append(pop_frame)
                     frames.append(ref_frame)
                     f_index = f_index - len(frames) + 1
                     wrap_f_ref_no = -1
-                    print(f"send {', '.join([f"{f.f_no}" for f in frames])}")
+                    print(f"send {', '.join([f"{f.no}" for f in frames])}")
             else:
                 frames = [frame]
             # print(frame_warp_cache.cached)
@@ -459,12 +459,12 @@ def generate_lr_scene(
                 # Tag it as last frame if no other src scene to decode
                 # and this is the last frame of this src scene
                 if remaining_src_scenes == 0 and remaining == 1:
-                    # print(yellow(f"  Tag last frame: {frame.f_no}"))
+                    # print(yellow(f"  Tag last frame: {frame.no}"))
                     f.last = True
 
                 # Send to encoder...
                 #-----------------------------------------------
-                f_no = f.f_no
+                f_no = f.no
                 print(lightcyan(f"{sent}:"), f"{f_no}", end="\n")
                 encoder.put_frame(f)
                 if verbose:
@@ -553,12 +553,12 @@ class Encoder(Thread):
 
             frame: McoFrame = input
 
-            # print(lightgreen(f"    ({self.e_index}) encode: {frame.f_no}, {frame.tensor.shape}, {frame.tensor.dtype}"))
+            # print(lightgreen(f"    ({self.e_index}) encode: {frame.no}, {frame.tensor.shape}, {frame.tensor.dtype}"))
 
             # effect are made on np.ndarray
-            in_f_no: int = frame.f_no
+            in_f_no: int = frame.no
             mco_frame = McoFrame(
-                f_no=in_f_no,
+                no=in_f_no,
                 tensor=frame.tensor,
                 scene=self.scene,
                 src_scene_index=frame.src_scene_index,
@@ -688,10 +688,10 @@ class ImageWriter(Thread):
 
             frame: McoFrame = input
 
-            print(lightgreen(f"    ({e_index}) write: {frame.f_no}, {frame.tensor.shape}, {frame.tensor.dtype}"))
+            print(lightgreen(f"    ({e_index}) write: {frame.no}, {frame.tensor.shape}, {frame.tensor.dtype}"))
 
             # effect are made on np.ndarray
-            in_f_no: int = frame.f_no
+            in_f_no: int = frame.no
             mco_frame = McoFrame(
                 no=in_f_no,
                 img=np_to_float32(frame.tensor),

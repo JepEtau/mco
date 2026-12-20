@@ -132,7 +132,7 @@ def resize_and_effects(
         out_f_no: int = scene['src'].first_frame_no() + out_i
         out_frame = McoFrame(no=out_f_no, img=img, scene=scene)
         out_frames: McoFrame = apply_final_effects(
-            out_f_no=out_f_no,
+            out_no=out_f_no,
             frame=out_frame,
             out_i=out_i
         )
@@ -144,7 +144,7 @@ def resize_and_effects(
         out_f_no: int = scene['src'].first_frame_no() + out_i
         out_frame = McoFrame(no=out_f_no, img=np_to_float32(in_img), scene=scene)
         out_frame: McoFrame = apply_final_effects(
-            out_f_no=out_f_no,
+            out_no=out_f_no,
             frame=out_frame,
             out_i=out_i
         )

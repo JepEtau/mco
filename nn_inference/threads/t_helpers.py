@@ -68,6 +68,6 @@ def patch_next_step_no_(frame: McoFrame, model_manager: ModelManager) -> None:
         if next_model.arch.infer_type.type == 'inpaint':
             if (
                 frame.scene['task'].name == 'dsr'
-                or frame.src_scene['dsr'].get(frame_no=frame.f_no) is None
+                or frame.src_scene['dsr'].get(frame_no=frame.no) is None
             ):
                 frame.step_no += 1

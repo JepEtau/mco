@@ -119,7 +119,7 @@ def perform_torch_inference(self: InferenceThread) -> None:
                 if out_torch_tensor is None:
                     continue
 
-                frame.f_no = out_f_no
+                frame.no = out_f_no
 
 
             if channels_last:
@@ -180,7 +180,7 @@ def perform_torch_inference(self: InferenceThread) -> None:
                 # Put the same frame except the tensor
                 # so that the inference will generate a new frame
                 frame = McoFrame(
-                    f_no=out_f_no,
+                    no=out_f_no,
                     tensor=None,
                     sequence=copy(frame.sequence),
                     step_no=saved_step_no,

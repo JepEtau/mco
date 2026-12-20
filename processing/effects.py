@@ -183,7 +183,7 @@ def apply_final_effects(
                     out_img = np_to_uint8(out_img)
 
                 frame = McoFrame(
-                    f_no=out_f_no,
+                    no=out_f_no,
                     tensor=out_img,
                     scene=scene
                 )
@@ -299,7 +299,7 @@ def apply_final_effects(
                     blended = np_to_uint8(blended)
 
                 frame = McoFrame(
-                    f_no=frame.f_no,
+                    no=frame.no,
                     tensor=blended,
                     scene=frame.scene
                 )
@@ -389,7 +389,7 @@ def apply_final_effects(
                     img_out = np_to_uint16(img_out)
                 elif frame.tensor.dtype == np.uint8:
                     img_out = np_to_uint8(img_out)
-                return McoFrame(f_no=frame.f_no, tensor=img_out, scene=scene)
+                return McoFrame(no=frame.no, tensor=img_out, scene=scene)
 
 
         if effects.has_effect('fadein') or effects.has_effect('loop_and_fadein'):
@@ -408,7 +408,7 @@ def apply_final_effects(
                     img_out = np_to_uint16(img_out)
                 elif frame.tensor.dtype == np.uint8:
                     img_out = np_to_uint8(img_out)
-                return McoFrame(f_no=frame.f_no, tensor=img_out, scene=scene)
+                return McoFrame(no=frame.no, tensor=img_out, scene=scene)
             # else:
             #     return None
 
@@ -453,7 +453,7 @@ def   apply_upscale_effects(
     # Replace by loop
     loop = get_loop_nframes(
         src_scene=frame.scene['src'].scenes()[frame.src_scene_index],
-        f_no=frame.f_no
+        f_no=frame.no
     )
     if loop:
         if verbose:
@@ -519,7 +519,7 @@ def   apply_upscale_effects(
                             zoomed = np_to_uint8(zoomed)
 
                         out_frames.append(McoFrame(
-                            f_no=frame.f_no + i,
+                            no=frame.no + i,
                             tensor=np.ascontiguousarray(zoomed),
                             scene=frame.scene,
                             src_scene_index=frame.src_scene_index,

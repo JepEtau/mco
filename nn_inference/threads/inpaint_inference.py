@@ -25,14 +25,14 @@ def perform_inpaint_inference(
     # Generate a binary mask
     mask_img: np.ndarray | None = generate_dsr_mask(
         scene=frame.scene['src'].scenes()[frame.src_scene_index].in_scene,
-        frame_no=frame.f_no,
+        frame_no=frame.no,
         shape=frame.tensor.shape,
     )
 
     if mask_img is None:
         return in_tensor
 
-    # print(yellow(f"inpainting {frame.f_no}"))
+    # print(yellow(f"inpainting {frame.no}"))
 
     # Get session
     model_key: str = frame.sequence[frame.step_no]

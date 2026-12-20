@@ -77,7 +77,7 @@ class ImgWriterThread(BaseThread):
                 )
 
                 del frame.tensor
-                write_image(f"out_{frame.f_no:05}.png", out_img)
+                write_image(f"out_{frame.no:05}.png", out_img)
 
                 if self.progress_thread is not None:
                     self.progress_thread.put(1)

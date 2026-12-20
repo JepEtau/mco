@@ -9,7 +9,7 @@ from threading import Event
 import torch
 from typing import Callable
 
-from hytils import purple
+from hytils import purple, yellow
 from denc import (
     PIXEL_FORMATS,
     ffmpeg_exe,
@@ -221,7 +221,7 @@ class CpuEncoderThread(BaseThread):
                 out_img = out_img.astype(stdin_dtype, copy=False)
 
 
-                in_f_no: int = frame.f_no
+                in_f_no: int = frame.no
                 in_frame: McoFrame = McoFrame(
                     no=in_f_no,
                     img=out_img,
@@ -232,7 +232,7 @@ class CpuEncoderThread(BaseThread):
                     print(purple(f"\nreceived frame no. {in_f_no}"))
 
                 if verbose:
-                    print(yellow(f"[V][E] {e_index}: send {frame.f_no}"), flush=True)
+                    print(yellow(f"[V][E] {e_index}: send {frame.no}"), flush=True)
 
                 src_scene: SrcScene = frame.scene['src'].scenes()[frame.src_scene_index]
                 out_f_no: int = src_scene.start + e_index

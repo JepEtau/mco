@@ -236,17 +236,17 @@ class FrameCache:
                             img=img,
                             warped_img=None,
                             by=(
-                                self.replace_db.get(src_scene=src_scene, f_no=f_no)
+                                self.replace_db.get(src_scene=src_scene, no=f_no)
                                 if self.replace_db is not None
                                 else -1
                             ),
                             dsr=(
-                                self.dsr_db.get(src_scene=src_scene, f_no=f_no)
+                                self.dsr_db.get(src_scene=src_scene, no=f_no)
                                 if self.dsr_db is not None
                                 else None
                             ),
                             warp=(
-                                self.warp_db.get(src_scene=src_scene, f_no=f_no)
+                                self.warp_db.get(src_scene=src_scene, no=f_no)
                                 if self.warp_db is not None
                                 else None
                             )

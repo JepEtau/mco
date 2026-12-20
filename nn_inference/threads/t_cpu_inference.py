@@ -95,7 +95,7 @@ class CpuInferenceThread(BaseThread):
             # Next filter: encoder
             if frame.step_no >= frame.encoder_step_no:
                 if verbose:
-                    print(blue(f"[V][I][CPU] send to encoder {frame.f_no}"))
+                    print(blue(f"[V][I][CPU] send to encoder {frame.no}"))
                 consumer = e_thread
 
             self.consumer = consumer

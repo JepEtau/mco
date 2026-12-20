@@ -449,7 +449,7 @@ class ReplaceController(CommonController):
         if frame_no in scene_warp:
             return scene_warp[frame_no]
         return None
-    
+
 
     @Slot()
     def event_warp_modified(self, warp_action: WarpAction) -> None:
@@ -511,7 +511,7 @@ class ReplaceController(CommonController):
         if frame.frame.i > self.playlist_properties().count:
             print(red(f"Cannot apply warp on next frame"))
             return
-        
+
         # Get warp
         scene_no: int = int(frame.frame.scene_key.split(':')[-1])
         scene: Scene = self.scenes[scene_no]
@@ -530,7 +530,7 @@ class ReplaceController(CommonController):
 
         # # self.scenes[frame.frame.src_scene_key]
         # src_scene: SrcScene = scene['src']
-        # warp: Warp = self.warp_db.get_scene_warp(scene=scene, f_no=frame.frame.no)
+        # warp: Warp = self.warp_db.get_scene_warp(scene=scene, no=frame.frame.no)
         # print(warp)
 
 

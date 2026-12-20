@@ -347,7 +347,7 @@ class CpuDecoderThread(BaseThread):
 
                     # Create a frame object
                     frame: McoFrame = McoFrame(
-                        f_no=f_no,
+                        no=f_no,
                         tensor=d_tensor,
                         last=False,
 
@@ -362,7 +362,7 @@ class CpuDecoderThread(BaseThread):
                     # frame = save_tensor_for_ccor_(frame)
 
                     if remaining_src_scenes == 0 and remaining == 1:
-                        print(yellow(f"  Tag last frame: {frame.f_no}"))
+                        print(yellow(f"  Tag last frame: {frame.no}"))
                         frame.last = True
 
                     # Wait -> run other threads
@@ -383,7 +383,7 @@ class CpuDecoderThread(BaseThread):
                         consumer.put_frame(frame)
 
                     # increment _in_f_no, because 'loop' frames have been sent to the encoder
-                    loop = get_loop_nframes(src_scene, f_no=f_no)
+                    loop = get_loop_nframes(src_scene, no=f_no)
                     if loop:
                         remaining -= loop
                         f_index += loop

@@ -403,7 +403,7 @@ class DecoderThread(BaseThread):
 
                     # Create a frame object
                     frame: McoFrame = McoFrame(
-                        f_no=f_no,
+                        no=f_no,
                         tensor=d_tensor.clone(),
                         last=False,
 
@@ -419,7 +419,7 @@ class DecoderThread(BaseThread):
                     # that it's the latest one and it has to continue producing frames
                     # by itself
                     if remaining_src_scenes == 0 and remaining == 1:
-                        print(yellow(f"  Tag last frame: {frame.f_no}"))
+                        print(yellow(f"  Tag last frame: {frame.no}"))
                         frame.last = True
 
                     # Save tensor if this frame tensor will be used as ref
@@ -443,7 +443,7 @@ class DecoderThread(BaseThread):
                     # Skip following model if inpainting and dsr
                     # patch_next_step_no_(frame=frame, model_manager=model_manager)
 
-                    # print(f"    ({f_index}) send {frame.f_no}")
+                    # print(f"    ({f_index}) send {frame.no}")
 
 
                     # Send the frame to the consumer
@@ -456,7 +456,7 @@ class DecoderThread(BaseThread):
                     consumer.put_frame(frame)
 
                     # increment _in_f_no, because 'loop' frames have been sent to the encoder
-                    loop = get_loop_nframes(src_scene, f_no=f_no)
+                    loop = get_loop_nframes(src_scene, no=f_no)
                     if loop:
                         remaining -= loop
                         f_index += loop
