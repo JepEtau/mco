@@ -1,4 +1,3 @@
-from collections import deque
 import math
 import os
 from pprint import pprint
@@ -10,7 +9,6 @@ import time
 from hytils import lightcyan, lightgreen, purple, red, yellow
 from nn_inference.resource_mgr import McoFrame
 from parsers import (
-    DB,
     VideoSettings,
     SceneDsr,
     get_loop_nframes,
@@ -22,21 +20,19 @@ from denc import (
     FrameRate,
     frame_to_s,
     frame_to_sexagesimal,
-    np_to_float32, np_to_uint8,
+    np_to_float32,
     write_image,
 )
-from processing.effects import apply_final_effects, apply_upscale_effects
+from processing.effects import apply_upscale_effects
 from processing.frame_cache import FrameCache
 from processing.warp import warp_image
-from processing.watermark import add_watermark
-from scene.filters import do_watermark
-from scene.src_scene import SrcScene
+from .lr_encoder_thread import LrEncoderThread
+from .src_scene import SrcScene
 from utils.mco_types import ChapterVideo, Inputs, Scene
 from utils.mco_utils import (
     calculate_scene_frame_count,
     get_target_video,
     is_first_scene,
-    is_last_scene,
     is_up_to_date
 )
 from utils.media import (
@@ -79,13 +75,13 @@ def generate_lr_scene(
     out_w, out_h = in_w, in_h
     if vsettings.size is not None:
         out_w, out_h = vsettings.size
-    e_pipe_dtype: np.dtype = np.uint8
+    e_pipe_dtype: np.dtype = np.uint16
     # (
     #     np.uint8
     #     if PIXEL_FORMAT[in_pipe_pixfmt]['bpp'] <= 8
     #     else np.uint16
     # )
-    e_pixel_format: str = "bgr24" if e_pipe_dtype == np.uint8 else "bgr48"
+    e_pixel_format: str = "rgb24" if e_pipe_dtype == np.uint8 else "rgb48"
     frame_rate: float = float(vsettings.frame_rate)
     metadata: list[str] = ffmpeg_metadata(scene)
 
@@ -141,7 +137,7 @@ def generate_lr_scene(
             print(red(f"[E][W] {scene_key} Unexpected error: {type(e)}"))
             return False
 
-        encoder: Encoder = Encoder(
+        encoder: LrEncoderThread = LrEncoderThread(
             scene=scene,
             e_subprocess=e_subprocess,
             verbose=verbose
@@ -163,10 +159,10 @@ def generate_lr_scene(
         ]
 
     # TODO change to rgb48 if sim_hr
-    in_pipe_pixfmt = 'bgr24'
+    in_pipe_pixfmt = "rgb48"
     img_shape = (in_h, in_w, c)
-    img_dtype: np.dtype = np.uint8
-    pipe_img_nbytes = math.prod(img_shape)
+    img_dtype: np.dtype = np.uint16
+    pipe_img_nbytes = math.prod(img_shape) * 2
     frame_rate: float = in_vi.frame_rate_r
 
     # A scene may use multiple segments from different scenes
@@ -355,14 +351,14 @@ def generate_lr_scene(
             # Get frame_no to send to the consumer
             f_no = frame_cache.get_out_f_no(_in_f_no)
             # if f_no != d_f_no:
-            print(lightcyan(f"  ({f_index}) waiting for {f_no}, _in_f_no: {_in_f_no}"))
+            # print(lightcyan(f"  ({f_index}) waiting for {f_no}, _in_f_no: {_in_f_no}"))
 
             # if not cached, decode a new frame
             img_buffer: np.ndarray = None
             while f_no not in frame_cache:
                 img_buffer: np.ndarray = np.frombuffer(
                     d_subprocess.stdout.read(pipe_img_nbytes),
-                    dtype=np.uint8,
+                    dtype=np.uint16
                 )
 
                 # Throw this frame away if replaced
@@ -385,7 +381,7 @@ def generate_lr_scene(
             if remaining < 0 or img_buffer is None:
                 raise ValueError(red("remaining < 0 or img_buffer is None"))
 
-            img: np.ndarray = img_buffer.astype(img_dtype).reshape(img_shape)
+            img: np.ndarray = img_buffer.reshape(img_shape)
             # print(f"{img.shape}, {img.dtype}")
 
             # Create a frame object
@@ -400,7 +396,7 @@ def generate_lr_scene(
 
 
             # Wrap frame
-            print(f"\n{purple(f"f_no: ")} {f_no}")
+            # print(f"\n{purple(f"f_no: ")} {f_no}")
             frames: list[McoFrame] = []
             if (
                 'warp' in in_scene
@@ -513,137 +509,6 @@ def generate_lr_scene(
         time.sleep(0.1)
 
     return True
-
-
-
-class Encoder(Thread):
-    def __init__(
-        self,
-        scene: Scene,
-        e_subprocess: subprocess.Popen,
-        verbose: bool,
-    ):
-        super().__init__(name="encoder")
-        self.verbose: bool = verbose
-        self.e_index: int = 0
-        self.scene: Scene = scene
-        self.e_subprocess: subprocess.Popen = e_subprocess
-        self.watermark: bool = do_watermark(scene=scene)
-
-        self._stop_event: Event = Event()
-        self.in_queue: Queue = Queue(1)
-
-    def put_frame(self, frame: McoFrame) -> bool:
-        self.in_queue.put(frame)
-        return True
-
-
-    def run(self) -> None:
-        in_queue: Queue = self.in_queue
-        e_subprocess = self.e_subprocess
-        verbose: bool = self.verbose
-
-        while not self._stop_event.is_set():
-            # Wait for a frame or a poison pill
-            input = in_queue.get(block=True)
-            if input is None or self._stop_event.is_set():
-                if verbose:
-                    print(purple("[V][E] Received Null tensor"))
-                break
-
-            frame: McoFrame = input
-
-            # print(lightgreen(f"    ({self.e_index}) encode: {frame.no}, {frame.tensor.shape}, {frame.tensor.dtype}"))
-
-            # effect are made on np.ndarray
-            in_f_no: int = frame.no
-            mco_frame = McoFrame(
-                no=in_f_no,
-                tensor=frame.tensor,
-                scene=self.scene,
-                src_scene_index=frame.src_scene_index,
-            )
-
-            # Watermark
-            if self.watermark:
-                out_img: np.ndarray = add_watermark(
-                    frame=mco_frame,
-                    no=in_f_no
-                )
-                mco_frame.tensor = out_img
-
-            mco_frame.tensor = np_to_float32(mco_frame.tensor)
-
-
-            # Apply upscale effects (loops)
-            src_scene: SrcScene = frame.scene['src'].scenes()[frame.src_scene_index]
-            out_f_no: int = src_scene.start + self.e_index
-            out_frames = apply_upscale_effects(
-                out_f_no=out_f_no,
-                frame=mco_frame,
-                out_i=self.e_index,
-            )
-            # print(f"upscale effects: {len(out_frames)}")
-
-            # Convert to np.float
-            for f in out_frames:
-                f.tensor = np_to_float32(f.tensor)
-
-            # Final effects: fades and specific to generic (overlay, title, blend)
-            # print(f"encode: f_no. {out_f_no}, nb of frames: {len(out_frames)}")
-            for out_frame in  out_frames:
-                out_f_no: int = src_scene.start + self.e_index
-
-                out_frame: McoFrame = apply_final_effects(
-                    out_f_no=out_f_no,
-                    frame=out_frame,
-                    out_i=self.e_index
-                )
-                # for debug
-                # if out_frames is None:
-                #     self.e_subprocess.communicate(timeout=60)
-                #     raise
-                out_img = np_to_uint8(out_frame.tensor)
-                e_subprocess.stdin.write(out_img)
-
-                self.e_index += 1
-                # print(f"sent {len(out_frames)} -> total = {self.e_index}")
-
-                scene_shape = out_frame.tensor.shape
-                # scene_dtype = out_frame.img.dtype
-
-        # Final: Add silence
-        scene = frame.scene
-        if is_last_scene(frame.scene):
-            ch_video: ChapterVideo = get_target_video(scene)
-            if 'silence' in ch_video and ch_video['silence']:
-                silence: int = ch_video['silence']
-                img_black = np.zeros(scene_shape, dtype=np.uint8)
-                [e_subprocess.stdin.write(img_black) for _ in range(silence)]
-                self.e_index +=  silence
-                if verbose:
-                    print(purple(f"added silence: {silence}"))
-        if verbose:
-            print(purple(f"produced w/ silence: {self.e_index}"))
-
-
-        stderr_bytes: bytes | None = None
-        try:
-            # Arbitrary timeout value
-            _, stderr_bytes = e_subprocess.communicate(timeout=60)
-        except:
-            e_subprocess.kill()
-            return False
-
-        if stderr_bytes is not None:
-            stderr = stderr_bytes.decode('utf-8)')
-            # TODO: parse the output file
-            if stderr != '':
-                pprint(stderr)
-                return False
-
-        if verbose:
-            print(purple(f"encoder: ended"))
 
 
 

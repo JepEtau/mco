@@ -1,13 +1,11 @@
 from fractions import Fraction
 import math
-import os
-from pathlib import Path
 from pprint import pprint
 import subprocess
-import sys
 
 import numpy as np
-from hytils import blue, lightgreen, lightgrey, purple, red, yellow
+from hytils import blue, lightgreen, purple, red, yellow
+from nn_inference.resource_mgr import McoFrame
 from parsers import (
     DB,
     get_frame_rate,
@@ -16,7 +14,7 @@ from parsers import (
 )
 from processing.watermark import add_watermark
 from scene.filters import do_watermark
-from utils.mco_types import McoFrame, Scene
+from utils.mco_types import Scene
 from utils.mco_utils import run_simple_command
 from denc import (
     FrameRate, frame_to_s, frame_to_sexagesimal,

@@ -1,5 +1,74 @@
 import cv2
 import numpy as np
+from denc import img_info
+
+
+
+
+# https://www.w3.org/TR/compositing/#valdef-blend-mode-normal
+def blend_images_legacy(
+    in_img: np.ndarray,
+    layer: np.ndarray,
+    opacity0: float,
+    opacity1: float,
+) -> np.ndarray:
+    h0, w0 = in_img.shape[:2]
+    h1, w1 = layer.shape[:2]
+
+    # Calculate coordinates of the overlay layer
+    #   origin: top-let point of the img0 layer
+    #   (x0, y0): top-left point of the overlay layer
+    #   (x1, y1): bottom-right point of the overlay layer
+    x0, y0 = [int((w0 - w1) / 2), int((h0 - h1) / 2)]
+    x1, y1 = x0 + w1, y0 + h1
+
+    # Add borders to the img0 layer
+    left, right = abs(min(x0, 0)), max(0, (x1 - w0))
+    top, bottom = abs(min(y0, 0)), max(0, (y1 - h0))
+
+
+    if any((top, bottom, left, right)):
+        in_img_copy = cv2.cvtColor(in_img, cv2.COLOR_RGB2RGBA)
+        in_img_copy = cv2.copyMakeBorder(
+            in_img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(0.0,)
+        )
+    else:
+        in_img_copy = in_img.copy()
+        if opacity0 != 1.:
+            in_alpha = np.empty((h0, w0, 1), dtype=in_img.dtype)
+            in_alpha.fill(opacity0)
+            in_img = np.dstack((in_img, in_alpha))
+
+
+    # Coordinates of the intersection area
+    i_x0, i_x1 = x0 + left, x1 + left
+    i_y0, i_y1 = y0 + top, y1 + top
+    i_h, i_w = i_y1 - i_y0, i_x1 - i_x0
+
+    # TODO: optimize when opacity is 0 or 1
+
+    # Opacity
+    in_alpha = np.empty((i_h, i_w, 1), dtype=in_img.dtype)
+    in_alpha.fill(opacity0)
+    layer_alpha = np.empty((i_h, i_w, 1), dtype=in_img.dtype)
+    layer_alpha.fill(opacity1)
+
+    # Intersection
+    in_intersection = in_img_copy[i_y0 : i_y1, i_x0 : i_x1, :3]
+
+    # Blend
+    alpha_out = layer_alpha + in_alpha - in_alpha * layer_alpha
+
+    layer_weight = layer_alpha / alpha_out
+    in_weight = 1 - layer_weight
+    blended = layer * layer_weight + in_intersection * in_weight
+
+    # blended = np.dstack((blended, alpha_out))
+    in_img_copy[i_y0:i_y1, i_x0:i_x1, :3] = blended
+
+    return in_img_copy
+
+
 
 
 def _blend_bgra(
@@ -43,7 +112,13 @@ def _blend_bgra(
     out = (src[..., :3].astype(np.float32) - bg) * a_s + bg
     if is_u8:
         out += 0.5  # round instead of truncate on cast
+
+    if is_u8:
+        np.clip(out + 0.5, 0, 255, out=out)
+    else:
+        np.clip(out, 0.0, 1.0, out=out)  # si votre plage float est [0,1]
     roi[...] = out
+
 
 
 def blend_images(
@@ -61,6 +136,12 @@ def blend_images(
     """
     if in_img.dtype != layer.dtype:
         raise ValueError(f"dtype mismatch: {in_img.dtype} != {layer.dtype}")
+
+    if not (0.0 <= opacity0 <= 1.0 and 0.0 <= opacity1 <= 1.0):
+        raise ValueError(f"opacités hors [0,1]: {opacity0}, {opacity1}")
+
+    print(img_info(in_img))
+    print(img_info(layer))
 
     h0, w0 = in_img.shape[:2]
     h1, w1 = layer.shape[:2]

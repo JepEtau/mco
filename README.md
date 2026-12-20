@@ -10,8 +10,29 @@ Je teste environ 15/20 workflow par épisode; 1 ou plusieurs modèles par workfl
 et mes prochaines expérimentations prendront environ 16 heures par épisode.
 
 
-- tasks:
-    * extract: extract each scene from progressive and resize to 640x480, h264, yuv420p
+# Tasks
+
+## Parse
+Parse the database to generate an episode. Mainly used for debug
+```sh
+python parse_db.py --chapter g_debut
+python parse_db.py --chapter g_debut --en
+python parse_db.py --episode 1
+```
+
+## Audio
+Generate the audio track for a specified episode or credit
+```sh
+python audio.py --chapter g_debut
+python audio.py --chapter g_debut --en
+python audio.py --chapter g_fin
+python audio.py --episode 1
+```
+
+
+
+
+extract: extract each scene from progressive and resize to 640x480, h264, yuv420p
 
 
 ## Cheat sheet
@@ -30,21 +51,7 @@ python install.py
 
 
 ### Tasks
-
-- Parse
-```sh
-python parse_db.py --chapter g_debut
-python parse_db.py --chapter g_debut --en
-python parse_db.py --episode 1
-```
-
-- Audio
-```sh
-python audio.py --chapter g_debut
-python audio.py --chapter g_debut --en
-python audio.py --chapter g_fin
-python audio.py --episode 1
-```
+(Not validated since refactoring)
 
 - Simulate in lowres
 ```sh
@@ -53,7 +60,7 @@ python sim-lr.py --watermark --chapter g_fin
 python sim-lr.py --watermark --episode 1
 ```
 
-- Simulate (1080p, no frame replace/upscale/deshake/color grading/geometry)
+- Simulate (1080p, no "frame replace"/upscale/deshake/color grading/geometry)
 ```sh
 python sim.py --chapter g_debut
 python sim.py --chapter g_fin

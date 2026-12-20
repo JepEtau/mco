@@ -14,7 +14,7 @@ elif sys.platform == "linux":
 else:
     sys.exit("[E] Platform/system not supported.")
 
-external_dir: Path = Path(__file__).resolve().parents[2] / "external"
+external_dir: Path = Path(__file__).resolve().parents[1] / "external"
 nnedi3_weights: str = "external/nnedi3/nnedi3_weights.bin"
 font_dir: str = external_dir / "fonts"
 avs_dir = external_dir / "avs"

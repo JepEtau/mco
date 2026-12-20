@@ -5,15 +5,18 @@ import subprocess
 from typing import Literal
 import numpy as np
 import cv2
+from PIL import Image
 from pprint import pprint
+
 from hytils import lightcyan, red, yellow
 from nn_inference.resource_mgr import McoFrame
-from .blend_images import blend_images
+from .blend_images import blend_images, blend_images_legacy
 from scene.consolidate import consolidate_scene
 from scene.src_scene import SrcScene
 from utils.media import extract_media_info_mco
 from utils.mco_types import Scene
-from PIL import Image
+from .title_effect import apply_title_effect
+
 
 from parsers import (
     DB,
@@ -43,16 +46,12 @@ cached_frame: McoFrame | None = None
 cached_overlay: McoFrame | None = None
 
 
-def title_filepath() -> Path:
-    return DIRECTORIES.images / f"title_{DB['common']['settings']['language']}.png"
-
-
 def apply_final_effects(
     out_f_no: int,
     frame: McoFrame,
     out_i: int
 ) -> McoFrame:
-    verbose: bool = False
+    debug: bool = True
     # out_i is the index in the final scene from 0 to end
     # out_f_no is the f_no from start of the src scene
     scene: Scene = frame.scene
@@ -67,7 +66,7 @@ def apply_final_effects(
 
             if out_f_no >= effect.f_ref and out_f_no < effect.f_ref + effect.fade:
                 blend_factor = 1 - float(out_f_no - effect.f_ref ) / effect.fade
-                # print(f"BLEND {out_f_no}, factor: {blend_factor}")
+                print(f"BLEND {out_f_no}, factor: {blend_factor}")
                 k_ch = scene['dst']['k_ch']
                 if k_ch != 'g_debut':
                     raise ValueError(red("blend effect is supported for g_debut only"))
@@ -169,12 +168,15 @@ def apply_final_effects(
                             # sys.exit()
                         # write_image(f"test_{frame.no}.png", np_to_uint8(cached_frame.tensor))
 
-                out_img: np.ndarray = blend_images(
+                print("bgd mean B,G,R:", in_img[..., :3].mean(axis=(0, 1)).round(3))
+                print("lay mean B,G,R:", cached_frame.tensor[..., :3].mean(axis=(0, 1)).round(3))
+                out_img: np.ndarray = blend_images_legacy(
                     in_img=in_img,
                     layer=cached_frame.tensor,
                     opacity0=1 - blend_factor,
                     opacity1=blend_factor
                 )
+                print("opacity1=0 identique à l'entrée:", np.array_equal(out_img, in_img))
 
                 if frame.tensor.dtype == np.uint16:
                     out_img = np_to_uint16(out_img)
@@ -199,117 +201,21 @@ def apply_final_effects(
 
             return frame
 
-        # Add title to the frame, and loop the input frame if not enough frames
-        # to add title
+        # Add title to the frame, and loop the input frame if not enough frames to add title
+        # g_debut only
         elif effect := last_src_scene.effects.get_effect('title'):
-
-            start_no: int = effect.start
-
-            if out_i >= start_no:
-                if verbose:
-                    print(yellow(f"{out_i} add title ({out_f_no})"))
-
-                # Input frame = background
-                bgd_img = np_to_float32(frame.tensor)
-                bgd_h, bgd_w = bgd_img.shape[:2]
-                if verbose:
-                    print(f"    bgd shape: {bgd_img.shape}")
-
-                # Title = overlay
-                initial_title_img: np.ndarray = load_image_fp32(title_filepath())
-                title_h, title_w = initial_title_img.shape[:2]
-                if verbose:
-                    print(f"    initial_title_img: {initial_title_img.shape}")
-
-                i = out_i - start_no
-                start_factor: float = effect.zoom_factor
-                end_factor: float = effect.extra_param
-
-                step: float = min(1., float(i / effect.loop))
-                factor: float = (
-                    start_factor * (1 - step) + end_factor * step
-                )
-                if verbose:
-                    print(f"    iteration no. {i}, factor={factor:.3f}")
-
-                if scene['task'].name in ('lr', 'sim_lr'):
-                    # in_h, in_w = initial_title_img.shape[:2]
-                    # initial_title_img: np.ndarray = cv2.resize(
-                    #     initial_title_img,
-                    #     (in_w//2, in_h//2),
-                    #     interpolation=cv2.INTER_LANCZOS4
-                    # )
-                    # in_h, in_w = initial_title_img.shape[:2]
-                    factor /= 2
-
-                overlay_h, overlay_w = int(factor * title_h), int(factor * title_w)
-                overlay_img: np.ndarray = cv2.resize(
-                    initial_title_img,
-                    (overlay_w, overlay_h),
-                    interpolation=cv2.INTER_LANCZOS4
-                )
-
-                # Crop if overlay is > background
-                if verbose:
-                    print(f"    title_img: out_w, out_h: {overlay_w}, {overlay_h}")
-                if overlay_w > bgd_w or overlay_h > bgd_h:
-                    top = max(0, int((overlay_h - bgd_h) / 2))
-                    left = max(0, int((overlay_w - bgd_w) / 2))
-                    overlay_img = np.ascontiguousarray(
-                        overlay_img[
-                            top : top + bgd_h,
-                            left : left + bgd_w,
-                            :
-                        ]
-                    )
-                    if verbose:
-                        print(f"    cropped_title: {overlay_img.shape}")
-
-                # Add borders if overlay is < background
-                overlay_h, overlay_w = overlay_img.shape[:2]
-                if bgd_w > overlay_w or bgd_h > overlay_h:
-                    top = (bgd_h - overlay_h) // 2
-                    left = (bgd_w - overlay_w) // 2
-                    bottom = bgd_h - (overlay_h + top)
-                    right = bgd_w - (overlay_w + left)
-
-                    borders = [top, bottom, left, right]
-                    if verbose:
-                        print(f"    add borders: {borders}")
-                    overlay_img: np.ndarray = cv2.copyMakeBorder(
-                        overlay_img,
-                        *borders,
-                        cv2.BORDER_CONSTANT,
-                        value=0
-                    )
-                if verbose:
-                    print(f"    title_img: {overlay_img.shape}")
-
-                overlay_img = np.clip(overlay_img, 0, 1, out=overlay_img)
-                rgb = overlay_img[:,:,:3]
-                alpha = overlay_img[:,:,3:]
-                # print(f"alpha shape: {alpha.shape}")
-                blended: np.ndarray = (
-                    (1.0 - alpha) * bgd_img + alpha * rgb
-                )
-
-                if frame.tensor.dtype == np.uint16:
-                    blended = np_to_uint16(blended)
-                elif frame.tensor.dtype == np.uint8:
-                    blended = np_to_uint8(blended)
-
-                frame = McoFrame(
-                    no=frame.no,
-                    tensor=blended,
-                    scene=frame.scene
-                )
-
-                # if out_i == start_no + effect.loop:
-                #     cached_frame = out_frames[-1]
-                #     frame.tensor = cached_frame.tensor
-                #     print(lightcyan(f"cache frame, dtype={frame.tensor.dtype}"))
-                    # write_image("title_loop.png", frame.tensor)
-
+            blended = apply_title_effect(
+                frame=frame,
+                effect=effect,
+                out_f_no=out_f_no,
+                out_i=out_i,
+                debug=debug
+            )
+            frame = McoFrame(
+                no=frame.no,
+                tensor=blended,
+                scene=frame.scene
+            )
 
     # Other effects
     # TODO: modify this to allow multiple effects?
@@ -325,7 +231,7 @@ def apply_final_effects(
                     # if cached_overlay is None:
                     x0: int = effect.extra_param[0]
                     overlay_fp: Path = DIRECTORIES.images / effect.extra_param[1]
-                    # print(lightcyan(f"load image: {overlay_fp}"))
+                    print(lightcyan(f"load image: {overlay_fp}"))
                     overlay: np.ndarray = load_image_fp32(filepath=overlay_fp)
 
                     # position and overlay use the final coordinates system#

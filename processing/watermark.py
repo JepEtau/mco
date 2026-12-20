@@ -1,12 +1,14 @@
 from enum import Enum
 import os
+from pathlib import Path
 import numpy as np
 from PIL import (
     Image as PilImage,
     ImageDraw,
     ImageFont,
 )
-
+from denc import np_to_uint8, np_to_uint16, np_to_float32
+from hytils import yellow
 from nn_inference.resource_mgr import McoFrame
 from scene.src_scene import SrcScene
 from utils.mco_types import Scene
@@ -15,8 +17,8 @@ from parsers import scene_no_str
 
 
 _FONT_PATH: tuple[tuple[str]] = (
-    ("Roboto/Roboto-Regular.ttf", "Roboto/Roboto-Italic.ttf"),
-    ("Roboto/Roboto-Bold.ttf", "Roboto/Roboto-BoldItalic.ttf")
+    (Path("Roboto") / "Roboto-Regular.ttf", Path("Roboto") / "Roboto-Italic.ttf"),
+    (Path("Roboto") / "Roboto-Bold.ttf", Path("Roboto") / "Roboto-BoldItalic.ttf")
 )
 
 
@@ -33,7 +35,7 @@ def add_watermark(frame: McoFrame | np.ndarray, no: int) -> np.ndarray | None:
     """
 
     scene: Scene = frame.scene
-    in_img: np.ndarray = frame.img
+    in_img: np.ndarray = frame.tensor
     sno_str = scene_no_str(scene)
     if scene['task'].name in ('initial', 'extract'):
         text: str = f"""{scene['k_ed']}:{scene['k_ep']}:{sno_str}{str(no).rjust(10)}"""
@@ -53,7 +55,7 @@ def add_watermark(frame: McoFrame | np.ndarray, no: int) -> np.ndarray | None:
     alignment: WatermarkAlignment = WatermarkAlignment.LEFT
     color: tuple[int, int, int] = (0, 240, 0)
 
-    font_path = os.path.join(font_dir, _FONT_PATH[int(bold)][int(italic)])
+    font_path = font_dir / _FONT_PATH[int(bold)][int(italic)]
 
     lines = text.split("\n")
     line_count, max_line = len(lines), max(lines, key=len)
@@ -71,7 +73,7 @@ def add_watermark(frame: McoFrame | np.ndarray, no: int) -> np.ndarray | None:
     ink = color
 
     # Create a PIL image to add text
-    pil_image = PilImage.fromarray(in_img)
+    pil_image = PilImage.fromarray(np_to_uint8(in_img))
     ImageDraw.Draw(pil_image).text(
         (position_w, position_h),
         text,
@@ -82,7 +84,12 @@ def add_watermark(frame: McoFrame | np.ndarray, no: int) -> np.ndarray | None:
     )
     if scene['task'].name in ('initial', 'extract', 'lr'):
         _add_initial_scene_watermak(pil_image=pil_image, scene=scene, no=no)
-    out_img: np.ndarray = np.array(pil_image)
+    if in_img.dtype == np.uint16:
+        out_img: np.ndarray = np_to_uint16(np.array(pil_image))
+    elif in_img.dtype == np.float32:
+        out_img: np.ndarray = np_to_float32(np.array(pil_image))
+    else:
+        out_img: np.ndarray = np.array(pil_image)
 
     # Debug
     # print(f"img: {img.shape}, {img.dtype}. Htext={h_text}px position: (50, {position_h})")
