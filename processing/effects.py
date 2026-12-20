@@ -7,12 +7,14 @@ import numpy as np
 import cv2
 from pprint import pprint
 from hytils import lightcyan, red, yellow
+from nn_inference.resource_mgr import McoFrame
 from .blend_images import blend_images
 from scene.consolidate import consolidate_scene
 from scene.src_scene import SrcScene
 from utils.media import extract_media_info_mco
-from utils.mco_types import McoFrame, Scene
+from utils.mco_types import Scene
 from PIL import Image
+
 from parsers import (
     DB,
     Effect,
@@ -33,6 +35,7 @@ from denc import (
     np_to_float32,
     np_to_uint16,
     np_to_uint8,
+    torch_dtype_to_np,
 )
 
 
@@ -76,12 +79,12 @@ def apply_final_effects(
                     print(f"consolidate scene {previous_scene['no']} with task \'{scene['task'].name}\'")
                     previous_scene['task'] = ProcessingTask(name=scene['task'].name)
                     consolidate_scene(scene=previous_scene, watermark=False)
-                in_img: np.ndarray = np_to_float32(frame.img)
+                in_img: np.ndarray = np_to_float32(frame.tensor)
 
                 if cached_frame is None:
                     # Extract last frame
                     cached_frame = extract_last_frame_fp32(previous_scene)
-                    cached_img: np.ndarray = cached_frame.img.copy()
+                    cached_img: np.ndarray = cached_frame.tensor.copy()
 
                     if False:
                         prev_last_src_scene: SrcScene = previous_scene['src'].last_scene()
@@ -116,7 +119,7 @@ def apply_final_effects(
                                 ])
 
                                 # write_image("test.png", cached_img)
-                                cached_frame.img = np_to_float32(cached_img)
+                                cached_frame.tensor = np_to_float32(cached_img)
 
 
                         print(yellow(f"cached_frame: {type(cached_frame)}"))
@@ -127,8 +130,8 @@ def apply_final_effects(
                             initial_title_img: np.ndarray = load_image_fp32(title_filepath())
                             in_h, in_w = initial_title_img.shape[:2]
                             print(f"  title shape: {initial_title_img.shape}")
-                            bgd_h, bgd_w = cached_frame.img.shape[:2]
-                            print(f"  cache frame: {cached_frame.img.shape}")
+                            bgd_h, bgd_w = cached_frame.tensor.shape[:2]
+                            print(f"  cache frame: {cached_frame.tensor.shape}")
 
                             out_h, out_w = int(effect.zoom_factor * in_h), int(effect.zoom_factor * in_w)
                             print(f"  resize to: {out_w}x{out_h}")
@@ -155,33 +158,33 @@ def apply_final_effects(
 
                             alpha = initial_title_img[:,:,3:]
                             print(f"  alpha shape: {alpha.shape}")
-                            cached_frame.img = (
-                                (1.0 - alpha) * cached_frame.img
+                            cached_frame.tensor = (
+                                (1.0 - alpha) * cached_frame.tensor
                                 + alpha * rgb
                             )
-                            print(f"  cached img dtype: {cached_frame.img.dtype}")
-                            # write_image(f"test_{frame.no}.png", np_to_uint8(cached_frame.img))
+                            print(f"  cached img dtype: {cached_frame.tensor.dtype}")
+                            # write_image(f"test_{frame.no}.png", np_to_uint8(cached_frame.tensor))
 
 
                             # sys.exit()
-                        # write_image(f"test_{frame.no}.png", np_to_uint8(cached_frame.img))
+                        # write_image(f"test_{frame.no}.png", np_to_uint8(cached_frame.tensor))
 
                 out_img: np.ndarray = blend_images(
                     in_img=in_img,
-                    layer=cached_frame.img,
+                    layer=cached_frame.tensor,
                     opacity0=1 - blend_factor,
                     opacity1=blend_factor
                 )
 
-                if frame.img.dtype == np.uint16:
+                if frame.tensor.dtype == np.uint16:
                     out_img = np_to_uint16(out_img)
 
-                elif frame.img.dtype == np.uint8:
+                elif frame.tensor.dtype == np.uint8:
                     out_img = np_to_uint8(out_img)
 
                 frame = McoFrame(
-                    no=out_f_no,
-                    img=out_img,
+                    f_no=out_f_no,
+                    tensor=out_img,
                     scene=scene
                 )
 
@@ -207,7 +210,7 @@ def apply_final_effects(
                     print(yellow(f"{out_i} add title ({out_f_no})"))
 
                 # Input frame = background
-                bgd_img = np_to_float32(frame.img)
+                bgd_img = np_to_float32(frame.tensor)
                 bgd_h, bgd_w = bgd_img.shape[:2]
                 if verbose:
                     print(f"    bgd shape: {bgd_img.shape}")
@@ -290,22 +293,22 @@ def apply_final_effects(
                     (1.0 - alpha) * bgd_img + alpha * rgb
                 )
 
-                if frame.img.dtype == np.uint16:
+                if frame.tensor.dtype == np.uint16:
                     blended = np_to_uint16(blended)
-                elif frame.img.dtype == np.uint8:
+                elif frame.tensor.dtype == np.uint8:
                     blended = np_to_uint8(blended)
 
                 frame = McoFrame(
-                    no=frame.no,
-                    img=blended,
+                    f_no=frame.f_no,
+                    tensor=blended,
                     scene=frame.scene
                 )
 
                 # if out_i == start_no + effect.loop:
                 #     cached_frame = out_frames[-1]
-                #     frame.img = cached_frame.img
-                #     print(lightcyan(f"cache frame, dtype={frame.img.dtype}"))
-                    # write_image("title_loop.png", frame.img)
+                #     frame.tensor = cached_frame.tensor
+                #     print(lightcyan(f"cache frame, dtype={frame.tensor.dtype}"))
+                    # write_image("title_loop.png", frame.tensor)
 
 
     # Other effects
@@ -327,11 +330,11 @@ def apply_final_effects(
 
                     # position and overlay use the final coordinates system#
                     # -> resize to this resolution (lr task only)
-                    h, w = frame.img.shape[:2]
+                    h, w = frame.tensor.shape[:2]
                     sized_img: np.ndarray = None
                     if overlay.shape[0] != h:
                         sized_img = cv2.resize(
-                            np_to_float32(frame.img),
+                            np_to_float32(frame.tensor),
                             (1440, 1080),
                             interpolation=cv2.INTER_CUBIC
                         )
@@ -345,7 +348,7 @@ def apply_final_effects(
                     )
 
                     text = overlay
-                    bgd = frame.img if sized_img is None else sized_img
+                    bgd = frame.tensor if sized_img is None else sized_img
                     rgb_text = text[:,:,:3]
                     alpha_text = text[:,:,3:]
                     overlayed: np.ndarray = (
@@ -355,17 +358,17 @@ def apply_final_effects(
                     if sized_img is not None:
                         overlayed = cv2.resize(
                             overlayed,
-                            (frame.img.shape[1], frame.img.shape[0]),
+                            (frame.tensor.shape[1], frame.tensor.shape[0]),
                             interpolation=cv2.INTER_LANCZOS4
                         )
                     overlayed = np.clip(overlayed, 0, 1)
 
-                    if frame.img.dtype == np.uint16:
-                        frame.img = np_to_uint16(overlayed)
-                    elif frame.img.dtype == np.uint8:
-                        frame.img = np_to_uint8(overlayed)
+                    if frame.tensor.dtype == np.uint16:
+                        frame.tensor = np_to_uint16(overlayed)
+                    elif frame.tensor.dtype == np.uint8:
+                        frame.tensor = np_to_uint8(overlayed)
                     else:
-                        frame.img = overlayed
+                        frame.tensor = overlayed
 
 
         if effects.has_effect('fadeout') or effects.has_effect('loop_and_fadeout'):
@@ -377,16 +380,16 @@ def apply_final_effects(
 
             if out_i >= start_no:
                 coef: float = float(out_i - start_no) / effect.fade
-                print(f"fadeout, start: {start_no}, out_i: {out_i}, coef={coef:.06f}, dtype={frame.img.dtype}")
-                img_black: np.ndarray = np.zeros(frame.img.shape, dtype=np.float32)
+                print(f"fadeout, start: {start_no}, out_i: {out_i}, coef={coef:.06f}, dtype={frame.tensor.dtype}")
+                img_black: np.ndarray = np.zeros(frame.tensor.shape, dtype=np.float32)
                 img_out: np.ndarray = cv2.addWeighted(
-                    np_to_float32(frame.img), 1 - coef, img_black, coef, 0
+                    np_to_float32(frame.tensor), 1 - coef, img_black, coef, 0
                 )
-                if frame.img.dtype == np.uint16:
+                if frame.tensor.dtype == np.uint16:
                     img_out = np_to_uint16(img_out)
-                elif frame.img.dtype == np.uint8:
+                elif frame.tensor.dtype == np.uint8:
                     img_out = np_to_uint8(img_out)
-                return McoFrame(no=frame.no, img=img_out, scene=scene)
+                return McoFrame(f_no=frame.f_no, tensor=img_out, scene=scene)
 
 
         if effects.has_effect('fadein') or effects.has_effect('loop_and_fadein'):
@@ -397,15 +400,15 @@ def apply_final_effects(
             if out_i <= effect.fade:
                 coef: float = float(out_i) / effect.fade
                 print(f"({out_i}) fadein, out_i: {out_i}, coef={coef:.06f}")
-                img_black: np.ndarray = np.zeros(frame.img.shape, dtype=np.float32)
+                img_black: np.ndarray = np.zeros(frame.tensor.shape, dtype=np.float32)
                 img_out: np.ndarray = cv2.addWeighted(
-                    np_to_float32(frame.img), coef, img_black, 1 - coef, 0
+                    np_to_float32(frame.tensor), coef, img_black, 1 - coef, 0
                 )
-                if frame.img.dtype == np.uint16:
+                if frame.tensor.dtype == np.uint16:
                     img_out = np_to_uint16(img_out)
-                elif frame.img.dtype == np.uint8:
+                elif frame.tensor.dtype == np.uint8:
                     img_out = np_to_uint8(img_out)
-                return McoFrame(no=frame.no, img=img_out, scene=scene)
+                return McoFrame(f_no=frame.f_no, tensor=img_out, scene=scene)
             # else:
             #     return None
 
@@ -450,7 +453,7 @@ def   apply_upscale_effects(
     # Replace by loop
     loop = get_loop_nframes(
         src_scene=frame.scene['src'].scenes()[frame.src_scene_index],
-        f_no=frame.no
+        f_no=frame.f_no
     )
     if loop:
         if verbose:
@@ -480,14 +483,14 @@ def   apply_upscale_effects(
                 # print(f"out_i: {out_i}, {frame.no}, {out_f_no}, {effect.f_ref}")
                 # pprint(effect)
                 if out_f_no == effect.f_ref:
-                    in_dtype: np.dtype = frame.img.dtype
-                    print(f"ZOOOOM of frame {effect.f_ref}, shape={frame.img.shape}, dtype={frame.img.dtype}")
-                    initial_img = frame.img
+                    in_dtype: np.dtype = frame.tensor.dtype
+                    print(f"ZOOOOM of frame {effect.f_ref}, shape={frame.tensor.shape}, dtype={frame.tensor.dtype}")
+                    initial_img = frame.tensor
                     if in_dtype != np.float32:
-                        initial_img: np.ndarray = np_to_float32(frame.img)
+                        initial_img: np.ndarray = np_to_float32(frame.tensor)
 
                     out_frames: list[McoFrame] = [frame]
-                    in_h, in_w = frame.img.shape[:2]
+                    in_h, in_w = frame.tensor.shape[:2]
                     for i in range(effect.loop):
                         # Recalulate factor at every iteration: linear
                         factor: float = 1 + ((effect.zoom_factor - 1) * (i + 1)) / effect.loop
@@ -516,8 +519,8 @@ def   apply_upscale_effects(
                             zoomed = np_to_uint8(zoomed)
 
                         out_frames.append(McoFrame(
-                            no=frame.no + i,
-                            img=np.ascontiguousarray(zoomed),
+                            f_no=frame.f_no + i,
+                            tensor=np.ascontiguousarray(zoomed),
                             scene=frame.scene,
                             src_scene_index=frame.src_scene_index,
                         ))
@@ -550,18 +553,15 @@ def extract_last_frame_fp32(scene: Scene) -> McoFrame:
         raise ValueError(red(f"Missing file:") + f"{in_video_fp}")
 
     in_video_info: VideoStream = extract_media_info_mco(in_video_fp).video
-    final_shape: FShape = in_video_info['shape']
-    frame_no: int = in_video_info['frame_count'] - 1
+    final_shape: FShape = in_video_info.shape
+    frame_no: int = in_video_info.frame_count - 1
 
     decoder_filters: list[str] = []
 
     pipe_img_shape: FShape = final_shape
-    pipe_dtype: np.dtype = (
-        np.uint16 if in_video_info['bpp'] > 8
-        else np.uint8
-    )
-    pipe_pix_fmt = 'bgr24' if pipe_dtype == np.uint8 else 'bgr48'
-    pipe_img_nbytes = int(math.prod(final_shape) * np.dtype(pipe_dtype).itemsize)
+    pipe_dtype: np.dtype = torch_dtype_to_np(in_video_info.pipe_format.dtype)
+    pipe_pix_fmt = in_video_info.pipe_format.pix_fmt
+    pipe_img_nbytes = in_video_info.pipe_format.nbytes
 
     print(red("Error: extract_last_frame: fix this if task is not lr"))
     pprint(in_video_info)
@@ -583,7 +583,7 @@ def extract_last_frame_fp32(scene: Scene) -> McoFrame:
         "-nostats",
 
         "-ss", str(frame_to_sexagesimal(no=frame_no, frame_rate=frame_rate)),
-        "-i", in_video_fp,
+        "-i", str(in_video_fp),
         "-t", str(frame_to_s(no=1, frame_rate=frame_rate)),
         *decoder_filters,
         "-f", "image2pipe",

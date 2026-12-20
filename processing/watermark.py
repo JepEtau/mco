@@ -7,8 +7,9 @@ from PIL import (
     ImageFont,
 )
 
+from nn_inference.resource_mgr import McoFrame
 from scene.src_scene import SrcScene
-from utils.mco_types import Scene, McoFrame
+from utils.mco_types import Scene
 from utils.tools import font_dir
 from parsers import scene_no_str
 

@@ -4,16 +4,21 @@ import sys
 import os
 import time
 from pprint import pprint
+
+from denc import (
+    s_to_sexagesimal,
+    vcodec_to_extension,
+    ffmpeg_exe,
+)
+
+from hytils import lightcyan, lightgreen, purple
 from scene.consolidate import consolidate_scene
 from scene.generate_lr import generate_lr_scene
-from utils.media import vcodec_to_extension
 from utils.mco_types import Scene, ChapterVideo
 from utils.mco_utils import is_final_up_to_date
-from utils.p_print import *
-from utils.time_conversions import s_to_sexagesimal
-from utils.tools import ffmpeg_exe
 from parsers import (
     DB,
+    VIDEO_SETTINGS,
     Chapter,
     all_unordered_chapter_keys,
     ep_key,
@@ -124,7 +129,7 @@ def generate_lr_scenes(
             basename: str = f"{k_ep}_{k_ch}_{task_name}_{hashcode}"
             cache_path: str = DB[k_ep]['cache_path']
 
-        vsettings: VideoSettings = DB['vsettings'][task_name]
+        vsettings: VideoSettings = VIDEO_SETTINGS[task_name]
         ext: str = vcodec_to_extension[vsettings.codec]
         ch_video['task'] = ProcessingTask(
             name=task_name,

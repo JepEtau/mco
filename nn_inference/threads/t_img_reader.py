@@ -12,7 +12,7 @@ from nnarchs import (
     to_nchw,
 )
 from ..resource_mgr import McoFrame, BaseThread
-from utils.images_io import load_image
+from denc import load_image
 
 
 

@@ -8,7 +8,7 @@ from torch import Tensor
 from hytils import purple
 from nn_inference.resource_mgr import McoFrame, BaseThread
 from nn_inference.toolbox.dh_transfers import dtoh_transfer
-from utils.images_io import write_image
+from denc import write_image
 from typing import Callable
 from nn_inference.model_mgr import ModelManager
 from nnarchs import (

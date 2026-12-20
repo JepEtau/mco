@@ -4,55 +4,47 @@ import os
 from pprint import pprint
 from queue import Queue
 import subprocess
-import sys
 from threading import Event, Thread
-from warnings import warn
-import cv2
 import numpy as np
 import time
-from hytils import lightcyan
+from hytils import lightcyan, lightgreen, purple, red, yellow
 from nn_inference.resource_mgr import McoFrame
-from nn_inference.threads.t_decoder import VideoStreamInfo
 from parsers import (
     DB,
     VideoSettings,
     SceneDsr,
-    DsrPatch,
-    get_frame_rate,
-    Effect,
     get_loop_nframes,
     Warp,
 )
 from denc import (
     VideoStream,
+    ffmpeg_exe,
+    FrameRate,
+    frame_to_s,
+    frame_to_sexagesimal,
+    np_to_float32, np_to_uint8,
+    write_image,
 )
-from processing.dsr import generate_dsr_mask
 from processing.effects import apply_final_effects, apply_upscale_effects
 from processing.frame_cache import FrameCache
 from processing.warp import warp_image
 from processing.watermark import add_watermark
 from scene.filters import do_watermark
-from scene.src_scene import SrcScene, SrcScenes
-from utils.images_io import write_image
-from utils.logger import main_logger
-from utils.mco_types import ChapterVideo, Inputs, McoFrame, Scene
+from scene.src_scene import SrcScene
+from utils.mco_types import ChapterVideo, Inputs, Scene
 from utils.mco_utils import (
     calculate_scene_frame_count,
-    ffmpeg_metadata,
-    get_target_audio,
     get_target_video,
     is_first_scene,
     is_last_scene,
     is_up_to_date
 )
-from utils.np_dtypes import np_to_float32, np_to_uint8
-from utils.path_utils import path_split
-from utils.time_conversions import FrameRate, frame_to_s, frame_to_sexagesimal
-from utils.tools import ffmpeg_exe
 from utils.media import (
-    VideoInfo, extract_media_info_mco, frame_rate_dec, str_to_video_codec
+    extract_media_info_mco,
+    ffmpeg_metadata
 )
 from processing.frame_warp_cache import FrameWarpCache
+
 
 def generate_lr_scene(
     scene: Scene,
@@ -100,8 +92,8 @@ def generate_lr_scene(
     to_produce: int = calculate_scene_frame_count(scene)
 
     # Output directory
-    lr_directory: str = path_split(scene['task'].video_file)[0]
-    os.makedirs(lr_directory, exist_ok=True)
+    lr_directory = scene['task'].video_file.parent
+    lr_directory.mkdir(parents=True, exist_ok=True)
 
     if verbose:
         print(lightcyan("Encoder:"))
@@ -128,11 +120,12 @@ def generate_lr_scene(
             "-r", str(frame_rate),
             "-i", "pipe:0",
 
-            "-pix_fmt", vsettings.pix_fmt,
-            "-vcodec", str_to_video_codec[vsettings.codec].value,
+            "-pix_fmt", vsettings.pix_fmt.value,
+            "-vcodec", vsettings.codec.value,
             *vsettings.codec_options,
             *metadata,
-            out_video_fp, "-y"
+            "-y",
+            str(out_video_fp)
         ]
         if verbose:
             print(lightcyan(f"  e_command:"), " ".join(e_command))
@@ -174,7 +167,7 @@ def generate_lr_scene(
     img_shape = (in_h, in_w, c)
     img_dtype: np.dtype = np.uint8
     pipe_img_nbytes = math.prod(img_shape)
-    frame_rate: float = frame_rate_dec(in_vi['frame_rate_r'])
+    frame_rate: float = in_vi.frame_rate_r
 
     # A scene may use multiple segments from different scenes
     remaining_src_scenes = len(scene['src'].scenes())
@@ -262,7 +255,7 @@ def generate_lr_scene(
 
 
         # FFmpeg decoder command
-        frame_rate: FrameRate = in_vi['frame_rate_r']
+        frame_rate: FrameRate = in_vi.frame_rate_r
         d_command: list[str] = [
             ffmpeg_exe,
             "-hide_banner",
@@ -275,7 +268,7 @@ def generate_lr_scene(
                     frame_rate=frame_rate
                 )
             ),
-            "-i", in_video_fp,
+            "-i", str(in_video_fp),
             "-t", str(frame_to_s(no=to_decode, frame_rate=frame_rate)),
             *dec_filter_complex,
             "-f", "image2pipe",
@@ -565,8 +558,8 @@ class Encoder(Thread):
             # effect are made on np.ndarray
             in_f_no: int = frame.f_no
             mco_frame = McoFrame(
-                no=in_f_no,
-                img=frame.tensor,
+                f_no=in_f_no,
+                tensor=frame.tensor,
                 scene=self.scene,
                 src_scene_index=frame.src_scene_index,
             )
@@ -577,9 +570,9 @@ class Encoder(Thread):
                     frame=mco_frame,
                     no=in_f_no
                 )
-                mco_frame.img = out_img
+                mco_frame.tensor = out_img
 
-            mco_frame.img = np_to_float32(mco_frame.img)
+            mco_frame.tensor = np_to_float32(mco_frame.tensor)
 
 
             # Apply upscale effects (loops)
@@ -594,7 +587,7 @@ class Encoder(Thread):
 
             # Convert to np.float
             for f in out_frames:
-                f.img = np_to_float32(f.img)
+                f.tensor = np_to_float32(f.tensor)
 
             # Final effects: fades and specific to generic (overlay, title, blend)
             # print(f"encode: f_no. {out_f_no}, nb of frames: {len(out_frames)}")
@@ -610,13 +603,13 @@ class Encoder(Thread):
                 # if out_frames is None:
                 #     self.e_subprocess.communicate(timeout=60)
                 #     raise
-                out_img = np_to_uint8(out_frame.img)
+                out_img = np_to_uint8(out_frame.tensor)
                 e_subprocess.stdin.write(out_img)
 
                 self.e_index += 1
                 # print(f"sent {len(out_frames)} -> total = {self.e_index}")
 
-                scene_shape = out_frame.img.shape
+                scene_shape = out_frame.tensor.shape
                 # scene_dtype = out_frame.img.dtype
 
         # Final: Add silence

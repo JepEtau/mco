@@ -7,11 +7,12 @@ from pathlib import Path
 from hytils import lightcyan, lightgreen, red
 from parsers import (
     DB,
+    DIRECTORIES,
+    AUDIO_SETTINGS,
     ep_key,
     get_frame_rate,
     TaskName,
     Chapter,
-    DIRECTORIES,
 )
 from utils.logger import main_logger
 from audio import get_audio_frame_count
@@ -107,8 +108,8 @@ def combine_av_tracks(
         pass
 
     # Get equivalent nb of frames from audio stream
-    audio_dir: Path = DIRECTORIES.audio
-    audio_fp =  audio_dir / f"{k_ep_or_g}_audio{language}.{DB['common']['settings']['audio_format']}"
+    audio_dir: Path = DIRECTORIES.cache.audio
+    audio_fp =  audio_dir / f"{k_ep_or_g}_audio{language}.{AUDIO_SETTINGS.format}"
     audio_frames_count: int = 0
     try:
         if not simulation:

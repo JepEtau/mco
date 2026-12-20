@@ -1,47 +1,35 @@
-import os
+
 from pathlib import Path
 from pprint import pprint
 import sys
 
-import numpy as np
+from hytils import green
 from parsers import (
     DB,
-    Chapter,
-    get_frame_rate,
+    DIRECTORIES,
     ep_key,
     main_chapter_keys,
     ProcessingTask,
     scene_no_str,
 )
 from parsers import TaskName
-from processing.black_frame import generate_black_frame
-from utils.images import Images
 from utils.mco_types import Scene, ChapterVideo
 from utils.path_utils import makedirs
-from utils.mco_utils import run_simple_command
-from utils.media import VideoInfo, extract_media_info_mco
-from utils.p_print import *
 from utils.logger import main_logger
-from utils.path_utils import absolute_path, path_split
-from utils.time_conversions import ms_to_frame
-from utils.tools import ffmpeg_exe
 
 
-def get_silence_filepath(k_ep: str, chapter: str, task: TaskName) -> str:
-    return str(
-        Path(DB[k_ep]['cache_path']) /
-        "video" /
-        f"{k_ep}_{chapter}_silence_{task}.mkv"
-    )
+
+def get_silence_filepath(k_ep: str, chapter: str, task: TaskName) -> Path:
+    return DIRECTORIES.cache.root / "video" / f"{k_ep}_{chapter}_silence_{task}.mkv"
+
 
 
 def set_video_filename(scene: Scene) -> None:
-    scene['task'].video_file = absolute_path(
-        get_video_filename(scene, task_name='')
-    )
+    scene['task'].video_file = get_video_filename(scene, task_name='')
 
 
-def get_video_filename(scene: Scene, task_name: TaskName = '') -> str:
+
+def get_video_filename(scene: Scene, task_name: TaskName = '') -> Path:
     suffix: str = ''
     if task_name == '':
         task: ProcessingTask = scene['task']
@@ -61,7 +49,7 @@ def get_video_filename(scene: Scene, task_name: TaskName = '') -> str:
     except:
         pprint(scene)
         raise
-    cache_dir: str = DB[k_ep]['cache_path']
+    cache_dir: str = DIRECTORIES.cache.root
     if k_ch in ('g_debut', 'g_fin'):
         cache_dir = DB[k_ch]['cache_path']
         basename = f"{k_ch}_{scene_no_str(scene)}__{k_ed}_{scene['k_ep']}"
@@ -86,13 +74,7 @@ def get_video_filename(scene: Scene, task_name: TaskName = '') -> str:
     pprint(DB['common'])
     sys.exit("get_video_filename")
 
-    return absolute_path(
-        Path(cache_dir, folder_name, f"{basename}{suffix}.mkv")
-    )
-
-
-
-
+    return cache_dir / folder_name / f"{basename}{suffix}.mkv"
 
 
 
@@ -143,13 +125,7 @@ def generate_video_concat_file(
         makedirs(k_ep, k_ch, 'concat')
 
         # Open concatenation file
-        concat_fp = str(
-            Path(
-                DB[k_ep_or_g]['cache_path'],
-                "concat",
-                f"{suffix}{lang_str}.txt"
-            )
-        )
+        concat_fp = DB[k_ep_or_g]['cache_path'] / "concat" / f"{suffix}{lang_str}.txt"
         concat_file = open(concat_fp, "w")
         print(green(f"  concatenation video file:"), concat_fp)
 

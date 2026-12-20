@@ -23,9 +23,8 @@ from nn_inference.toolbox.filtering import get_encoder_ffmpeg_filters
 from processing.effects import apply_upscale_effects
 from scene.filters import get_ffmpeg_pad_filter, clean_fcomplex
 from scene.src_scene import SrcScene
-from utils.mco_types import McoFrame, Scene
+from utils.mco_types import Scene
 from utils.mco_utils import (
-    ffmpeg_metadata,
     calculate_scene_frame_count,
 )
 from nnarchs import (
@@ -36,6 +35,7 @@ from denc import (
     ffmpeg_exe,
     PIXEL_FORMATS,
 )
+from utils.media import ffmpeg_metadata
 
 if TYPE_CHECKING:
     from .t_decoder import DecoderThread

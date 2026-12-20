@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 
 from hytils import blue, yellow
 from nn_inference.threads.inpaint_inference import perform_inpaint_inference
-from nn_inference.threads.temporal_inference import perform_temporal_inference
 from nn_inference.resource_mgr import McoFrame
 from nn_inference.threads.t_encoder import EncoderThread
 from nn_inference.toolbox.cuda_filters import save_tensor_for_ccor_

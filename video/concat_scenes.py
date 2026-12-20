@@ -2,19 +2,21 @@ import os
 from pathlib import Path
 from pprint import pprint
 
-from utils.mco_utils import run_simple_command
-from utils.path_utils import makedirs
-from utils.mco_types import Scene, ChapterVideo
-from utils.media import vcodec_to_extension
-from utils.logger import main_logger
-from utils.p_print import *
-from utils.tools import ffmpeg_exe
+from denc import (
+    ffmpeg_exe,
+)
+
+from hytils import darkgrey, lightcyan, lightgrey, red
 from parsers import (
     DB,
     ep_key,
     ProcessingTask,
-    VideoSettings,
 )
+
+from utils.mco_utils import run_simple_command
+from utils.path_utils import makedirs
+from utils.mco_types import Scene, ChapterVideo
+from utils.logger import main_logger
 
 
 def concat_scenes(
@@ -110,9 +112,9 @@ def concat_scenes(
             "-loglevel", "warning",
             "-f", "concat",
             "-safe", "0",
-            "-i", concat_fp,
+            "-i", str(concat_fp),
             "-c", "copy",
-            "-y", out_video_fp
+            "-y", str(out_video_fp)
         ]
         # if verbose:
         print(lightgrey(' '.join(ffmpeg_command)))
@@ -123,21 +125,8 @@ def concat_scenes(
             if not success:
                 raise RuntimeError(red("Failed to conactenate scenes"))
     else:
-        concat_fp = str(
-            Path(
-                cache_directory,
-                "concat",
-                f"{prefix}_{hashcode}{suffix}.txt"
-            )
-        )
-        out_video_fp: str = str(
-            Path(
-                cache_directory,
-                "video",
-                f"{prefix}_{hashcode}{suffix}{lang_str}.mkv"
-            )
-        )
-
+        concat_fp = cache_directory / "concat" / f"{prefix}_{hashcode}{suffix}.txt"
+        out_video_fp = cache_directory / "video" / f"{prefix}_{hashcode}{suffix}{lang_str}.mkv"
 
     # task.video_file = out_video_fp
     task.concat_file = concat_fp

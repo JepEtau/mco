@@ -123,6 +123,7 @@ __all__ = [
     "credit_chapter_keys",
     "all_chapter_keys",
     "non_credit_chapter_keys",
+    "all_unordered_chapter_keys",
     "Chapter",
     "get_frame_rate",
     "get_dependencies",
