@@ -140,9 +140,6 @@ def blend_images(
     if not (0.0 <= opacity0 <= 1.0 and 0.0 <= opacity1 <= 1.0):
         raise ValueError(f"opacités hors [0,1]: {opacity0}, {opacity1}")
 
-    print(img_info(in_img))
-    print(img_info(layer))
-
     h0, w0 = in_img.shape[:2]
     h1, w1 = layer.shape[:2]
 

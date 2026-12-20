@@ -1,6 +1,5 @@
-
-
 import cv2
+from functools import lru_cache
 import numpy as np
 from pathlib import Path
 
@@ -25,8 +24,16 @@ from denc import (
 # Specific to g_debut: scene 2 and 14
 
 
-def title_filepath() -> Path:
-    return DIRECTORIES.images / f"title_{DB['common']['settings']['language']}.png"
+@lru_cache(maxsize=2)
+def _load_title(filepath: Path) -> tuple[np.ndarray, np.ndarray]:
+    """Retourne (titre RGBA initial, version prémultipliée), en lecture seule."""
+    title = cv2.cvtColor(load_image_fp32(filepath), cv2.COLOR_BGRA2RGBA)
+    premult = title.copy()
+    premult[..., :3] *= premult[..., 3:]
+    title.setflags(write=False)
+    premult.setflags(write=False)
+    return title, premult
+
 
 
 def apply_title_effect(
@@ -49,12 +56,12 @@ def apply_title_effect(
             print(f"    bgd shape: {bgd_img.shape}")
 
         # Title = overlay
-        initial_title_img: np.ndarray = load_image_fp32(title_filepath())
+        initial_title_img, premult = _load_title(
+            DIRECTORIES.images / f"title_{DB['common']['settings']['language']}.png"
+        )
         title_h, title_w = initial_title_img.shape[:2]
         if debug:
             print(f"    initial_title_img: {initial_title_img.shape}")
-        premult = initial_title_img.copy()
-        premult[..., :3] *= premult[..., 3:]
 
         i = out_i - start_no
         start_factor: float = effect.zoom_factor

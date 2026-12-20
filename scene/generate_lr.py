@@ -461,7 +461,6 @@ def generate_lr_scene(
                 # Send to encoder...
                 #-----------------------------------------------
                 f_no = f.no
-                print(lightcyan(f"{sent}:"), f"{f_no}", end="\n")
                 encoder.put_frame(f)
                 if verbose:
                     sent += 1

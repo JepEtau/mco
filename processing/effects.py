@@ -1,6 +1,4 @@
 from enum import Enum
-import math
-from pathlib import Path
 import subprocess
 from typing import Literal
 import numpy as np
@@ -10,7 +8,8 @@ from pprint import pprint
 
 from hytils import lightcyan, red, yellow
 from nn_inference.resource_mgr import McoFrame
-from .blend_images import blend_images, blend_images_legacy
+from .overlay import apply_overlay_effect
+from .blend_images import blend_images
 from scene.consolidate import consolidate_scene
 from scene.src_scene import SrcScene
 from utils.media import extract_media_info_mco
@@ -23,7 +22,6 @@ from parsers import (
     Effect,
     Effects,
     get_loop_nframes,
-    DIRECTORIES,
     get_frame_rate,
     ProcessingTask,
 )
@@ -51,7 +49,7 @@ def apply_final_effects(
     frame: McoFrame,
     out_i: int
 ) -> McoFrame:
-    debug: bool = True
+    debug: bool = False
     # out_i is the index in the final scene from 0 to end
     # out_f_no is the f_no from start of the src scene
     scene: Scene = frame.scene
@@ -66,7 +64,6 @@ def apply_final_effects(
 
             if out_f_no >= effect.f_ref and out_f_no < effect.f_ref + effect.fade:
                 blend_factor = 1 - float(out_f_no - effect.f_ref ) / effect.fade
-                print(f"BLEND {out_f_no}, factor: {blend_factor}")
                 k_ch = scene['dst']['k_ch']
                 if k_ch != 'g_debut':
                     raise ValueError(red("blend effect is supported for g_debut only"))
@@ -83,105 +80,19 @@ def apply_final_effects(
                 if cached_frame is None:
                     # Extract last frame
                     cached_frame = extract_last_frame_fp32(previous_scene)
-                    cached_img: np.ndarray = cached_frame.tensor.copy()
 
-                    if False:
-                        prev_last_src_scene: SrcScene = previous_scene['src'].last_scene()
-                        # pprint(prev_last_src_scene)
-
-                        # Previous scene used a zoom
-                        if (
-                            'effects' in prev_last_src_scene
-                            and prev_last_src_scene['effects'] is not None
-                        ):
-                            if prev_last_src_scene['effects'].has_effect('zoom_in'):
-                                effect: Effect = prev_last_src_scene['effects'].get_effect('zoom_in')
-
-                                factor: float = effect.zoom_factor
-                                print(lightcyan(f"factor = {factor}"))
-                                in_h, in_w = cached_img.shape[:2]
-                                out_h, out_w = int(factor * in_h), int(factor * in_w)
-                                # if scene['task'].name == 'lr':
-                                #     out_h = int(factor * in_h * in_h / 576)
-                                zoomed: np.ndarray = cv2.resize(
-                                    cached_img,
-                                    (out_w, out_h),
-                                    interpolation=Image.Resampling.LANCZOS
-                                )
-
-                                # Crop to input image shape
-                                top, left = int((out_h - in_h) / 2), int((out_w - in_w) / 2)
-                                cached_img = np.ascontiguousarray(zoomed[
-                                    top : top + in_h,
-                                    left : left + in_w,
-                                    :
-                                ])
-
-                                # write_image("test.png", cached_img)
-                                cached_frame.tensor = np_to_float32(cached_img)
-
-
-                        print(yellow(f"cached_frame: {type(cached_frame)}"))
-                        # Add Logo to the cached frame
-                        if (effect := last_src_scene['effects'].get_effect('title')):
-                            print(yellow("LOGO for blend, "))
-                            pprint(effect)
-                            initial_title_img: np.ndarray = load_image_fp32(title_filepath())
-                            in_h, in_w = initial_title_img.shape[:2]
-                            print(f"  title shape: {initial_title_img.shape}")
-                            bgd_h, bgd_w = cached_frame.tensor.shape[:2]
-                            print(f"  cache frame: {cached_frame.tensor.shape}")
-
-                            out_h, out_w = int(effect.zoom_factor * in_h), int(effect.zoom_factor * in_w)
-                            print(f"  resize to: {out_w}x{out_h}")
-                            initial_title_img = cv2.resize(
-                                initial_title_img,
-                                (out_w, out_h),
-                                interpolation=cv2.INTER_LANCZOS4
-                            )
-                            print(f"  resized title shape: {initial_title_img.shape}")
-                            top, left = (bgd_h - out_h) // 2, (bgd_w - out_w) // 2
-                            bottom, right = bgd_h - (out_h + top), bgd_w - (out_w + left)
-                            borders = [top, bottom, left, right]
-                            print(f"  borders: {borders}")
-                            initial_title_img: np.ndarray = cv2.copyMakeBorder(
-                                initial_title_img,
-                                *borders,
-                                cv2.BORDER_CONSTANT,
-                                value=0
-                            )
-                            print(f"  bordered title shape: {initial_title_img.shape}")
-                            rgb = initial_title_img[:,:,:3]
-                            print(f"  resized title shape w/out transparency: {rgb.shape}")
-                            # write_image("test_rgb.png", np_to_uint8(rgb_title_img))
-
-                            alpha = initial_title_img[:,:,3:]
-                            print(f"  alpha shape: {alpha.shape}")
-                            cached_frame.tensor = (
-                                (1.0 - alpha) * cached_frame.tensor
-                                + alpha * rgb
-                            )
-                            print(f"  cached img dtype: {cached_frame.tensor.dtype}")
-                            # write_image(f"test_{frame.no}.png", np_to_uint8(cached_frame.tensor))
-
-
-                            # sys.exit()
-                        # write_image(f"test_{frame.no}.png", np_to_uint8(cached_frame.tensor))
-
-                print("bgd mean B,G,R:", in_img[..., :3].mean(axis=(0, 1)).round(3))
-                print("lay mean B,G,R:", cached_frame.tensor[..., :3].mean(axis=(0, 1)).round(3))
-                out_img: np.ndarray = blend_images_legacy(
+                out_img: np.ndarray = blend_images(
                     in_img=in_img,
                     layer=cached_frame.tensor,
                     opacity0=1 - blend_factor,
                     opacity1=blend_factor
                 )
-                print("opacity1=0 identique à l'entrée:", np.array_equal(out_img, in_img))
 
                 if frame.tensor.dtype == np.uint16:
                     out_img = np_to_uint16(out_img)
 
                 elif frame.tensor.dtype == np.uint8:
+                    raise DeprecationWarning(f"remove all uint8")
                     out_img = np_to_uint8(out_img)
 
                 frame = McoFrame(
@@ -224,58 +135,12 @@ def apply_final_effects(
         effects: Effects = scene['effects']
         # use primary effect if no overlay to not refcator rn
         if effects.has_effect('overlay'):
-            for effect in effects.get_effects('overlay'):
-                # global cached_overlay
-                # print(f"[{effect.frame_ref}..{effect.frame_ref + effect.loop}] i = {out_i}")
-                if effect.f_ref <= out_i <= effect.f_ref + effect.loop:
-                    # if cached_overlay is None:
-                    x0: int = effect.extra_param[0]
-                    overlay_fp: Path = DIRECTORIES.images / effect.extra_param[1]
-                    print(lightcyan(f"load image: {overlay_fp}"))
-                    overlay: np.ndarray = load_image_fp32(filepath=overlay_fp)
-
-                    # position and overlay use the final coordinates system#
-                    # -> resize to this resolution (lr task only)
-                    h, w = frame.tensor.shape[:2]
-                    sized_img: np.ndarray = None
-                    if overlay.shape[0] != h:
-                        sized_img = cv2.resize(
-                            np_to_float32(frame.tensor),
-                            (1440, 1080),
-                            interpolation=cv2.INTER_CUBIC
-                        )
-                        sized_img = np.clip(sized_img, 0, 1)
-                        h, w = sized_img.shape[:2]
-
-                    overlay = cv2.copyMakeBorder(
-                        overlay,
-                        0, 0, x0, w - (overlay.shape[1] + x0),
-                        borderType=cv2.BORDER_CONSTANT,
-                    )
-
-                    text = overlay
-                    bgd = frame.tensor if sized_img is None else sized_img
-                    rgb_text = text[:,:,:3]
-                    alpha_text = text[:,:,3:]
-                    overlayed: np.ndarray = (
-                        (1.0 - alpha_text) * np_to_float32(bgd) + alpha_text * rgb_text
-                    )
-
-                    if sized_img is not None:
-                        overlayed = cv2.resize(
-                            overlayed,
-                            (frame.tensor.shape[1], frame.tensor.shape[0]),
-                            interpolation=cv2.INTER_LANCZOS4
-                        )
-                    overlayed = np.clip(overlayed, 0, 1)
-
-                    if frame.tensor.dtype == np.uint16:
-                        frame.tensor = np_to_uint16(overlayed)
-                    elif frame.tensor.dtype == np.uint8:
-                        frame.tensor = np_to_uint8(overlayed)
-                    else:
-                        frame.tensor = overlayed
-
+            overlayed = apply_overlay_effect(
+                effects=effects,
+                frame=frame,
+                out_i=out_i
+            )
+            frame.tensor = overlayed
 
         if effects.has_effect('fadeout') or effects.has_effect('loop_and_fadeout'):
             effect: Effect = effects.get_effect('fadeout')
@@ -296,7 +161,6 @@ def apply_final_effects(
                 elif frame.tensor.dtype == np.uint8:
                     img_out = np_to_uint8(img_out)
                 return McoFrame(no=frame.no, tensor=img_out, scene=scene)
-
 
         if effects.has_effect('fadein') or effects.has_effect('loop_and_fadein'):
             effect: Effect = effects.get_effect('fadein')
