@@ -8,12 +8,13 @@ from PIL import (
     ImageFont,
 )
 from denc import np_to_uint8, np_to_uint16, np_to_float32
-from hytils import yellow
 from nn_inference.resource_mgr import McoFrame
-from scene.src_scene import SrcScene
-from utils.mco_types import Scene
 from utils.tools import font_dir
-from parsers import scene_no_str
+from parsers import (
+    scene_no_str,
+    Scene,
+    SrcScene,
+)
 
 
 _FONT_PATH: tuple[tuple[str]] = (

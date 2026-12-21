@@ -14,10 +14,10 @@ from parsers import (
     get_frame_rate,
     TaskName,
     Chapter,
+    ChapterVideo,
 )
 from utils.logger import main_logger
 from audio import get_audio_frame_count
-from utils.mco_types import ChapterVideo
 from utils.mco_utils import run_simple_command
 from utils.path_utils import makedirs
 from video.consolidate_scenes import get_chapter_video
@@ -25,6 +25,8 @@ from denc import (
     ffmpeg_exe,
     ffprobe_exe,
 )
+
+
 
 def get_video_duration(
     filename: str,
@@ -144,6 +146,7 @@ def combine_av_tracks(
         return run_simple_command(ffmpeg_command)
 
     return True
+
 
 
 def concatenate_all(

@@ -10,18 +10,19 @@ from denc import (
     np_to_uint16,
 
 )
+from parsers import (
+    ChapterVideo,
+    Scene,
+    SrcScene,
+    get_target_video,
+    is_last_scene,
+)
 from processing.effects import (
     apply_final_effects,
     apply_upscale_effects,
 )
 from processing.watermark import add_watermark
 from scene.filters import do_watermark
-from scene.src_scene import SrcScene
-from utils.mco_types import ChapterVideo, Scene
-from utils.mco_utils import (
-    get_target_video,
-    is_last_scene,
-)
 
 
 class LrEncoderThread(Thread):

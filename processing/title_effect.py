@@ -5,13 +5,6 @@ from pathlib import Path
 
 from hytils import yellow
 from nn_inference.resource_mgr import McoFrame
-from utils.mco_types import Scene
-
-from parsers import (
-    DB,
-    Effect,
-    DIRECTORIES,
-)
 
 from denc import (
     np_to_float32,
@@ -19,6 +12,14 @@ from denc import (
     np_to_uint16,
     np_to_uint8
 )
+
+from parsers import (
+    DB,
+    Effect,
+    DIRECTORIES,
+    Scene
+)
+
 
 
 # Specific to g_debut: scene 2 and 14
