@@ -3,7 +3,7 @@ from queue import Queue
 import subprocess
 from threading import Event, Thread
 import numpy as np
-from hytils import  purple
+from hytils import  lightgreen, purple
 from nn_inference.resource_mgr import McoFrame
 from denc import (
     np_to_float32,
@@ -99,7 +99,6 @@ class LrEncoderThread(Thread):
                 f.tensor = np_to_float32(f.tensor)
 
             # Final effects: fades and specific to generic (overlay, title, blend)
-            # print(f"encode: f_no. {out_f_no}, nb of frames: {len(out_frames)}")
             for out_frame in  out_frames:
                 out_f_no: int = src_scene.start + self.e_index
 
@@ -113,7 +112,19 @@ class LrEncoderThread(Thread):
                 #     self.e_subprocess.communicate(timeout=60)
                 #     raise
                 out_img = np_to_uint16(out_frame.tensor)
-                e_subprocess.stdin.write(out_img)
+                try:
+                    e_subprocess.stdin.write(out_img)
+                except Exception as exc:
+                    try:
+                        e_subprocess.stdin.close()
+                    except Exception:
+                        pass
+                    stderr_out = ""
+                    if e_subprocess.stderr is not None:
+                        stderr_out = e_subprocess.stderr.read().decode("utf-8", errors="replace")
+                    print(f"Encoder write failed at e_index={self.e_index}: {type(exc).__name__}: {exc}")
+                    print(f"FFmpeg stderr:\n{stderr_out}")
+                    raise
 
                 self.e_index += 1
                 # print(f"sent {len(out_frames)} -> total = {self.e_index}")

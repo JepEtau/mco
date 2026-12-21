@@ -2,7 +2,6 @@ from argparse import ArgumentParser
 import gc
 import signal
 import sys
-import winsound
 from parsers import (
     ep_key,
     parse_database,
@@ -70,6 +69,7 @@ def main():
         )
 
     if sys.platform == "win32":
+        import winsound
         winsound.Beep(frequency=440, duration=200)
 
 if __name__ == "__main__":
