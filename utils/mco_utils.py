@@ -7,11 +7,10 @@ import sys
 import time
 from warnings import warn
 from denc import (
-    VideoCodec,
+    VideoStream,
 )
-from hytils import darkgrey, red, yellow
+from hytils import darkgrey, lightgreen, red, yellow
 from scene.filters import do_watermark
-from utils.mco_types import ChapterVideo, Scene
 from utils.media import (
     extract_media_info_mco,
 )
@@ -24,6 +23,7 @@ from parsers import (
     TASK_NAMES,
     ProcessingTask,
     scene_no_str,
+    Scene,
 )
 from .logger import main_logger
 
@@ -76,7 +76,7 @@ def is_up_to_date(scene: Scene, display_msg: bool = False) -> bool:
         dst_frame_count: int = calculate_scene_frame_count(scene)
         # dst_frame_count = scene['dst']['count']
         print(yellow(f"is_up_to_date: dst frame_count: {dst_frame_count}"))
-        out_video_info: VideoInfo | None =  None
+        out_video_info: VideoStream| None =  None
         try:
             out_video_info = extract_media_info_mco(out_video_fp)['video']
             print(f"output scene file: {out_video_info['frame_count']}")
@@ -166,93 +166,6 @@ def is_final_up_to_date(scene: Scene, display_msg: bool = False) -> bool:
         print(lightgreen(f"        already rendered:"), out_video_fp)
     return True
 
-
-def get_target_audio(scene: Scene):
-    k_ep = scene['dst']['k_ep']
-    k_ch = scene['dst']['k_ch']
-    if k_ch in ('g_debut', 'g_fin'):
-        return DB[k_ch]['audio']
-    else:
-        return DB[k_ep]['audio'][k_ch]
-
-
-def get_target_video(scene: Scene) -> ChapterVideo:
-    k_ep = scene['dst']['k_ep']
-    k_ch = scene['dst']['k_ch']
-    if k_ch in ('g_debut', 'g_fin'):
-        return DB[k_ch]['video']
-    else:
-        return DB[k_ep]['video']['target'][k_ch]
-
-
-def is_first_scene(scene: Scene) -> bool:
-    return bool(scene is get_target_video(scene)['scenes'][0])
-
-
-def is_last_scene(scene: Scene) -> bool:
-    return bool(scene is get_target_video(scene)['scenes'][-1])
-
-
-def calculate_scene_frame_count(scene: Scene) -> int:
-    count: int = 0
-    task_name: TaskName = scene['task'].name
-
-    if task_name == 'initial':
-        return scene['count']
-
-    count = scene['dst']['count']
-    if task_name in ('lr', 'sim', 'final', 'sim_lr'):
-        ch_video: ChapterVideo = get_target_video(scene)
-
-        if scene['dst']['k_ch'] in ('g_asuivre', 'g_doc'):
-            count = scene['dst']['count']
-
-        elif is_first_scene(scene):
-            # print(lightcyan("first scene, avsync:"), ch_video['avsync'])
-            if ch_video['avsync'] != 0:
-                raise NotImplementedError("avsync not yet supported")
-            count = scene['src'].primary_scene().count
-
-        # Add silence if last scene of a chapter
-        elif is_last_scene(scene):
-            count += ch_video['silence'] if 'silence' in ch_video else 0
-
-        # specific when using loop for replace
-        elif scene['dst']['k_ch'] == 'episode':
-            count = scene['src'].frame_count(exclude_loop=False)
-            scene['dst']['count'] = count
-
-    elif task_name in ('upscale', 'hr'):
-        count = scene['src'].frame_count(exclude_loop=False)
-
-        if scene['dst']['k_ch'] == 'episode':
-            scene['dst']['count'] = count
-
-        if is_first_scene(scene):
-            if 'effects' in scene:
-                effects = scene['effects']
-                if e := effects.get_effect('loop_and_fadein'):
-                    count += e.loop
-                elif e := effects.get_effect('loop'):
-                    count += e.loop
-
-        elif is_last_scene(scene):
-            # warn(red("calculate_scene_frame_count: debug last scene when in HR"))
-            # pprint(scene)
-            if 'effects' in scene:
-                effects = scene['effects']
-                if e := effects.get_effect('loop_and_fadeout'):
-                    count += e.loop
-                elif e := effects.get_effect('loop'):
-                    count += e.loop
-
-    else:
-        warn(yellow(f"{task_name} is not used to calculate frame count"))
-
-
-    print(darkgrey(f"calculate_frame_count: scene no. {scene['no']}, to produce:{count}"))
-    # print(f"    when upscaling: {scene['src'].frame_count(exclude_loop=False)}")
-    return count
 
 
 

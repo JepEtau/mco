@@ -31,8 +31,7 @@ from nn_inference.threads.t_inference import (
 from nnarchs import (
     is_cuda_available,
 )
-from parsers import Filter
-from utils.mco_types import Scene
+from parsers import Filter, Scene
 from utils.mco_utils import calculate_scene_frame_count
 
 

@@ -92,5 +92,7 @@
         "../nnarchs",
         "../heron",
         "../gpu-algos",
+        "../mco_parsers",
+        "../mco_db",
     ],
 }

@@ -3,8 +3,10 @@ from denc import (
     VideoCodec,
     open as open_media,
 )
-from parsers import VideoSettings
-from .mco_types import Scene
+from parsers import (
+    Scene,
+    VideoSettings,
+)
 
 
 

@@ -2,9 +2,10 @@ from __future__ import annotations
 from pathlib import Path
 import re
 from hytils import lightcyan
-from utils.mco_types import Scene
+
 from parsers import (
     DB,
+    Scene,
     VideoSettings,
     TaskName,
     TASK_NAMES,

@@ -2,8 +2,8 @@ from pathlib import Path
 from pprint import pprint
 from hytils import lightcyan, red
 from scene.consolidate import consolidate_scene
-from utils.mco_types import Scene, ChapterVideo
 from utils.mco_utils import scene_id_str
+
 from parsers import (
     Chapter,
     all_chapter_keys,
@@ -13,6 +13,7 @@ from parsers import (
     pprint_scene_mapping,
     ChGeometryStats,
     get_chapter_video,
+    Scene, ChapterVideo,
 )
 
 

@@ -9,10 +9,6 @@ from scene.helpers import (
     get_upscale_suffix,
     set_prec_asuivre_filepath_,
 )
-from parsers.hash import calc_hash
-from utils.mco_types import (
-    ChapterVideo, Scene,
-)
 from parsers import (
     DB,
     Filter,
@@ -29,9 +25,11 @@ from parsers import (
     Effects,
     Effect,
     VIDEO_SETTINGS,
+    ChapterVideo, Scene,
+    calc_hash,
+    SrcScene
 )
 from utils.mco_utils import get_scene_cache_dir
-from .src_scene import SrcScene
 from denc import (
     vcodec_to_extension
 )

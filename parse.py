@@ -10,17 +10,15 @@ from parsers import (
     ep_key,
     ProcessingTask,
     pprint_scene_mapping,
-)
-
-from parsers._helpers import get_chapter_audio
-from scene.consolidate import consolidate_scene
-from scene.src_scene import SrcScenes
-from utils.arg_parser import common_argument_parser, extract_and_validate_args
-from utils.mco_types import (
+    get_chapter_audio,
+    SrcScenes,
     ChapterAudio,
     Scene,
     ChapterVideo,
 )
+
+from scene.consolidate import consolidate_scene
+from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from video.consolidate_scenes import get_chapter_video
 
 
