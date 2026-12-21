@@ -27,9 +27,9 @@ from parsers import (
     VIDEO_SETTINGS,
     ChapterVideo, Scene,
     calc_hash,
-    SrcScene
+    SrcScene,
+    get_scene_cache_dir
 )
-from utils.mco_utils import get_scene_cache_dir
 from denc import (
     vcodec_to_extension
 )

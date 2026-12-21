@@ -1,29 +1,33 @@
 from datetime import datetime
+from pathlib import Path
 import subprocess
 import sys
 import os
-import time
 from pprint import pprint
-from warnings import warn
 
+from denc import (
+    ffmpeg_exe,
+    PIXEL_FORMATS,
+    VideoStream,
+)
+
+from hytils import lightcyan, lightgreen, red, yellow
 from parsers.p_print import pprint_scene_mapping
 from scene.consolidate import consolidate_scene
-from utils.media import VideoInfo, extract_media_info_mco
-from utils.pxl_fmt import PIXEL_FORMAT
+from utils.media import VideoInfo, extract_media_info_mco, ffmpeg_metadata
 from video.consolidate_scenes import get_chapter_video
 from .st_scenes import convert_video_for_evaluation
-from utils.mco_types import Scene, ChapterVideo
-from utils.mco_utils import ffmpeg_metadata, scene_id_str
-from utils.tools import ffmpeg_exe
-from utils.p_print import *
+from utils.mco_utils import scene_id_str
 from utils.path_utils import absolute_path, path_split
 from parsers import (
     DB,
     Chapter,
+    ChapterVideo,
     all_chapter_keys,
     ep_key,
     TaskName,
     ProcessingTask,
+    Scene,
     VideoSettings,
 )
 
@@ -138,12 +142,8 @@ def tf_scenes(
                 pass
 
             # From temporal fix
-            root_dir: str = os.path.dirname(
-                absolute_path("A:\\py_temporalfix\\py_temporalfix.py")
-            )
-            vspipe_exe: str = absolute_path(
-                os.path.join(root_dir, "external", "vspython", "VSPipe.exe")
-            )
+            root_dir: Path = Path(r"A:\py_temporalfix\py_temporalfix.py").parent
+            vspipe_exe: Path = root_dir / "external" / "vspython" / "VSPipe.exe"
             vs_out_pix_fmt = 'yuv444p16le'
 
             # VSpipe command
@@ -160,7 +160,7 @@ def tf_scenes(
                 print(lightcyan("VS command:"))
                 print(lightgreen(' '.join(vs_command)))
 
-            in_vi: VideoInfo = extract_media_info_mco(in_fp)['video']
+            in_vi: VideoStream = extract_media_info_mco(in_fp).video
             f_rate = in_vi['frame_rate_r']
             frame_rate = str(f_rate)
             if isinstance(f_rate, tuple | list):
@@ -174,7 +174,7 @@ def tf_scenes(
                 print(yellow(f"Info: scene is too short, ignore ({frame_count})"))
                 continue
             h, w = in_vi['shape'][:2]
-            out_bpp: int = PIXEL_FORMAT[vs_out_pix_fmt]['pipe_bpp']
+            out_bpp: int = PIXEL_FORMATS[vs_out_pix_fmt]['pipe_bpp']
             out_nbytes: int = h * w * out_bpp // 8
             color_params: str = "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709"
 

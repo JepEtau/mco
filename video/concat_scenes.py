@@ -9,13 +9,14 @@ from denc import (
 from hytils import darkgrey, lightcyan, lightgrey, red
 from parsers import (
     DB,
+    ChapterVideo,
     ep_key,
     ProcessingTask,
+    Scene,
 )
 
 from utils.mco_utils import run_simple_command
 from utils.path_utils import makedirs
-from utils.mco_types import Scene, ChapterVideo
 from utils.logger import main_logger
 
 

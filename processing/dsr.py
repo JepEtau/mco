@@ -4,8 +4,8 @@ import numpy as np
 from hytils import red
 from parsers import (
     DsrPatch,
+    Scene,
 )
-from utils.mco_types import Scene
 
 
 def generate_dsr_mask(

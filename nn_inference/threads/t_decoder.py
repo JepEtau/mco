@@ -20,6 +20,7 @@ from nn_inference.toolbox.filtering import (
     apply_cuda_filters_,
     get_decoder_ffmpeg_filters,
 )
+from parsers.scene import calculate_scene_frame_count
 
 from .t_helpers import (
     get_encoder_step_no,
@@ -29,11 +30,9 @@ from processing.frame_cache import (
     FrameCache,
 )
 from scene.filters import clean_fcomplex
-from utils.mco_utils import calculate_scene_frame_count
 if TYPE_CHECKING:
     from .t_inference import InferenceThread
     from .t_encoder import EncoderThread
-    from scene.src_scene import SrcScene
     from parsers import Filter
 from nnarchs import (
     NnModelSession,
@@ -41,10 +40,6 @@ from nnarchs import (
 )
 from nn_inference.model_mgr import ModelManager
 from nn_inference.resource_mgr import McoFrame, BaseThread
-from utils.mco_types import Scene, Inputs
-from parsers import (
-    get_loop_nframes,
-)
 from denc import (
     FShape,
     FrameRate,
@@ -53,6 +48,13 @@ from denc import (
     ffmpeg_exe,
     VideoStream,
 )
+from parsers import (
+    get_loop_nframes,
+    SrcScene,
+    Scene,
+    Inputs,
+)
+
 
 warnings.filterwarnings("ignore", category=UserWarning, message=".*non-writable tensors.*")
 

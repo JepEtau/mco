@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from pprint import pprint
 import sys
@@ -11,9 +10,10 @@ from parsers import (
     main_chapter_keys,
     ProcessingTask,
     scene_no_str,
+    Scene,
+    ChapterVideo,
+    TaskName,
 )
-from parsers import TaskName
-from utils.mco_types import Scene, ChapterVideo
 from utils.path_utils import makedirs
 from utils.logger import main_logger
 

@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-import os
 from pathlib import Path
 import numpy as np
 from pprint import pprint
@@ -11,22 +10,8 @@ import torch
 from torch import Tensor
 from typing import Callable, TYPE_CHECKING
 
-from hytils import purple, red, yellow
-from nn_inference.threads.t_decoder import DecoderThread
-from nn_inference.toolbox.dh_transfers import (
-    dtoh_transfer,
-)
-from parsers import VideoSettings
-from nn_inference.model_mgr import ModelManager
-from nn_inference.resource_mgr import McoFrame, BaseThread
-from nn_inference.toolbox.filtering import get_encoder_ffmpeg_filters
-from processing.effects import apply_upscale_effects
-from scene.filters import get_ffmpeg_pad_filter, clean_fcomplex
-from scene.src_scene import SrcScene
-from utils.mco_types import Scene
-from utils.mco_utils import (
-    calculate_scene_frame_count,
-)
+from hytils import purple, yellow
+
 from nnarchs import (
     is_cuda_available,
     tensor_to_img,
@@ -35,7 +20,24 @@ from denc import (
     ffmpeg_exe,
     PIXEL_FORMATS,
 )
+from parsers import (
+    SrcScene,
+    Scene,
+    calculate_scene_frame_count,
+    VideoSettings,
+)
 from utils.media import ffmpeg_metadata
+
+from nn_inference.threads.t_decoder import DecoderThread
+from nn_inference.toolbox.dh_transfers import (
+    dtoh_transfer,
+)
+from nn_inference.model_mgr import ModelManager
+from nn_inference.resource_mgr import McoFrame, BaseThread
+from nn_inference.toolbox.filtering import get_encoder_ffmpeg_filters
+from processing.effects import apply_upscale_effects
+from scene.filters import get_ffmpeg_pad_filter, clean_fcomplex
+
 
 if TYPE_CHECKING:
     from .t_decoder import DecoderThread
