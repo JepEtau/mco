@@ -15,6 +15,7 @@ from parsers import (
     ChapterAudio,
     Scene,
     ChapterVideo,
+    parsers_logger,
 )
 
 from scene.consolidate import consolidate_scene
@@ -48,6 +49,8 @@ def main():
     ) = extract_and_validate_args(parser=parser, arguments=arguments)
 
     # Parse database
+    if arguments.debug_parsers:
+        parsers_logger.setLevel("DEBUG")
     parse_database(episode=episode, language=language)
     gc.collect()
 

@@ -12,7 +12,7 @@ from typing import OrderedDict
 from hytils import cyan, lightcyan, lightgreen, red, yellow
 from parsers import (
     DB,
-    logger as parse_logger,
+    parsers_logger as parse_logger,
     ep_key,
     parse_database,
     all_chapter_keys,

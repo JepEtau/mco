@@ -1,17 +1,14 @@
 from argparse import ArgumentParser
 import logging
 import signal
-import sys
 from hytils import lightcyan, red
 from parsers import (
     parse_database,
-    logger,
+    parsers_logger,
     DB,
     Chapter,
     ep_key,
     get_frame_rate,
-)
-from utils.mco_types import (
     ChapterAudio,
 )
 
@@ -35,11 +32,8 @@ def main():
     )
 
     arguments = parser.parse_args()
-
-    if arguments.debug:
-        logger.addHandler(logging.StreamHandler(sys.stdout))
-        logger.setLevel("DEBUG")
-
+    if arguments.debug_parsers:
+        parsers_logger.setLevel(logging.DEBUG)
 
     prec: dict[str, dict[Chapter, str | int]] = {}
     asuivre: dict[str, dict[Chapter, str | int]] = {}

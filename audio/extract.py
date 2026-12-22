@@ -4,7 +4,7 @@ from hytils import lightgreen, red
 from parsers import (
     DB,
     ep_key,
-    logger,
+    parsers_logger,
     DIRECTORIES,
     AUDIO_SETTINGS,
 )
@@ -20,7 +20,7 @@ def extract_audio_track(
     force: bool = False
 ) -> Path:
     k_ep: str = ep_key(episode)
-    logger.info(f"{k_ep}: Extracting audio from input files")
+    parsers_logger.info(f"{k_ep}: Extracting audio from input files")
 
     if chapter in ('g_debut', 'g_fin'):
         k_src = DB[chapter]['audio']['src']['k_ep']
@@ -30,7 +30,7 @@ def extract_audio_track(
         k_src = k_ep
         k_ed = DB[k_src]['audio']['src']['k_ed'] if not edition else edition
 
-    logger.debug(lightgreen(f"{__name__}: {k_ed}:{k_src}:{chapter}"))
+    parsers_logger.debug(lightgreen(f"{__name__}: {k_ed}:{k_src}:{chapter}"))
 
     # Input audio file
     try:
@@ -38,7 +38,7 @@ def extract_audio_track(
     except:
         raise(red(f"Missing file: edition {k_ed}, episode {k_src}"))
     if force:
-        logger.debug(f"Extract audio stream: {k_ed}:{k_src} from {in_filepath}")
+        parsers_logger.debug(f"Extract audio stream: {k_ed}:{k_src} from {in_filepath}")
 
     if not in_filepath.exists():
         sys.exit(f"Error: audio: input file is missing, edition: {k_ed}")
@@ -51,15 +51,15 @@ def extract_audio_track(
     out_filepath: Path = out_directory / out_filename
 
     if out_filepath.exists():
-        logger.debug("\talready extracted")
+        parsers_logger.debug("\talready extracted")
         return out_filepath
 
     if in_filepath.suffix == '.wav' and in_filepath.exists():
-        logger.debug(f"\tuse file: {in_filepath}")
+        parsers_logger.debug(f"\tuse file: {in_filepath}")
         return in_filepath
 
     else:
-        logger.debug(f"\t{in_filepath} -> {out_filepath}")
+        parsers_logger.debug(f"\t{in_filepath} -> {out_filepath}")
 
         # FFmpeg command
         ffmpeg_command: list[str] = [

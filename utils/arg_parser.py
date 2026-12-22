@@ -7,7 +7,7 @@ from parsers import (
     all_chapter_keys,
     TASK_NAMES,
     TaskName,
-    logger,
+    parsers_logger,
 )
 
 
@@ -127,6 +127,12 @@ def common_argument_parser(
         help="UPSCALE only: append original scene no in the filename"
     )
 
+    parser.add_argument(
+        "--debug-parsers",
+        action="store_true",
+        required=False,
+        help="debug the parser"
+    )
 
     if add_language:
         parser.add_argument(
@@ -154,9 +160,9 @@ def extract_and_validate_args(
     Note: do not parse here the argument because of optional one
     """
     if arguments.debug:
-        logger.setLevel(logging.DEBUG)
+        parsers_logger.setLevel(logging.DEBUG)
     else:
-        logger.setLevel(logging.INFO)
+        parsers_logger.setLevel(logging.INFO)
 
     episode: int = arguments.episode
     chapter: str = arguments.chapter

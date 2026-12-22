@@ -5,11 +5,11 @@ from parsers import (
     ep_key,
     parse_database,
     TaskName,
+    parsers_logger,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger as main_logger
-from av_merge.combine_av import combine_av_tracks, concatenate_all, generate_episode
-from av_merge.chapters import add_chapters
+from av_merge.combine_av import generate_episode
 from video.lr_scenes import generate_lr_scenes
 
 

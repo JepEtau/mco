@@ -9,7 +9,7 @@ import numpy as np
 from hytils import green, lightcyan, lightgreen, red, yellow
 from parsers import (
     parse_database,
-    logger,
+    parsers_logger,
     DB,
     Chapter,
     ep_key,
@@ -41,8 +41,8 @@ def main():
     arguments = parser.parse_args()
 
     if arguments.debug:
-        logger.addHandler(logging.StreamHandler(sys.stdout))
-        logger.setLevel("DEBUG")
+        parsers_logger.addHandler(logging.StreamHandler(sys.stdout))
+        parsers_logger.setLevel("DEBUG")
 
 
     doc_stats: dict[str, dict[StatsKeys, int | str | list]] = {}

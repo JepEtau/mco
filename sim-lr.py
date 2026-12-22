@@ -8,9 +8,8 @@ from parsers import (
     TaskName,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
-from utils.logger import main_logger as main_logger
-from av_merge.combine_av import combine_av_tracks, concatenate_all, generate_episode
-from av_merge.chapters import add_chapters
+from utils.logger import main_logger
+from av_merge.combine_av import generate_episode
 from video.lr_scenes import generate_lr_scenes
 
 
@@ -36,7 +35,6 @@ def main():
 
     if debug:
         main_logger.setLevel("DEBUG")
-
 
     # Parse database
     parse_database(episode=episode, language=language, debug=arguments.verbose)

@@ -11,10 +11,10 @@ from hytils import lightgreen, red
 from parsers import (
     DB,
     ep_key,
-    logger,
+    parsers_logger,
     parse_database,
+    credit_chapter_keys,
 )
-from parsers import credit_chapter_keys
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
 
 
@@ -53,8 +53,8 @@ def main():
     edition: str = arguments.edition
     force: bool = arguments.force
 
-    if debug:
-        logger.setLevel(logging.DEBUG)
+    if arguments.debug_parsers:
+        parsers_logger.setLevel(logging.DEBUG)
 
     process: str = arguments.process
     print("\t- audio: ", end='')
@@ -85,7 +85,7 @@ def main():
 
         elif process == 'generate' and chapter in ('g_debut', 'g_fin'):
             if edition != DB[chapter]['audio']['src']['k_ed']:
-                logger.info(f"Use edition: \'{DB[chapter]['audio']['src']['k_ed']}\'")
+                parsers_logger.info(f"Use edition: \'{DB[chapter]['audio']['src']['k_ed']}\'")
             generate_audio_track(
                 chapter=chapter,
                 force=force
