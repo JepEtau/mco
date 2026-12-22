@@ -1,11 +1,13 @@
 from argparse import ArgumentParser
 import gc
+import logging
 import signal
 import sys
 from parsers import (
     ep_key,
     parse_database,
     TaskName,
+    parsers_logger,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger
@@ -33,11 +35,10 @@ def main():
     simulate: bool = arguments.simulate
     force: bool = arguments.force
 
-    if debug:
-        main_logger.setLevel("DEBUG")
-
     # Parse database
-    parse_database(episode=episode, language=language, debug=arguments.verbose)
+    if arguments.debug_parsers:
+        parsers_logger.setLevel(logging.DEBUG)
+    parse_database(episode=episode, language=language)
     gc.collect()
 
     k_ep = ep_key(episode)
@@ -53,7 +54,7 @@ def main():
         scene_min=scene_min,
         scene_max=scene_max,
         watermark=arguments.watermark,
-        debug=debug,
+        debug=False,
     )
 
     # Generate the full episode

@@ -40,9 +40,6 @@ def get_ffmpeg_pad_filter(scene: Scene) -> str:
     return ""
 
 
-def do_watermark(scene: Scene) -> bool:
-    return bool('watermark' in scene['filters'][scene['task'].name].sequence)
-
 
 
 

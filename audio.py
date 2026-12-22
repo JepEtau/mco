@@ -5,7 +5,7 @@ import signal
 from audio import (
     extract_audio_track,
     generate_audio_track,
-    get_audio_frame_count,
+    get_frame_count_from_audio_file,
 )
 from hytils import lightgreen, red
 from parsers import (
@@ -140,7 +140,7 @@ def main():
         _episode = ep_key(episode) if episode and chapter not in ('g_debut', 'g_fin') else None
         _chapter = chapter if _episode is not None else chapter
         print(f"\nVerify generated audio file: {_episode}:{_chapter}")
-        frame_count = get_audio_frame_count(episode=_episode, chapter=_chapter)
+        frame_count = get_frame_count_from_audio_file(episode=_episode, chapter=_chapter)
 
         if _episode is not None:
             video_count, audio_count = stats[_episode]

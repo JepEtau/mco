@@ -14,11 +14,8 @@ from denc import (
 from hytils import lightcyan, lightgreen, red, yellow
 from parsers.p_print import pprint_scene_mapping
 from scene.consolidate import consolidate_scene
-from utils.media import VideoInfo, extract_media_info_mco, ffmpeg_metadata
 from video.consolidate_scenes import get_chapter_video
 from .st_scenes import convert_video_for_evaluation
-from utils.mco_utils import scene_id_str
-from utils.path_utils import absolute_path, path_split
 from parsers import (
     DB,
     Chapter,
@@ -29,6 +26,9 @@ from parsers import (
     ProcessingTask,
     Scene,
     VideoSettings,
+    extract_media_info_mco,
+    ffmpeg_metadata,
+    scene_id_str,
 )
 
 

@@ -1,4 +1,5 @@
 import gc
+import logging
 from pprint import pprint
 import signal
 from hytils import blue, lightcyan
@@ -50,7 +51,8 @@ def main():
 
     # Parse database
     if arguments.debug_parsers:
-        parsers_logger.setLevel("DEBUG")
+        parsers_logger.setLevel(logging.DEBUG)
+
     parse_database(episode=episode, language=language)
     gc.collect()
 

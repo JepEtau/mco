@@ -1,7 +1,10 @@
 from pathlib import Path
 from typing import Literal
-from parsers import Chapter
-from parsers import ep_key, DB
+from parsers import (
+    Chapter,
+    ep_key,
+    DB
+)
 
 
 def makedirs(

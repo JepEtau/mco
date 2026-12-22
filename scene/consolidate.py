@@ -28,7 +28,7 @@ from parsers import (
     ChapterVideo, Scene,
     calc_hash,
     SrcScene,
-    get_scene_cache_dir
+    get_scene_cache_path
 )
 from denc import (
     vcodec_to_extension
@@ -85,7 +85,7 @@ def consolidate_scene(
 
 
     # Cache directory
-    scene['cache'] = get_scene_cache_dir(scene)
+    scene['cache'] = get_scene_cache_path(scene)
 
     # Effects
     #---------------------------------------------------------------------------

@@ -1,9 +1,9 @@
 from .extract import extract_audio_track
 from .generate import generate_audio_track
-from .helpers import get_audio_frame_count
+from .utils import get_frame_count_from_audio_file
 
 __all__ = [
     "extract_audio_track",
     "generate_audio_track",
-    "get_audio_frame_count",
+    "get_frame_count_from_audio_file",
 ]

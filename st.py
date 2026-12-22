@@ -3,8 +3,10 @@ import gc
 import logging
 from pprint import pprint
 import signal
-import sys
-from parsers import parse_database
+from parsers import (
+    parse_database,
+    parsers_logger,
+)
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger as main_logger
 from video.st_scenes import st_scenes
@@ -52,10 +54,9 @@ def main():
         scene_no, scene_min, scene_max
     ) = extract_and_validate_args(parser=parser, arguments=arguments)
 
-    if debug:
-        main_logger.setLevel("DEBUG")
-
     # Parse database
+    if arguments.debug_parsers:
+        parsers_logger.setLevel(logging.DEBUG)
     parse_database(episode=episode, language=arguments.lang)
     gc.collect()
 

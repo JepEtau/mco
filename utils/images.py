@@ -7,7 +7,7 @@ import sys
 from hytils import red
 from scene.src_scene import SrcScene
 
-from .mco_utils import get_scene_cache_dir, get_dirname
+from .mco_utils import get_scene_cache_path, get_scene_dirname
 from parsers import DB
 
 from typing import TYPE_CHECKING, Iterator
@@ -34,7 +34,7 @@ class Images:
         self._images: list[Image]
         self._scene = scene
 
-        in_dirname, in_hashcode = get_dirname(scene, False)
+        in_dirname, in_hashcode = get_scene_dirname(scene, False)
         in_filename_template = IMG_FILENAME_TEMPLATE % (
             scene['k_ep'],
             scene['k_ed'],
@@ -42,7 +42,7 @@ class Images:
             f"_{in_hashcode}" if in_hashcode != '' else ""
         )
 
-        out_dirname, out_hashcode = get_dirname(scene, True)
+        out_dirname, out_hashcode = get_scene_dirname(scene, True)
         out_filename_template = IMG_FILENAME_TEMPLATE % (
             scene['k_ep'],
             scene['k_ed'],
@@ -72,13 +72,13 @@ class Images:
         in_base: str = scene['cache']
         out_base: str = scene['cache']
         if scene['k_ch'] in ('g_asuivre', 'g_doc'):
-            in_base = get_scene_cache_dir(scene)
-            in_dirname = get_dirname(scene)[0]
+            in_base = get_scene_cache_path(scene)
+            in_dirname = get_scene_dirname(scene)[0]
             if scene['task'].name == 'hr':
-                out_base= get_scene_cache_dir(scene, out=True)
+                out_base= get_scene_cache_path(scene, out=True)
             else:
-                out_base= get_scene_cache_dir(scene)
-            out_dirname = get_dirname(scene, out=True)[0]
+                out_base= get_scene_cache_path(scene)
+            out_dirname = get_scene_dirname(scene, out=True)[0]
 
         if 'segments' in scene['src']:
             start = scene['src']['segments'][0]['start']

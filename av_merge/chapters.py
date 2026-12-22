@@ -10,27 +10,30 @@ from parsers import (
 from utils.mco_utils import run_simple_command
 from denc import frame_to_sexagesimal, ms_to_frame
 from utils.tools import mkvmerge_exe
-from utils.logger import main_logger
+from utils.logger import main_logger as log
+
 
 
 CHAPTER_NAMES: dict[str, tuple[str]] = {
     'en': [
         "Opening credits",
-        "Previously",
+        "Previously...",
         "Episode",
-        "To follow",
+        "To follow...",
         "Documentary",
         "End credits",
     ],
     'fr': [
         "Générique de début",
-        "Précédemment",
+        "Précédemment...",
         "Episode",
-        "A suivre",
-        "doc",
+        "A suivre...",
+        "Documentaire",
         "Générique de fin",
     ],
 }
+
+
 
 def add_chapters(
     k_ep: str,
@@ -52,8 +55,8 @@ def add_chapters(
     output_directory.mkdir(parents=True, exist_ok=True)
     final_filepath = output_directory / f"{k_ep}{suffix}{lang_str}.mkv"
 
-    print(lightgreen(f"Add chapters:"), lightcyan(f"{k_ep}"))
-    print(f"\tFinal file: {final_filepath}")
+    log.info(lightgreen(f"Add chapters:"), lightcyan(f"{k_ep}"))
+    log.info(f"    Final file: {final_filepath}")
 
     # Create file for chapters
     chapters_filepath = cache_directory / "concat" / f"{k_ep}_chapters{lang_str}.txt"
@@ -128,7 +131,7 @@ def add_chapters(
         str(input_filepath)
     ]
 
-    main_logger.debug(' '.join(mkvmerge_command))
+    log.debug(' '.join(mkvmerge_command))
     if not simulate:
         run_simple_command(mkvmerge_command)
 

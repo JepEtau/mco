@@ -7,6 +7,7 @@ from hytils import red
 from parsers import (
     parse_database,
     TaskName,
+    parsers_logger,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger
@@ -45,10 +46,9 @@ def main():
         scene_no, scene_min, scene_max
     ) = extract_and_validate_args(parser=parser, arguments=arguments)
 
-    if debug:
-        main_logger.setLevel("DEBUG")
-
     # Parse database
+    if arguments.debug_parsers:
+        parsers_logger.setLevel("DEBUG")
     parse_database(episode=episode, language=language)
     gc.collect()
 

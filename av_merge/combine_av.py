@@ -17,7 +17,7 @@ from parsers import (
     ChapterVideo,
 )
 from utils.logger import main_logger
-from audio import get_audio_frame_count
+from audio import get_frame_count_from_audio_file
 from utils.mco_utils import run_simple_command
 from utils.path_utils import makedirs
 from video.consolidate_scenes import get_chapter_video
@@ -116,7 +116,7 @@ def combine_av_tracks(
     audio_frames_count: int = 0
     try:
         if not simulate:
-            audio_frames_count = get_audio_frame_count(k_ep, k_ch)
+            audio_frames_count = get_frame_count_from_audio_file(k_ep, k_ch)
     except:
         k_ep_or_g: str = f"episode {k_ep}" if not k_ch else k_ch
         raise RuntimeError(f"No valid audio for {k_ep_or_g}")
