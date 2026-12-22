@@ -1,7 +1,3 @@
-from decimal import Decimal
-from fractions import Fraction
-import re
-import subprocess
 import sys
 from pathlib import Path
 from av_merge.chapters import add_chapters
@@ -11,60 +7,21 @@ from parsers import (
     DIRECTORIES,
     AUDIO_SETTINGS,
     ep_key,
-    get_frame_rate,
     TaskName,
     Chapter,
     ChapterVideo,
 )
-from utils.logger import main_logger
+
+from utils.logger import main_logger as log
+
 from audio import get_frame_count_from_audio_file
 from utils.mco_utils import run_simple_command
 from utils.path_utils import makedirs
 from video.consolidate_scenes import get_chapter_video
+from video.utils import get_frame_count_from_video_file
 from denc import (
     ffmpeg_exe,
-    ffprobe_exe,
 )
-
-
-
-def get_video_duration(
-    filename: str,
-    integrity: bool = True
-) -> tuple[Decimal, int]:
-    fps = get_frame_rate()
-
-    command: list[str] = [ffprobe_exe, "-hide_banner"]
-    if integrity:
-        command.extend(["-count_frames"])
-    command.extend(["-i", filename])
-
-    result = subprocess.run(
-        command,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT
-    )
-    stdout: str = ""
-    try:
-        stdout = result.stdout.decode('utf-8')
-    except:
-        pass
-
-    duration: Decimal = Decimal()
-    frame_count: int = 0
-    if integrity:
-        if result := re.search(re.compile(r"(File ended prematurely)"), stdout):
-            return 0.0, 0
-
-    if result := re.search(
-        re.compile(r"Duration: (\d{2}):(\d{2}):(\d{2})\.(\d{2}),"), stdout
-    ):
-        hours, minutes, seconds, centis = map(int, result.groups())
-        total_centis = ((hours * 60 + minutes) * 60 + seconds) * 100 + centis
-        duration = Decimal(total_centis) / 100
-        frame_count = int(Fraction(total_centis, 100) * fps)
-
-    return duration, frame_count
 
 
 
@@ -80,7 +37,7 @@ def combine_av_tracks(
         k_ep_or_g = k_ch
     else:
         k_ep_or_g = ep_key(k_ep)
-    print(lightcyan("Combine audio and video tracks:"), f"{k_ep_or_g}")
+    log.info(lightcyan("Combine audio and video tracks:"), f"{k_ep_or_g}")
 
     # Output filepath
     cache_path: Path = DB[k_ep_or_g]['cache_path']
@@ -105,8 +62,8 @@ def combine_av_tracks(
     video_frames_count: int = 0
     try:
         if not simulate:
-            print(f"  get video frame count: {video_fp}")
-            _, video_frames_count = get_video_duration(video_fp, integrity=False)
+            log.info(f"  get video frame count: {video_fp}")
+            _, video_frames_count = get_frame_count_from_video_file(video_fp, integrity=False)
     except:
         pass
 
@@ -121,9 +78,9 @@ def combine_av_tracks(
         k_ep_or_g: str = f"episode {k_ep}" if not k_ch else k_ch
         raise RuntimeError(f"No valid audio for {k_ep_or_g}")
 
-    print(f"    video: {video_fp}: {video_frames_count}")
-    print(f"    audio: {audio_fp}: {audio_frames_count}")
-    print(f"    AV file: {audio_video_filepath}")
+    log.info(f"video: {video_fp}: {video_frames_count}")
+    log.info(f"audio: {audio_fp}: {audio_frames_count}")
+    log.info(f"AV file: {audio_video_filepath}")
 
     # Cannot continue if nb of frames differ
     if audio_frames_count != video_frames_count and not simulate:
@@ -141,11 +98,12 @@ def combine_av_tracks(
         "-y", str(audio_video_filepath)
     ]
 
-    main_logger.debug(' '.join(ffmpeg_command))
+    log.debug(' '.join(ffmpeg_command))
     if not simulate:
         return run_simple_command(ffmpeg_command)
 
     return True
+
 
 
 
@@ -155,7 +113,7 @@ def concatenate_all(
     simulate: bool = False
 ) -> None:
     k_ep: str = ep_key(k_ep)
-    print(lightgreen(f"Concatenate all A/V files:"), lightcyan(f"{k_ep}"))
+    log.info(lightgreen(f"Concatenate all A/V files:"), lightcyan(f"{k_ep}"))
 
     language = DB[k_ep]['audio']['lang']
     lang_str = "" if language == 'fr' else f"_{language}"
@@ -164,7 +122,7 @@ def concatenate_all(
 
     cache_directory: Path = DB[k_ep]['cache_path']
     output_filepath = cache_directory / f"{k_ep}_no_chapters{suffix}{lang_str}.mkv"
-    main_logger.debug(f"A/V file (without chapters): {output_filepath}")
+    log.debug(f"A/V file (without chapters): {output_filepath}")
 
     # Create concat file
     makedirs(k_ep)
@@ -194,7 +152,7 @@ def concatenate_all(
         "-y", str(output_filepath)
     ]
 
-    main_logger.debug(' '.join(ffmpeg_command))
+    log.debug(' '.join(ffmpeg_command))
     if not simulate:
         run_simple_command(ffmpeg_command)
 

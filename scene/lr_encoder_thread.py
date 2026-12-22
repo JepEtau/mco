@@ -16,13 +16,13 @@ from parsers import (
     SrcScene,
     get_target_video,
     is_last_scene,
+    do_watermark,
 )
 from processing.effects import (
     apply_final_effects,
     apply_upscale_effects,
 )
 from processing.watermark import add_watermark
-from scene.filters import do_watermark
 
 
 class LrEncoderThread(Thread):
