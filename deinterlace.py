@@ -18,6 +18,7 @@ from parsers import (
     all_chapter_keys,
     get_dependencies,
     VideoSettings,
+    DIRECTORIES,
 )
 from processing.deint import (
     calc_deint_hash,
@@ -213,7 +214,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             print(f"\tc_order: {d_c_order}")
             print(f"\tsize: {d_size}")
 
-        db_directories: dict[str, str] = DB['common']['directories']
+        db_directories: dict[str, str] = DIRECTORIES
 
 
         # QTGMC or FFmpeg

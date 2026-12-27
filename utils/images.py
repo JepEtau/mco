@@ -7,7 +7,7 @@ import sys
 from hytils import red
 from scene.src_scene import SrcScene
 
-from .mco_utils import get_scene_cache_path, get_scene_dirname
+from .mco_utils import get_scene_cache_dir, get_scene_dirname
 from parsers import DB
 
 from typing import TYPE_CHECKING, Iterator
@@ -72,12 +72,12 @@ class Images:
         in_base: str = scene['cache']
         out_base: str = scene['cache']
         if scene['k_ch'] in ('g_asuivre', 'g_doc'):
-            in_base = get_scene_cache_path(scene)
+            in_base = get_scene_cache_dir(scene)
             in_dirname = get_scene_dirname(scene)[0]
             if scene['task'].name == 'hr':
-                out_base= get_scene_cache_path(scene, out=True)
+                out_base= get_scene_cache_dir(scene, out=True)
             else:
-                out_base= get_scene_cache_path(scene)
+                out_base= get_scene_cache_dir(scene)
             out_dirname = get_scene_dirname(scene, out=True)[0]
 
         if 'segments' in scene['src']:

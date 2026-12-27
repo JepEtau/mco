@@ -34,7 +34,7 @@ def extract_audio_track(
 
     # Input audio file
     try:
-        in_filepath: Path = DB['editions'][k_ed]['inputs']['audio'][k_src]
+        in_filepath: Path = EDITIONS[k_ed]['inputs']['audio'][k_src]
     except:
         raise(red(f"Missing file: edition {k_ed}, episode {k_src}"))
     if force:

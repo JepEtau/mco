@@ -71,8 +71,7 @@ def get_video_filename(scene: Scene, task_name: TaskName = '') -> Path:
     elif task_name == 'restored':
         folder_name = 'restored'
 
-    pprint(DB['common'])
-    sys.exit("get_video_filename")
+    raise ValueError("get_video_filename")
 
     return cache_dir / folder_name / f"{basename}{suffix}.mkv"
 

@@ -58,7 +58,7 @@ def apply_title_effect(
 
         # Title = overlay
         initial_title_img, premult = _load_title(
-            DIRECTORIES.images / f"title_{DB['common']['settings']['language']}.png"
+            DIRECTORIES.images / f"title_{COMMON_SETTINGS['language']}.png"
         )
         title_h, title_w = initial_title_img.shape[:2]
         if debug:

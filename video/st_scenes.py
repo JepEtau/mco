@@ -5,6 +5,7 @@ import os
 import time
 from pprint import pprint
 
+from hytils import lightcyan
 from parsers.p_print import pprint_scene_mapping
 from scene.consolidate import consolidate_scene
 from scene.filters import clean_fcomplex
