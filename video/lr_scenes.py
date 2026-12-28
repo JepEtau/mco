@@ -17,6 +17,7 @@ from scene.generate_lr import generate_lr_scene
 from utils.mco_utils import is_final_up_to_date
 from parsers import (
     DB,
+    AUDIO_SETTINGS,
     VIDEO_SETTINGS,
     Chapter,
     all_unordered_chapter_keys,
@@ -170,7 +171,7 @@ def generate_lr_scenes(
         )
 
         # Get language
-        language = DB[k_ep]['audio']['lang']
+        language = AUDIO_SETTINGS.language
         lang_str = '' if language == 'fr' else f"_{language}"
 
         # Concatenate video clips

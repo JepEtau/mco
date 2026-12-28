@@ -241,7 +241,7 @@ def set_prec_asuivre_filepath_(scene: Scene, compare: bool = False) -> None:
     k_ep: str = scene['dst']['k_ep']
     k_ch: Chapter = scene['dst']['k_ch']
     vsettings = task.video_settings
-    lang = DB[k_ep]['audio']['lang']
+    lang = AUDIO_SETTINGS.language
 
     in_k_ed, in_k_ep, in_k_ch, in_scene_no = primary_src_scene['k_ed_ep_ch_no']
     s_no_str: str = scene_no_str(scene)

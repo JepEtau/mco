@@ -94,7 +94,7 @@ def main():
             k_ep_or_g = 'ep01' if k_ch in ('g_debut', 'g_fin') else k_ep
             _k_ed = (
                 'k'
-                if DB[k_ep_or_g]['audio']['lang'] == 'fr'
+                if AUDIO_SETTINGS.language == 'fr'
                 else 'f'
             )
             print(f"  reference: {_k_ed}:{k_ep}:{k_ch} ({k_ep_or_g})")

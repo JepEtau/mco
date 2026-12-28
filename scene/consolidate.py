@@ -71,11 +71,8 @@ def consolidate_scene(
     k_ep: str = scene['dst']['k_ep']
     k_ch: Chapter = scene['dst']['k_ch']
 
-    lang: str = 'fr'
-    if k_ch in ('g_debut', 'g_fin'):
-        lang = DB[k_ch]['audio']['lang']
-    else:
-        lang = DB[k_ep]['audio']['lang']
+    lang = AUDIO_SETTINGS.language
+
 
     if verbose:
         print(lightgreen("Consolidate scene:"))

@@ -232,7 +232,7 @@ def generate_final_scene(
     k_ch: Chapter = scene['dst']['k_ch']
     if (
         k_ch in ('g_fin',)
-        and DB[k_ch]['audio']['lang'] == 'en'
+        and AUDIO_SETTINGS.language == 'en'
     ):
         # Validated on g_fin only
         overwritten_scenes: dict[int, Scene] = DB[k_ch]['video']['overwritten_scenes']
@@ -251,9 +251,9 @@ def generate_final_scene(
         k_ep: str = scene['dst']['k_ep']
         if (
             k_ch in ('prec', 'asuivre')
-            or DB[k_ep]['audio']['lang'] == 'en'
+            or AUDIO_SETTINGS.language == 'en'
         ):
-            if DB[k_ep]['audio']['lang'] == 'en':
+            if AUDIO_SETTINGS.language == 'en':
                 warn(yellow(f"is {scene['no']} overwritten for english language"))
             primary_scene = scene['src'].primary_scene()
             src_seek_start = primary_scene.start - primary_scene.in_scene['start']

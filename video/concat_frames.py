@@ -98,11 +98,7 @@ def generate_video_concat_file(
     main_logger.debug(f"create_video_concat_file {k_ep}:{k_ch}")
 
     # Assume language is same for k_ep and start/end/to_follow/documentary credits
-    if k_ch in ('g_debut', 'g_fin'):
-        language = DB[k_ch]['audio']['lang']
-    else:
-        language = DB[k_ep]['audio']['lang']
-    lang_str = '' if language == 'fr' else f"_{language}"
+    lang_str = '' if AUDIO_SETTINGS.language == 'fr' else f"_{AUDIO_SETTINGS.language}"
 
     for k_ep_or_g in [k_ep, 'g_debut', 'g_fin']:
         if k_ep_or_g is None:

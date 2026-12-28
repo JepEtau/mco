@@ -44,7 +44,7 @@ def add_chapters(
     fps = get_frame_rate()
 
     # Add chapters to the video file
-    language = DB[k_ep]['audio']['lang']
+    language = AUDIO_SETTINGS.language
     lang_str = "" if language == 'fr' or task=='final' else f"_{language}"
     suffix = "" if not task or task == 'final' else f"_{task}"
 

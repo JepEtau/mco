@@ -52,7 +52,7 @@ def concat_scenes(
         prefix = f"{k_ep}_{k_ch}"
         k_ep_or_g = k_ep
 
-    language = DB[k_ep_or_g]['audio']['lang']
+    language = AUDIO_SETTINGS.language
     lang_str = '' if language == 'fr' else f"_{language}"
 
     # Folder used to store concat file

@@ -42,7 +42,7 @@ def combine_av_tracks(
     # Output filepath
     cache_path: Path = DB[k_ep_or_g]['cache_path']
 
-    language: str = DB[k_ep_or_g]['audio']['lang']
+    language: str = AUDIO_SETTINGS.language
     language = "" if language == 'fr' else f"_{language}"
     suffix = "" if not task or task == 'final' else f"_{task}"
 
@@ -115,7 +115,7 @@ def concatenate_all(
     k_ep: str = ep_key(k_ep)
     log.info(lightgreen(f"Concatenate all A/V files:"), lightcyan(f"{k_ep}"))
 
-    language = DB[k_ep]['audio']['lang']
+    language = AUDIO_SETTINGS.language
     lang_str = "" if language == 'fr' else f"_{language}"
 
     suffix = "" if task == "" or task == 'final' else f"_{task}"

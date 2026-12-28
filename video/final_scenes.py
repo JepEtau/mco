@@ -5,6 +5,7 @@ from pathlib import Path
 import time
 from pprint import pprint
 
+from hytils import red
 from scene.consolidate import consolidate_scene
 from scene.generate_final import generate_final_scene
 from utils.mco_types import Scene, ChapterVideo
@@ -15,6 +16,7 @@ from utils.time_conversions import s_to_sexagesimal
 from utils.tools import ffmpeg_exe
 from parsers import (
     DB,
+    AUDIO_SETTINGS,
     Chapter,
     all_chapter_keys,
     calc_hash,
@@ -184,7 +186,7 @@ def final_scenes(
         )
 
         # Get language
-        language = DB[k_ep]['audio']['lang']
+        language = AUDIO_SETTINGS.language
         lang_str = '' if language == 'fr' else f"_{language}"
 
         # Concatenate video clips
