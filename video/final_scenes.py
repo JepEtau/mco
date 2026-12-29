@@ -8,23 +8,17 @@ from pprint import pprint
 from hytils import red
 from scene.consolidate import consolidate_scene
 from scene.generate_final import generate_final_scene
-from utils.mco_types import Scene, ChapterVideo
-from utils.mco_utils import is_final_up_to_date, scene_id_str
-from utils.media import vcodec_to_extension
-from utils.p_print import *
-from utils.time_conversions import s_to_sexagesimal
-from utils.tools import ffmpeg_exe
 from parsers import (
     DB,
     AUDIO_SETTINGS,
     Chapter,
-    all_chapter_keys,
     calc_hash,
     ep_key,
     TaskName,
     ProcessingTask,
     pprint_scene_mapping,
     VideoSettings,
+    SHARED_CREDIT_CHAPTERS,
 )
 from video.consolidate_scenes import get_chapter_video
 from .concat_frames import generate_video_concat_file
@@ -49,7 +43,7 @@ def final_scenes(
     k_ep = ep_key(k_ep)
     chapters: Chapter = all_chapter_keys() if single_chapter == '' else [single_chapter]
 
-    if k_ep == '' and single_chapter not in ('g_debut', 'g_fin'):
+    if k_ep == '' and single_chapter not in SHARED_CREDIT_CHAPTERS:
         raise ValueError(red("[E] episode must be set"))
 
     start_time_full = time.time()
@@ -126,7 +120,7 @@ def final_scenes(
                 # sys.exit()
 
         hashcode: str = calc_hash(hashes_str[:-1])
-        if k_ch in ('g_debut', 'g_fin'):
+        if k_ch in SHARED_CREDIT_CHAPTERS:
             basename: str = f"{k_ch}_{task_name}_{hashcode}"
             cache_path: str = DB[k_ch]['cache_path']
         else:

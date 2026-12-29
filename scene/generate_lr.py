@@ -18,6 +18,9 @@ from parsers import (
     get_target_video,
     is_first_scene,
     calculate_scene_frame_count,
+    extract_media_info_mco,
+    ffmpeg_metadata,
+    is_up_to_date,
 )
 from denc import (
     VideoStream,
@@ -32,12 +35,7 @@ from processing.effects import apply_upscale_effects
 from processing.frame_cache import FrameCache
 from processing.warp import warp_image
 from .lr_encoder_thread import LrEncoderThread
-from utils.mco_utils import is_up_to_date
 
-from utils.media import (
-    extract_media_info_mco,
-    ffmpeg_metadata
-)
 from processing.frame_warp_cache import FrameWarpCache
 
 

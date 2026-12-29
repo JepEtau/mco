@@ -7,7 +7,8 @@ from parsers import (
     DB,
     DIRECTORIES,
     ep_key,
-    main_chapter_keys,
+    AUDIO_SETTINGS,
+    SHARED_CREDIT_CHAPTERS,
     ProcessingTask,
     scene_no_str,
     Scene,
@@ -50,7 +51,7 @@ def get_video_filename(scene: Scene, task_name: TaskName = '') -> Path:
         pprint(scene)
         raise
     cache_dir: str = DIRECTORIES.cache.root
-    if k_ch in ('g_debut', 'g_fin'):
+    if k_ch in SHARED_CREDIT_CHAPTERS:
         cache_dir = DB[k_ch]['cache_path']
         basename = f"{k_ch}_{scene_no_str(scene)}__{k_ed}_{scene['k_ep']}"
 
@@ -107,7 +108,7 @@ def generate_video_concat_file(
         if chapter != '' and k_ep_or_g != chapter:
             continue
 
-        if k_ep_or_g in ('g_debut', 'g_fin'):
+        if k_ep_or_g in SHARED_CREDIT_CHAPTERS:
             k_ch = k_ep_or_g
             suffix = f"{k_ch}"
         else:
@@ -124,7 +125,7 @@ def generate_video_concat_file(
         concat_file = open(concat_fp, "w")
         print(green(f"  concatenation video file:"), concat_fp)
 
-        if k_ep_or_g in ('g_debut', 'g_fin'):
+        if k_ep_or_g in SHARED_CREDIT_CHAPTERS:
             print(f"  chapter: {k_ep_or_g}")
             ch_video: ChapterVideo = DB[k_ep_or_g]['video']
             concat_file.write(f"file \'{ch_video['task'].video_file}\' \n")

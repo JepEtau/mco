@@ -4,7 +4,10 @@ import logging
 import signal
 import sys
 from hytils import lightcyan, red
-from parsers import parse_database
+from parsers import (
+    parse_database,
+    SHARED_CREDIT_CHAPTERS,
+)
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from utils.logger import main_logger as main_logger
 from av_merge.combine_av import combine_av_tracks, concatenate_all
@@ -55,7 +58,7 @@ def main():
 
 
     print(lightcyan("Combine audio and video tracks"))
-    if chapter in ('g_debut', 'g_fin') and scene_no == -1:
+    if chapter in SHARED_CREDIT_CHAPTERS and scene_no == -1:
         print(lightcyan("Combine audio and video tracks:"), chapter)
         combine_av_tracks(
             k_ep=episode,
@@ -66,7 +69,7 @@ def main():
         )
 
     if chapter == '':
-        for k in ('g_debut', 'g_fin'):
+        for k in SHARED_CREDIT_CHAPTERS:
             combine_av_tracks(
                 k_ep='',
                 k_ch=k,

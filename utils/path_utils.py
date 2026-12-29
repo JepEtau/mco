@@ -3,7 +3,8 @@ from typing import Literal
 from parsers import (
     Chapter,
     ep_key,
-    DB
+    DB,
+    SHARED_CREDIT_CHAPTERS,
 )
 
 
@@ -18,7 +19,7 @@ def makedirs(
     if k_ep in ['ep00', 'ep40']:
         return
 
-    k = chapter if chapter in ('g_debut', 'g_fin') else k_ep
+    k = chapter if chapter in SHARED_CREDIT_CHAPTERS else k_ep
 
     directory: Path
     if type == 'video':

@@ -10,6 +10,7 @@ from parsers import (
     TaskName,
     Chapter,
     ChapterVideo,
+    SHARED_CREDIT_CHAPTERS,
 )
 
 from utils.logger import main_logger as log
@@ -33,7 +34,7 @@ def combine_av_tracks(
     simulate: bool = False
 ):
     k_ep_or_g: str = ''
-    if k_ch in ('g_debut', 'g_fin') or k_ep is None:
+    if k_ch in SHARED_CREDIT_CHAPTERS or k_ep is None:
         k_ep_or_g = k_ch
     else:
         k_ep_or_g = ep_key(k_ep)
@@ -48,12 +49,12 @@ def combine_av_tracks(
 
     audio_video_filepath: str = (
         cache_path / f"{k_ep_or_g}{suffix}{language}.mkv"
-        if k_ep_or_g in ('g_debut', 'g_fin')
+        if k_ep_or_g in SHARED_CREDIT_CHAPTERS
         else cache_path / f"{k_ep_or_g}_av{suffix}{language}.mkv"
     )
 
     # Get nb of frames from video stream
-    if k_ep_or_g in ('g_debut', 'g_fin'):
+    if k_ep_or_g in SHARED_CREDIT_CHAPTERS:
         ch_video: ChapterVideo = get_chapter_video(k_ep, k_ch)
         video_fp = ch_video['task'].video_file
     else:
@@ -167,7 +168,7 @@ def generate_episode(
 ):
     k_ep = ep_key(episode)
 
-    if chapter in ('g_debut', 'g_fin'):
+    if chapter in SHARED_CREDIT_CHAPTERS:
         combine_av_tracks(
             k_ep=k_ep,
             k_ch=chapter,
@@ -178,7 +179,7 @@ def generate_episode(
 
     # Full generation if no chapter specified
     if not chapter:
-        for k_ch in ('g_debut', 'g_fin'):
+        for k_ch in SHARED_CREDIT_CHAPTERS:
             combine_av_tracks(
                 k_ep='',
                 k_ch=k_ch,

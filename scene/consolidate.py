@@ -11,6 +11,8 @@ from scene.helpers import (
 )
 from parsers import (
     DB,
+    VIDEO_SETTINGS,
+    AUDIO_SETTINGS,
     Filter,
     TASK_NAMES,
     ProcessingTask,
@@ -18,13 +20,13 @@ from parsers import (
     TaskName,
     ChapterGeometry,
     SceneGeometry,
-    credit_chapter_keys,
+    SHARED_CREDIT_CHAPTERS,
+    CREDIT_CHAPTERS,
     Chapter,
     scene_no_str,
     calc_hash,
     Effects,
     Effect,
-    VIDEO_SETTINGS,
     ChapterVideo, Scene,
     calc_hash,
     SrcScene,
@@ -134,7 +136,7 @@ def consolidate_scene(
         if verbose:
             print(f"\t\tconsolidate_scene: get geometry for {k_ep}:{k_ch}")
         chapter: ChapterVideo | None = None
-        if k_ch in ('g_debut', 'g_fin'):
+        if k_ch in SHARED_CREDIT_CHAPTERS:
             chapter = DB[k_ch]['video']
         else:
             chapter = DB[k_ep]['video']['target'][k_ch]
@@ -305,7 +307,7 @@ def consolidate_scene(
 
         # Output video filename
         cache_path: Path
-        if k_ch in ('g_debut', 'g_fin'):
+        if k_ch in SHARED_CREDIT_CHAPTERS:
             cache_path = DB[k_ch]['cache_path']
             basename = f"{k_ch}_{s_no_str}__{in_k_ed}_{in_k_ep}"
 
@@ -349,7 +351,7 @@ def consolidate_scene(
         task.video_file = cache_path / f"{task_name}" / f"{basename}{suffix}{ext}"
         if task_name == 'upscale':
             cache_path = cache_path / f"{task_name}"
-            if k_ch not in credit_chapter_keys():
+            if k_ch not in CREDIT_CHAPTERS():
                 cache_path = cache_path / f"{scene['dst']['k_ch']}"
             task.video_file = cache_path / f"{basename}{suffix}{ext}"
 

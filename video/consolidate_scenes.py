@@ -5,7 +5,7 @@ from scene.consolidate import consolidate_scene
 
 from parsers import (
     Chapter,
-    all_chapter_keys,
+    CHAPTERS,
     ep_key,
     TaskName,
     ProcessingTask,
@@ -15,6 +15,7 @@ from parsers import (
     Scene,
     scene_id_str,
     ChapterVideo,
+    SHARED_CREDIT_CHAPTERS,
 )
 
 
@@ -30,9 +31,9 @@ def consolidate_scenes(
     geometry_check: bool = False,
 ):
     k_ep = ep_key(episode)
-    chapters: Chapter = all_chapter_keys() if single_chapter == '' else [single_chapter]
+    chapters: Chapter = CHAPTERS if single_chapter == '' else [single_chapter]
 
-    if k_ep == '' and single_chapter not in ('g_debut', 'g_fin'):
+    if k_ep == '' and single_chapter not in SHARED_CREDIT_CHAPTERS:
         raise ValueError(red("[E] episode must be set"))
 
     for k_ch in chapters:

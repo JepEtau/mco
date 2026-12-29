@@ -25,6 +25,7 @@ from parsers import (
     calc_hash,
     get_chapter_video,
     VIDEO_SETTINGS,
+    SHARED_CREDIT_CHAPTERS,
 )
 
 
@@ -147,7 +148,7 @@ def extract_scenes(
         else:
            basename: str = f"{k_ed}_{k_ep}_{k_ch}_{task_name}_{hashcode}"
 
-        k_ep_or_g: str = k_ch if k_ch in ('g_debut', 'g_fin') else k_ep
+        k_ep_or_g: str = k_ch if k_ch in SHARED_CREDIT_CHAPTERS else k_ep
         concat_fp: Path = DB[k_ep_or_g]['cache_path'] / "concat" / f"{basename}.txt"
         concat_fp.parent.mkdir(parents=True, exist_ok=True)
         with open(concat_fp, "w") as concat_file:

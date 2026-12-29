@@ -29,10 +29,11 @@ from parsers import (
     ChapterGeometry,
     DetectInnerRectParams,
     Chapter,
-    credit_chapter_keys,
-    non_credit_chapter_keys,
+    SHARED_CREDIT_CHAPTERS,
+    NON_CREDIT_CHAPTERS,
     DB,
     SceneGeometry,
+    DIRECTORIES,
 )
 
 
@@ -56,7 +57,7 @@ class GeometryDatabase:
     def _chapter_key(scene: Scene) -> str:
         k_ep: str = scene['dst']['k_ep']
         k_ch: str = scene['dst']['k_ch']
-        if k_ch not in ('g_debut', 'g_fin'):
+        if k_ch not in SHARED_CREDIT_CHAPTERS:
             return ':'.join((k_ep, k_ch.replace('g_', '')))
         return k_ch
 
@@ -82,7 +83,7 @@ class GeometryDatabase:
         # TODO: verify this for g_asuivre and g_doc
         ch_video: ChapterVideo
         k_ch_key: str = self._chapter_key(scenes[0])
-        if k_ch in ('g_debut', 'g_fin'):
+        if k_ch in SHARED_CREDIT_CHAPTERS:
             ch_video = DB[k_ch]['video']
         else:
             ch_video = DB[k_ep]['video']['target'][k_ch]
@@ -171,8 +172,8 @@ class GeometryDatabase:
 
         if parameter == 'width':
             if (
-                scene['dst']['k_ch'] not in non_credit_chapter_keys()
-                and scene['dst']['k_ch'] not in ('g_debut', 'g_fin')
+                scene['dst']['k_ch'] not in NON_CREDIT_CHAPTERS
+                and scene['dst']['k_ch'] not in SHARED_CREDIT_CHAPTERS
             ):
                 return
             k_ch_key: str = self._chapter_key(scene)
@@ -277,7 +278,7 @@ class GeometryDatabase:
             chapter_geometry: ChapterGeometry = self._db[k_ch_key]
 
         k_ep: str = scene['dst']['k_ep']
-        if k_ch in ('g_debut', 'g_fin'):
+        if k_ch in SHARED_CREDIT_CHAPTERS:
             k: str = k_ch
         else:
             k: str = scene['src'].primary_scene().k_ed_ep_ch_no[1]
@@ -291,9 +292,7 @@ class GeometryDatabase:
 
 
         # Chapter: use destination episode
-        ch_geometry_fp = str(
-            Path(DIRECTORIES.config']) / k_ep / f"{k_ep}_geometry.ini"
-        )
+        ch_geometry_fp = DIRECTORIES.config / k_ep / f"{k_ep}_geometry.ini"
         if k_ch not in ('g_asuivre', 'g_doc'):
             if Path(ch_geometry_fp).exists():
                 config_geometry = ConfigParser(dict_type=OrderedDict)
@@ -411,7 +410,7 @@ class GeometryDatabase:
 
         if chapter_geometry is not None:
             chapter: ChapterVideo
-            if k_ch in ('g_debut', 'g_fin'):
+            if k_ch in SHARED_CREDIT_CHAPTERS:
                 chapter = db[k_ch]['video']
             else:
                 chapter = db[k_ep]['video']['target'][k_ch]
@@ -436,7 +435,7 @@ class GeometryDatabase:
         k_ch: str = scene['dst']['k_ch']
         if k_ch_key in self.modified_scenes:
             chapter: ChapterVideo
-            if k_ch in ('g_debut', 'g_fin'):
+            if k_ch in SHARED_CREDIT_CHAPTERS:
                 chapter = db[k_ch]['video']
             else:
                 k_ep: str = scene['dst']['k_ep']

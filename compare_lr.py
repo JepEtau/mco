@@ -8,6 +8,7 @@ from parsers import (
     parse_database,
     Chapter,
     ep_key,
+    SHARED_CREDIT_CHAPTERS,
 )
 from parsers.episode import parse_episode
 from utils.arg_parser import common_argument_parser
@@ -46,7 +47,7 @@ def main():
     elif episode != 0 and k_ch == '':
         k_ch = 'episode'
 
-    if k_ch in ('g_debut', 'g_fin'):
+    if k_ch in SHARED_CREDIT_CHAPTERS:
         episode = 0
 
     if episode != 0:

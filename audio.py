@@ -13,10 +13,12 @@ from parsers import (
     ep_key,
     parsers_logger,
     parse_database,
-    credit_chapter_keys,
+    SHARED_CREDIT_CHAPTERS,
+    CREDIT_CHAPTERS,
+    ChapterAudio,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
-
+from utils.logger import main_logger as log
 
 def main():
     # Arguments
@@ -58,7 +60,7 @@ def main():
 
     process: str = arguments.process
     print("\t- audio: ", end='')
-    if chapter in credit_chapter_keys():
+    if chapter in CREDIT_CHAPTERS:
         print(f"\n\t\t{chapter}: ")
     elif chapter != '':
         print("episode: ", end='')
@@ -73,8 +75,11 @@ def main():
     stats = parse_database(episode=episode, language=language)
     gc.collect()
 
+    if debug:
+        log.setLevel(logging.DEBUG)
+
     # Process
-    if chapter in credit_chapter_keys():
+    if chapter in CREDIT_CHAPTERS:
         if process == 'extract':
             extract_audio_track(
                 DB,
@@ -83,13 +88,11 @@ def main():
                 force=force
             )
 
-        elif process == 'generate' and chapter in ('g_debut', 'g_fin'):
-            if edition != DB[chapter]['audio']['src']['k_ed']:
-                parsers_logger.info(f"Use edition: \'{DB[chapter]['audio']['src']['k_ed']}\'")
-            generate_audio_track(
-                chapter=chapter,
-                force=force
-            )
+        elif process == 'generate' and chapter in SHARED_CREDIT_CHAPTERS:
+            ch_audio: ChapterAudio = DB[chapter]['audio']
+            if edition != ch_audio.src.k_ed:
+                parsers_logger.info(f"Use edition: \'{ch_audio.src.k_ed}\'")
+            generate_audio_track(chapter=chapter, force=force)
 
     elif chapter != '':
         # prec, episode, g_asuivre, asuivre, g_doc, doc
@@ -102,19 +105,13 @@ def main():
             )
 
         elif process == 'generate':
-            generate_audio_track(
-                episode=episode,
-                force=force
-            )
+            generate_audio_track(episode=episode, force=force)
 
     else:
         # All
         if process == 'extract':
-            for _chapter in ('g_debut', 'g_fin'):
-                extract_audio_track(
-                    edition=edition,
-                    force=force
-                )
+            for _chapter in SHARED_CREDIT_CHAPTERS:
+                extract_audio_track(edition=edition, force=force)
 
             extract_audio_track(
                 episode=episode,
@@ -124,20 +121,14 @@ def main():
             )
 
         elif process == 'generate':
-            for _chapter in ('g_debut', 'g_fin'):
-                generate_audio_track(
-                    episode=_chapter,
-                    force=force
-                )
+            for _chapter in SHARED_CREDIT_CHAPTERS:
+                generate_audio_track(episode=_chapter, force=force)
 
-            generate_audio_track(
-                episode=episode,
-                force=force
-            )
+            generate_audio_track(episode=episode, force=force)
 
     # Verify generated audio file
     if arguments.stats:
-        _episode = ep_key(episode) if episode and chapter not in ('g_debut', 'g_fin') else None
+        _episode = ep_key(episode) if episode and chapter not in SHARED_CREDIT_CHAPTERS else None
         _chapter = chapter if _episode is not None else chapter
         print(f"\nVerify generated audio file: {_episode}:{_chapter}")
         frame_count = get_frame_count_from_audio_file(episode=_episode, chapter=_chapter)

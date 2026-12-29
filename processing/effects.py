@@ -11,7 +11,6 @@ from nn_inference.resource_mgr import McoFrame
 from .overlay import apply_overlay_effect
 from .blend_images import blend_images
 from scene.consolidate import consolidate_scene
-from utils.media import extract_media_info_mco
 from .title_effect import apply_title_effect
 
 
@@ -24,6 +23,7 @@ from parsers import (
     ProcessingTask,
     Scene,
     SrcScene,
+    extract_media_info_mco,
 )
 from denc import (
     FrameRate,

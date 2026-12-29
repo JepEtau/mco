@@ -7,6 +7,9 @@ from parsers import (
     parsers_logger,
     DIRECTORIES,
     AUDIO_SETTINGS,
+    EDITIONS,
+    SHARED_CREDIT_CHAPTERS,
+    ChapterAudio,
 )
 from .utils import run_ffmpeg_command
 from denc import ffmpeg_exe
@@ -22,19 +25,21 @@ def extract_audio_track(
     k_ep: str = ep_key(episode)
     parsers_logger.info(f"{k_ep}: Extracting audio from input files")
 
-    if chapter in ('g_debut', 'g_fin'):
-        k_src = DB[chapter]['audio']['src']['k_ep']
-        k_ed = DB[chapter]['audio']['src']['k_ed']
+    if chapter in SHARED_CREDIT_CHAPTERS:
+        ch_audio: ChapterAudio = DB[chapter]['audio']
+        k_src = ch_audio.src.k_ep
+        k_ed  = ch_audio.src.k_ed
 
     else:
         k_src = k_ep
-        k_ed = DB[k_src]['audio']['src']['k_ed'] if not edition else edition
+        ch_audio: ChapterAudio = DB[k_src]['audio']
+        k_ed = ch_audio.src.k_ed if not edition else edition
 
     parsers_logger.debug(lightgreen(f"{__name__}: {k_ed}:{k_src}:{chapter}"))
 
     # Input audio file
     try:
-        in_filepath: Path = EDITIONS[k_ed]['inputs']['audio'][k_src]
+        in_filepath: Path = EDITIONS[k_ed].audio_files[k_src]
     except:
         raise(red(f"Missing file: edition {k_ed}, episode {k_src}"))
     if force:

@@ -6,6 +6,7 @@ from parsers import (
     TaskName,
     get_frame_rate,
     DIRECTORIES,
+    AUDIO_SETTINGS,
 )
 from utils.mco_utils import run_simple_command
 from denc import frame_to_sexagesimal, ms_to_frame

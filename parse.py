@@ -7,7 +7,7 @@ from parsers import (
     parse_database,
     DB,
     Chapter,
-    all_chapter_keys,
+    CHAPTERS,
     ep_key,
     ProcessingTask,
     pprint_scene_mapping,
@@ -17,6 +17,8 @@ from parsers import (
     Scene,
     ChapterVideo,
     parsers_logger,
+    SHARED_CREDIT_CHAPTERS,
+    AUDIO_SETTINGS,
 )
 
 from scene.consolidate import consolidate_scene
@@ -57,7 +59,7 @@ def main():
     gc.collect()
 
     k_ep = ep_key(episode)
-    chapters: list[Chapter] = all_chapter_keys() if not chapter else [chapter]
+    chapters: list[Chapter] = CHAPTERS if not chapter else [chapter]
     for k_ch in chapters:
         print(lightcyan(f"\nepisode: {k_ep}, chapter: {k_ch}"))
         ch_video: ChapterVideo = get_chapter_video(k_ep, k_ch)
@@ -91,7 +93,7 @@ def main():
 
         if 'ref' not in scene:
             ref_count = 0
-            k_ep_or_g = 'ep01' if k_ch in ('g_debut', 'g_fin') else k_ep
+            k_ep_or_g = 'ep01' if k_ch in SHARED_CREDIT_CHAPTERS else k_ep
             _k_ed = (
                 'k'
                 if AUDIO_SETTINGS.language == 'fr'
@@ -109,7 +111,7 @@ def main():
                 print(blue("  Last scene effect:"))
                 pprint(scenes[-1]['effects'])
 
-            if k_ch in ('g_debut', 'g_fin'):
+            if k_ch in SHARED_CREDIT_CHAPTERS:
                 if ch_video['silence']:
                     target_count += ch_video['silence']
             if ch_video['silence']:

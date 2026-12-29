@@ -1,13 +1,12 @@
 from argparse import ArgumentParser, Namespace
-import logging
 import sys
 
 from hytils import lightcyan, red
 from parsers import (
-    all_chapter_keys,
+    CHAPTERS,
     TASK_NAMES,
     TaskName,
-    parsers_logger,
+    SHARED_CREDIT_CHAPTERS,
 )
 
 
@@ -38,7 +37,7 @@ def common_argument_parser(
     parser.add_argument(
         "--chapter",
         "-ch",
-        choices=all_chapter_keys(),
+        choices=CHAPTERS,
         default="",
         required=False,
         help="Chapter"
@@ -163,7 +162,7 @@ def extract_and_validate_args(
         parser.print_help()
         sys.exit(red("Episode must be between 1 and 39"))
 
-    if chapter in ('g_debut', 'g_fin'):
+    if chapter in SHARED_CREDIT_CHAPTERS:
         episode = 0
 
     if episode != 0:

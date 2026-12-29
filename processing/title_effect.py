@@ -14,7 +14,7 @@ from denc import (
 )
 
 from parsers import (
-    DB,
+    AUDIO_SETTINGS,
     Effect,
     DIRECTORIES,
     Scene

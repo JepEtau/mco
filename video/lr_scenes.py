@@ -14,13 +14,11 @@ from denc import (
 from hytils import lightcyan, lightgreen, purple
 from scene.consolidate import consolidate_scene
 from scene.generate_lr import generate_lr_scene
-from utils.mco_utils import is_final_up_to_date
 from parsers import (
     DB,
     AUDIO_SETTINGS,
     VIDEO_SETTINGS,
     Chapter,
-    all_unordered_chapter_keys,
     ep_key,
     TaskName,
     ProcessingTask,
@@ -29,6 +27,8 @@ from parsers import (
     calc_hash,
     Scene,
     ChapterVideo,
+    is_final_up_to_date,
+    SHARED_CREDIT_CHAPTERS,
 )
 from video.consolidate_scenes import get_chapter_video
 from .concat_frames import generate_video_concat_file
@@ -56,7 +56,7 @@ def generate_lr_scenes(
         else [single_chapter]
     )
 
-    if k_ep == '' and single_chapter not in ('g_debut', 'g_fin'):
+    if k_ep == '' and single_chapter not in SHARED_CREDIT_CHAPTERS:
         raise ValueError(red("[E] episode must be set"))
 
     start_time_full = time.time()
@@ -124,7 +124,7 @@ def generate_lr_scenes(
                 # sys.exit()
 
         hashcode: str = calc_hash(hashes_str[:-1])
-        if k_ch in ('g_debut', 'g_fin'):
+        if k_ch in SHARED_CREDIT_CHAPTERS:
             basename: str = f"{k_ch}_{task_name}_{hashcode}"
             cache_path: str = DB[k_ch]['cache_path']
         else:

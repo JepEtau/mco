@@ -3,7 +3,11 @@ import gc
 import logging
 import signal
 import sys
-from parsers import parse_database, TaskName
+from parsers import (
+    parse_database,
+    TaskName,
+    SHARED_CREDIT_CHAPTERS,
+)
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
 from video.hr_scenes import upscale_scenes
@@ -90,7 +94,7 @@ def main():
     if episode < 0 or episode > 39:
         sys.exit(red("Episode must be between 1 and 39"))
 
-    if chapter in ('g_debut', 'g_fin'):
+    if chapter in SHARED_CREDIT_CHAPTERS:
         episode = 0
     if episode != 0:
         print(f"Episode: {episode}")
