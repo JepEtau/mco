@@ -68,10 +68,10 @@ def main():
             continue
         if ch_video is None:
             continue
-        ch_video['task'] = ProcessingTask(name=task)
+        ch_video.task = ProcessingTask(name=task)
 
         # Walk through target scenes
-        scenes: list[Scene] = ch_video['scenes']
+        scenes: list[Scene] = ch_video.scenes
         target_count = 0
         ref_count: int = 0
 
