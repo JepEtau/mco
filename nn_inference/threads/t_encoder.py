@@ -25,8 +25,8 @@ from parsers import (
     Scene,
     calculate_scene_frame_count,
     VideoSettings,
+    ffmpeg_metadata,
 )
-from utils.media import ffmpeg_metadata
 
 from nn_inference.threads.t_decoder import DecoderThread
 from nn_inference.toolbox.dh_transfers import (

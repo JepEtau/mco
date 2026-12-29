@@ -101,7 +101,7 @@ def main():
             )
             print(f"  reference: {_k_ed}:{k_ep}:{k_ch} ({k_ep_or_g})")
             if _k_ed in DB[k_ep_or_g]['video']:
-                for s in DB[k_ep_or_g]['video'][_k_ed][k_ch]['scenes']:
+                for s in DB[k_ep_or_g]['video'][_k_ed][k_ch].scenes:
                     ref_count += s['count']
             else:
                 print("Ignore reference as it has not been parsed")

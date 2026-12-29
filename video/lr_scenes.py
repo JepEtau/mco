@@ -1,4 +1,5 @@
 import gc
+from pathlib import Path
 import subprocess
 import sys
 import os
@@ -11,7 +12,7 @@ from denc import (
     ffmpeg_exe,
 )
 
-from hytils import lightcyan, lightgreen, purple
+from hytils import lightcyan, lightgreen, purple, red
 from scene.consolidate import consolidate_scene
 from scene.generate_lr import generate_lr_scene
 from parsers import (
@@ -29,6 +30,7 @@ from parsers import (
     ChapterVideo,
     is_final_up_to_date,
     OP_ED_CHAPTERS,
+    CHAPTERS,
 )
 from video.consolidate_scenes import get_chapter_video
 from .concat_frames import generate_video_concat_file
@@ -50,11 +52,7 @@ def generate_lr_scenes(
     debug: bool = False
 ):
     k_ep = ep_key(episode)
-    chapters: Chapter = (
-        all_unordered_chapter_keys()
-        if single_chapter == ''
-        else [single_chapter]
-    )
+    chapters: Chapter = CHAPTERS if single_chapter == '' else [single_chapter]
 
     if k_ep == '' and single_chapter not in OP_ED_CHAPTERS:
         raise ValueError(red("[E] episode must be set"))
@@ -67,12 +65,12 @@ def generate_lr_scenes(
         if ch_video is None:
             continue
 
-        ch_video['task'] = ProcessingTask(name=task_name)
+        ch_video.task = ProcessingTask(name=task_name)
         if debug:
             print(f"\n<<<<<<<<<<<<<<<<<<<<< {k_ch} >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
 
         # Walk through target scenes
-        scenes: list[Scene] = ch_video['scenes']
+        scenes: list[Scene] = ch_video.scenes
         for scene in scenes:
             start_time = time.time()
             if scene_no != -1 and scene['no'] != scene_no:
@@ -126,18 +124,18 @@ def generate_lr_scenes(
         hashcode: str = calc_hash(hashes_str[:-1])
         if k_ch in OP_ED_CHAPTERS:
             basename: str = f"{k_ch}_{task_name}_{hashcode}"
-            cache_path: str = DB[k_ch]['cache_path']
+            cache_path: Path = Path(DB[k_ch]['cache_path'])
         else:
             basename: str = f"{k_ep}_{k_ch}_{task_name}_{hashcode}"
-            cache_path: str = DB[k_ep]['cache_path']
+            cache_path: Path = Path(DB[k_ep]['cache_path'])
 
         vsettings: VideoSettings = VIDEO_SETTINGS[task_name]
         ext: str = vcodec_to_extension[vsettings.codec]
-        ch_video['task'] = ProcessingTask(
+        ch_video.task = ProcessingTask(
             name=task_name,
             hash=hashcode,
-            concat_file=os.path.join(cache_path, "concat", f"{basename}.txt"),
-            video_file=os.path.join(cache_path, f"video", f"{basename}{ext}"),
+            concat_file=cache_path / "concat" / f"{basename}.txt",
+            video_file=cache_path / "video" / f"{basename}{ext}",
         )
     print(f"Generated scenes in {time.time() - start_time_full:.03f}s")
 
@@ -176,11 +174,7 @@ def generate_lr_scenes(
 
         # Concatenate video clips
         ext: str = vcodec_to_extension[vsettings.codec]
-        episode_video_filepath = os.path.join(
-            DB[k_ep]['cache_path'],
-            "video",
-            f"{k_ep}_video{lang_str}{ext}"
-        )
+        episode_video_filepath = Path(DB[k_ep]['cache_path']) / "video" / f"{k_ep}_video{lang_str}{ext}"
 
         # Force concatenation
         print(
@@ -195,7 +189,7 @@ def generate_lr_scenes(
             "-safe", "0",
             "-i", concat_fp,
             "-c", "copy",
-            "-y", episode_video_filepath
+            "-y", str(episode_video_filepath)
         ]
 
         print(' '.join(ffmpeg_command))

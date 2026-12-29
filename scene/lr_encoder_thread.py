@@ -137,8 +137,8 @@ class LrEncoderThread(Thread):
         scene = frame.scene
         if is_last_scene(frame.scene):
             ch_video: ChapterVideo = get_target_video(scene)
-            if 'silence' in ch_video and ch_video['silence']:
-                silence: int = ch_video['silence']
+            if ch_video.silence:
+                silence: int = ch_video.silence
                 img_black = np.zeros(scene_shape, dtype=np.uint16)
                 [e_subprocess.stdin.write(img_black) for _ in range(silence)]
                 self.e_index +=  silence

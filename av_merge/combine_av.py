@@ -56,7 +56,7 @@ def combine_av_tracks(
     # Get nb of frames from video stream
     if k_ep_or_g in OP_ED_CHAPTERS:
         ch_video: ChapterVideo = get_chapter_video(k_ep, k_ch)
-        video_fp = ch_video['task'].video_file
+        video_fp = ch_video.task.video_file
     else:
         video_fp = cache_path / "video" / f"{k_ep_or_g}_video{language}.mkv"
 

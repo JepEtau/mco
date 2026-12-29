@@ -1,5 +1,6 @@
 import math
 import os
+from pathlib import Path
 from pprint import pprint
 from queue import Queue
 import subprocess
@@ -52,7 +53,7 @@ def generate_lr_scene(
         return True
 
     # Specific to lr/sim: get input shape to set encoder vi
-    in_video_fp: str = (
+    in_video_fp: Path = (
         scene['src']
         .primary_scene()
         .in_scene['inputs']
@@ -297,8 +298,8 @@ def generate_lr_scene(
         # Verify not supported feature
         ch_video: ChapterVideo = get_target_video(scene)
         if is_first_scene(scene):
-            print(lightcyan("first scene, avsync:"), ch_video['avsync'])
-            if ch_video['avsync'] != 0:
+            print(lightcyan("first scene, avsync:"), ch_video.avsync)
+            if ch_video.avsync != 0:
                 raise NotImplementedError("avsync not yet supported")
 
         # Wrap

@@ -67,7 +67,7 @@ def apply_final_effects(
                 k_ch = scene['dst']['k_ch']
                 if k_ch != 'g_debut':
                     raise ValueError(red("blend effect is supported for g_debut only"))
-                previous_scene: Scene = DB[k_ch]['video']['scenes'][scene['no'] - 1]
+                previous_scene: Scene = DB[k_ch]['video'].scenes[scene['no'] - 1]
 
                 # Consolidate scene if not already done because we need its last image
                 global cached_frame

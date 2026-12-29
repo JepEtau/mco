@@ -33,14 +33,13 @@ def concat_scenes(
     """Generate a concatenate file that lists
         scenes into a single video clips
     """
-    if 'scenes' not in ch_video:
-        return
-    scenes: list[Scene] = ch_video['scenes']
+    scenes: list[Scene] = ch_video.scenes
     if not scenes:
         return
+
     k_ep, k_ch = ep_key(episode), chapter
     try:
-        hashcode: str = ch_video['task'].hash
+        hashcode: str = ch_video.task.hash
     except:
         pprint(ch_video)
         raise ValueError("concat_scenes")
@@ -61,21 +60,19 @@ def concat_scenes(
     makedirs(episode, chapter, 'concat')
 
     # Last task is the suffix
-    task: ProcessingTask = ch_video['task']
-    cache_directory: str = DB[k_ep_or_g]['cache_path']
+    task: ProcessingTask = ch_video.task
+    cache_directory: Path = Path(DB[k_ep_or_g]['cache_path'])
     suffix = '' if task in ('', 'final') else f"_{task.name}"
-    concat_fp: str = ''
+    concat_fp: Path = Path()
+
+    pprint(task)
 
     if len(scenes) > 1:
         # Create concat file
-        concat_dir = str(
-            Path(
-                cache_directory,
-                "concat"
-            )
-        )
-        os.makedirs(concat_dir, exist_ok=True)
-        concat_fp = str(Path(concat_dir) / f"{prefix}_{hashcode}{suffix}.txt")
+        concat_dir = cache_directory / "concat"
+        concat_dir.mkdir(parents=True, exist_ok=True)
+        concat_fp = concat_dir / f"{prefix}_{hashcode}{suffix}.txt"
+
         concat_file = open(concat_fp, "w")
         for scene in scenes:
             # filepath = scene['path']
@@ -89,8 +86,8 @@ def concat_scenes(
         concat_file.close()
 
         # Output video file
-        os.makedirs(str(Path(cache_directory) / "video"), exist_ok=True)
-        out_video_fp: str = ch_video['task'].video_file
+        out_video_fp = ch_video.task.video_file
+        out_video_fp.parent.mkdir(parents=True, exist_ok=True)
 
         # _task_name: str = 'lr' if task.name == 'sim' else task.name
         # vsettings: VideoSettings = db['vsettings'][_task_name]

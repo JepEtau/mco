@@ -155,7 +155,7 @@ def consolidate_scene(
                 warn(red(f"no chapter geometry defined for {k_ep}:{k_ch}"))
             scene['geometry'] = SceneGeometry()
 
-        scene['geometry'].chapter = deepcopy(chapter['geometry'])
+        scene['geometry'].chapter = deepcopy(chapter.geometry)
 
 
     # Processing chain
