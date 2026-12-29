@@ -11,7 +11,7 @@ from parsers import (
     TaskName,
     Chapter,
     get_chapter_video,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
 )
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
@@ -43,7 +43,7 @@ def main():
         parser.print_help()
         sys.exit(red("Episode must be between 1 and 39"))
 
-    if chapter in SHARED_CREDIT_CHAPTERS:
+    if chapter in OP_ED_CHAPTERS:
         ep_no = 0
     if ep_no != 0:
         print(f"Episode: {ep_no}")

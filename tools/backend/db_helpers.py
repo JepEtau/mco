@@ -11,7 +11,7 @@ from parsers import (
     all_chapter_keys,
     ProcessingTask,
     pprint_scene_mapping,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
 )
 from utils.mco_types import Scene, ChapterVideo
 from scene.consolidate import consolidate_scene
@@ -33,7 +33,7 @@ def consolidate_target(
         hashes_str = ''
 
         ch_video: ChapterVideo
-        if k_ch in SHARED_CREDIT_CHAPTERS:
+        if k_ch in OP_ED_CHAPTERS:
             ch_video = DB[k_ch]['video']
 
         elif k_ep == 'ep00':

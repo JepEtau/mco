@@ -10,7 +10,7 @@ from parsers import (
     TaskName,
     Chapter,
     ChapterVideo,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
 )
 
 from utils.logger import main_logger as log
@@ -34,11 +34,11 @@ def combine_av_tracks(
     simulate: bool = False
 ):
     k_ep_or_g: str = ''
-    if k_ch in SHARED_CREDIT_CHAPTERS or k_ep is None:
+    if k_ch in OP_ED_CHAPTERS or k_ep is None:
         k_ep_or_g = k_ch
     else:
         k_ep_or_g = ep_key(k_ep)
-    log.info(lightcyan("Combine audio and video tracks:"), f"{k_ep_or_g}")
+    log.info(f"{lightcyan("Combine audio and video tracks:")} {k_ep_or_g}")
 
     # Output filepath
     cache_path: Path = DB[k_ep_or_g]['cache_path']
@@ -49,12 +49,12 @@ def combine_av_tracks(
 
     audio_video_filepath: str = (
         cache_path / f"{k_ep_or_g}{suffix}{language}.mkv"
-        if k_ep_or_g in SHARED_CREDIT_CHAPTERS
+        if k_ep_or_g in OP_ED_CHAPTERS
         else cache_path / f"{k_ep_or_g}_av{suffix}{language}.mkv"
     )
 
     # Get nb of frames from video stream
-    if k_ep_or_g in SHARED_CREDIT_CHAPTERS:
+    if k_ep_or_g in OP_ED_CHAPTERS:
         ch_video: ChapterVideo = get_chapter_video(k_ep, k_ch)
         video_fp = ch_video['task'].video_file
     else:
@@ -168,7 +168,7 @@ def generate_episode(
 ):
     k_ep = ep_key(episode)
 
-    if chapter in SHARED_CREDIT_CHAPTERS:
+    if chapter in OP_ED_CHAPTERS:
         combine_av_tracks(
             k_ep=k_ep,
             k_ch=chapter,
@@ -179,7 +179,7 @@ def generate_episode(
 
     # Full generation if no chapter specified
     if not chapter:
-        for k_ch in SHARED_CREDIT_CHAPTERS:
+        for k_ch in OP_ED_CHAPTERS:
             combine_av_tracks(
                 k_ep='',
                 k_ch=k_ch,

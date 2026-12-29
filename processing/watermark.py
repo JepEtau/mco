@@ -113,7 +113,7 @@ def _add_initial_scene_watermak(pil_image: PilImage.Image, scene: Scene, no: int
         # Add destination
         src_scene: Scene = scene['src'].get_src_scene_from_frame_no(no)['scene']
         text: str = f"{sno_str}({scene['src'].frame_count()}) <- {src_scene['k_ed']}:{src_scene['k_ep']}:{src_sno_str}"
-        # if scene['dst']['k_ch'] in SHARED_CREDIT_CHAPTERS:
+        # if scene['dst']['k_ch'] in OP_ED_CHAPTERS:
         #     text: str = f"{scene['dst']['k_ch']}:{sno_str} {scene['src'].frame_count()}"
         # else:
         #     text: str = f"{scene['dst']['k_ep']}:{scene['dst']['k_ch']}:{sno_str} {scene['src'].frame_count()}"

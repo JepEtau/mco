@@ -20,7 +20,7 @@ from parsers import (
     TaskName,
     ChapterGeometry,
     SceneGeometry,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     CREDIT_CHAPTERS,
     Chapter,
     scene_no_str,
@@ -136,7 +136,7 @@ def consolidate_scene(
         if verbose:
             print(f"\t\tconsolidate_scene: get geometry for {k_ep}:{k_ch}")
         chapter: ChapterVideo | None = None
-        if k_ch in SHARED_CREDIT_CHAPTERS:
+        if k_ch in OP_ED_CHAPTERS:
             chapter = DB[k_ch]['video']
         else:
             chapter = DB[k_ep]['video']['target'][k_ch]
@@ -307,7 +307,7 @@ def consolidate_scene(
 
         # Output video filename
         cache_path: Path
-        if k_ch in SHARED_CREDIT_CHAPTERS:
+        if k_ch in OP_ED_CHAPTERS:
             cache_path = DB[k_ch]['cache_path']
             basename = f"{k_ch}_{s_no_str}__{in_k_ed}_{in_k_ep}"
 

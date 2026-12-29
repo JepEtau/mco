@@ -12,7 +12,7 @@ from parsers import (
     DB,
     AUDIO_SETTINGS,
     Chapter,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     EPISODE_CHAPTERS,
     get_frame_rate,
     ep_key,
@@ -47,7 +47,7 @@ def generate_audio_track(
         return
 
     # Use a specific function for opening and closing credits
-    if k in SHARED_CREDIT_CHAPTERS:
+    if k in OP_ED_CHAPTERS:
         _generate_audio_track_g(
             k_ch=k,
             out_filepath=out_filepath,
@@ -278,7 +278,7 @@ def _generate_audio_track_g(
         None
 
     """
-    if k_ch not in SHARED_CREDIT_CHAPTERS:
+    if k_ch not in OP_ED_CHAPTERS:
         sys.exit(red(f"Error: {__name__}: do not use this function for chapter {k_ch}"))
 
     log.info(f"{k_ch}: Generate audio track")

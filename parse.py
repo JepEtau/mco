@@ -17,7 +17,7 @@ from parsers import (
     Scene,
     ChapterVideo,
     parsers_logger,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     AUDIO_SETTINGS,
 )
 
@@ -93,7 +93,7 @@ def main():
 
         if 'ref' not in scene:
             ref_count = 0
-            k_ep_or_g = 'ep01' if k_ch in SHARED_CREDIT_CHAPTERS else k_ep
+            k_ep_or_g = 'ep01' if k_ch in OP_ED_CHAPTERS else k_ep
             _k_ed = (
                 'k'
                 if AUDIO_SETTINGS.language == 'fr'
@@ -111,7 +111,7 @@ def main():
                 print(blue("  Last scene effect:"))
                 pprint(scenes[-1]['effects'])
 
-            if k_ch in SHARED_CREDIT_CHAPTERS:
+            if k_ch in OP_ED_CHAPTERS:
                 if ch_video['silence']:
                     target_count += ch_video['silence']
             if ch_video['silence']:

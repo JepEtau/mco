@@ -28,7 +28,7 @@ from parsers import (
     Scene,
     ChapterVideo,
     is_final_up_to_date,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
 )
 from video.consolidate_scenes import get_chapter_video
 from .concat_frames import generate_video_concat_file
@@ -56,7 +56,7 @@ def generate_lr_scenes(
         else [single_chapter]
     )
 
-    if k_ep == '' and single_chapter not in SHARED_CREDIT_CHAPTERS:
+    if k_ep == '' and single_chapter not in OP_ED_CHAPTERS:
         raise ValueError(red("[E] episode must be set"))
 
     start_time_full = time.time()
@@ -124,7 +124,7 @@ def generate_lr_scenes(
                 # sys.exit()
 
         hashcode: str = calc_hash(hashes_str[:-1])
-        if k_ch in SHARED_CREDIT_CHAPTERS:
+        if k_ch in OP_ED_CHAPTERS:
             basename: str = f"{k_ch}_{task_name}_{hashcode}"
             cache_path: str = DB[k_ch]['cache_path']
         else:

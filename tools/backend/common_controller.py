@@ -15,7 +15,7 @@ from .user_preferences import UserPreferences
 from logger import log
 from parsers import (
     parse_database,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     ep_key,
     DB,
     TaskName
@@ -173,7 +173,7 @@ class CommonController(QObject, metaclass=QMeta):
             print(lightcyan("----------------------- k_ep_p_changed -------------------------"))
             pprint(selection)
 
-        if selection.k_ch in SHARED_CREDIT_CHAPTERS and int(selection.k_ep[2:]) > 1:
+        if selection.k_ch in OP_ED_CHAPTERS and int(selection.k_ep[2:]) > 1:
             selection.k_ch = 'episode'
 
         if ((selection.k_ep == '' and selection.k_ch == '')
@@ -198,7 +198,7 @@ class CommonController(QObject, metaclass=QMeta):
             self.parsed_episodes.append(selection.k_ep)
 
         # Get video db
-        if selection.k_ch in SHARED_CREDIT_CHAPTERS:
+        if selection.k_ch in OP_ED_CHAPTERS:
             db_video = DB[selection.k_ch]['video']
         else:
             db_video = DB[selection.k_ep]['video']['target'][selection.k_ch]

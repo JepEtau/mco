@@ -8,7 +8,7 @@ from parsers import (
     DIRECTORIES,
     AUDIO_SETTINGS,
     EDITIONS,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     ChapterAudio,
 )
 from .utils import run_ffmpeg_command
@@ -25,7 +25,7 @@ def extract_audio_track(
     k_ep: str = ep_key(episode)
     parsers_logger.info(f"{k_ep}: Extracting audio from input files")
 
-    if chapter in SHARED_CREDIT_CHAPTERS:
+    if chapter in OP_ED_CHAPTERS:
         ch_audio: ChapterAudio = DB[chapter]['audio']
         k_src = ch_audio.src.k_ep
         k_ed  = ch_audio.src.k_ed

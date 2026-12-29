@@ -17,7 +17,7 @@ from utils.tools import ffmpeg_exe
 from parsers import (
     DB,
     Chapter,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     ep_key,
     TaskName,
     ProcessingTask,
@@ -39,18 +39,18 @@ def st_scenes(
 
     do_concatenate_video: bool = (
         True
-        if single_chapter == '' # or single_chapter in SHARED_CREDIT_CHAPTERS
+        if single_chapter == '' # or single_chapter in OP_ED_CHAPTERS
         else False
     )
 
-    if k_ep == '' and single_chapter not in SHARED_CREDIT_CHAPTERS:
+    if k_ep == '' and single_chapter not in OP_ED_CHAPTERS:
         raise ValueError(red("[E] episode must be set"))
 
     start_time_full = time.time()
     for k_ch in chapters:
 
         ch_video: ChapterVideo
-        if k_ch in SHARED_CREDIT_CHAPTERS:
+        if k_ch in OP_ED_CHAPTERS:
             ch_video = DB[k_ch]['video']
 
         elif k_ep == 'ep00':

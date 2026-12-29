@@ -10,7 +10,7 @@ from hytils import darkgrey, lightcyan, lightgrey, red
 from parsers import (
     DB,
     AUDIO_SETTINGS,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     ChapterVideo,
     ep_key,
     ProcessingTask,
@@ -47,7 +47,7 @@ def concat_scenes(
 
     main_logger.debug(lightcyan(f"\nConcatenate scenes: {k_ep}:{k_ch}"))
 
-    if k_ch in SHARED_CREDIT_CHAPTERS:
+    if k_ch in OP_ED_CHAPTERS:
         prefix = f"{k_ch}_video"
         k_ep_or_g = k_ch
     else:

@@ -46,7 +46,7 @@ from parsers import (
     calc_hash,
     VideoSettings,
     VIDEO_SETTINGS,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
 )
 from nn_inference import (
     nnlogger,
@@ -80,7 +80,7 @@ def upscale_scenes(
 
     do_concatenate_video: bool = (
         True
-        if single_chapter == '' # or single_chapter in SHARED_CREDIT_CHAPTERS
+        if single_chapter == '' # or single_chapter in OP_ED_CHAPTERS
         else False
     )
 
@@ -106,7 +106,7 @@ def upscale_scenes(
         hashes_str = ''
 
         ch_video: ChapterVideo
-        if k_ch in SHARED_CREDIT_CHAPTERS:
+        if k_ch in OP_ED_CHAPTERS:
             ch_video = DB[k_ch]['video']
 
         elif k_ep == 'ep00':
@@ -199,7 +199,7 @@ def upscale_scenes(
         basename: str = f"{k_ep}_{k_ch}_{task_name}_{hashcode}"
         cache_path = (
             DB[k_ch]['cache_path']
-            if k_ch in SHARED_CREDIT_CHAPTERS
+            if k_ch in OP_ED_CHAPTERS
             else DB[k_ep]['cache_path']
         )
 

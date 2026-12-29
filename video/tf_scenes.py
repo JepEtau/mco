@@ -20,7 +20,7 @@ from parsers import (
     DB,
     Chapter,
     ChapterVideo,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     CHAPTERS,
     ep_key,
     TaskName,
@@ -46,7 +46,7 @@ def tf_scenes(
     k_ep = ep_key(episode)
     chapters: Chapter = CHAPTERS if single_chapter == '' else [single_chapter]
 
-    if k_ep == '' and single_chapter not in SHARED_CREDIT_CHAPTERS:
+    if k_ep == '' and single_chapter not in OP_ED_CHAPTERS:
         raise ValueError(red("[E] episode must be set"))
 
     for k_ch in chapters:

@@ -29,7 +29,7 @@ from parsers import (
     ChapterGeometry,
     DetectInnerRectParams,
     Chapter,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     NON_CREDIT_CHAPTERS,
     DB,
     SceneGeometry,
@@ -57,7 +57,7 @@ class GeometryDatabase:
     def _chapter_key(scene: Scene) -> str:
         k_ep: str = scene['dst']['k_ep']
         k_ch: str = scene['dst']['k_ch']
-        if k_ch not in SHARED_CREDIT_CHAPTERS:
+        if k_ch not in OP_ED_CHAPTERS:
             return ':'.join((k_ep, k_ch.replace('g_', '')))
         return k_ch
 
@@ -83,7 +83,7 @@ class GeometryDatabase:
         # TODO: verify this for g_asuivre and g_doc
         ch_video: ChapterVideo
         k_ch_key: str = self._chapter_key(scenes[0])
-        if k_ch in SHARED_CREDIT_CHAPTERS:
+        if k_ch in OP_ED_CHAPTERS:
             ch_video = DB[k_ch]['video']
         else:
             ch_video = DB[k_ep]['video']['target'][k_ch]
@@ -173,7 +173,7 @@ class GeometryDatabase:
         if parameter == 'width':
             if (
                 scene['dst']['k_ch'] not in NON_CREDIT_CHAPTERS
-                and scene['dst']['k_ch'] not in SHARED_CREDIT_CHAPTERS
+                and scene['dst']['k_ch'] not in OP_ED_CHAPTERS
             ):
                 return
             k_ch_key: str = self._chapter_key(scene)
@@ -278,7 +278,7 @@ class GeometryDatabase:
             chapter_geometry: ChapterGeometry = self._db[k_ch_key]
 
         k_ep: str = scene['dst']['k_ep']
-        if k_ch in SHARED_CREDIT_CHAPTERS:
+        if k_ch in OP_ED_CHAPTERS:
             k: str = k_ch
         else:
             k: str = scene['src'].primary_scene().k_ed_ep_ch_no[1]
@@ -410,7 +410,7 @@ class GeometryDatabase:
 
         if chapter_geometry is not None:
             chapter: ChapterVideo
-            if k_ch in SHARED_CREDIT_CHAPTERS:
+            if k_ch in OP_ED_CHAPTERS:
                 chapter = db[k_ch]['video']
             else:
                 chapter = db[k_ep]['video']['target'][k_ch]
@@ -435,7 +435,7 @@ class GeometryDatabase:
         k_ch: str = scene['dst']['k_ch']
         if k_ch_key in self.modified_scenes:
             chapter: ChapterVideo
-            if k_ch in SHARED_CREDIT_CHAPTERS:
+            if k_ch in OP_ED_CHAPTERS:
                 chapter = db[k_ch]['video']
             else:
                 k_ep: str = scene['dst']['k_ep']

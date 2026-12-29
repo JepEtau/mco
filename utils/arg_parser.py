@@ -6,7 +6,7 @@ from parsers import (
     CHAPTERS,
     TASK_NAMES,
     TaskName,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
 )
 
 
@@ -162,7 +162,7 @@ def extract_and_validate_args(
         parser.print_help()
         sys.exit(red("Episode must be between 1 and 39"))
 
-    if chapter in SHARED_CREDIT_CHAPTERS:
+    if chapter in OP_ED_CHAPTERS:
         episode = 0
 
     if episode != 0:

@@ -26,7 +26,7 @@ from parsers import (
     credit_chapter_keys,
     DB,
     scene_no_str,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
 )
 
 
@@ -50,7 +50,7 @@ class DeshakeDatabase:
     def _chapter_key(scene: Scene) -> str:
         k_ep: str = scene['dst']['k_ep']
         k_ch: str = scene['dst']['k_ch']
-        if k_ch not in SHARED_CREDIT_CHAPTERS:
+        if k_ch not in OP_ED_CHAPTERS:
             return ':'.join((k_ep, k_ch.replace('g_', '')))
         return k_ch
 
@@ -73,7 +73,7 @@ class DeshakeDatabase:
         # TODO: verify this for g_asuivre and g_doc
         chapter: ChapterVideo
         k_ch_key: str = self._chapter_key(scenes[0])
-        if k_ch in SHARED_CREDIT_CHAPTERS:
+        if k_ch in OP_ED_CHAPTERS:
             chapter = DB[k_ch]['video']
         else:
             chapter = DB[k_ep]['video']['target'][k_ch]
@@ -239,7 +239,7 @@ class DeshakeDatabase:
             chapter_deshake: ChapterDeshake = self._db[k_ch_key]
 
         k_ep: str = scene['dst']['k_ep']
-        k: str = k_ch if k_ch in SHARED_CREDIT_CHAPTERS else k_ep
+        k: str = k_ch if k_ch in OP_ED_CHAPTERS else k_ep
         deshake_fp = str(
             Path(DIRECTORIES.config']) / k / f"{k}_deshake.ini"
         )
@@ -328,7 +328,7 @@ class DeshakeDatabase:
 
         if chapter_deshake is not None:
             chapter: ChapterVideo
-            if k_ch in SHARED_CREDIT_CHAPTERS:
+            if k_ch in OP_ED_CHAPTERS:
                 chapter = db[k_ch]['video']
             else:
                 chapter = db[k_ep]['video']['target'][k_ch]
@@ -353,7 +353,7 @@ class DeshakeDatabase:
         k_ch: str = scene['dst']['k_ch']
         if k_ch_key in self.modified_scenes:
             chapter: ChapterVideo
-            if k_ch in SHARED_CREDIT_CHAPTERS:
+            if k_ch in OP_ED_CHAPTERS:
                 chapter = db[k_ch]['video']
             else:
                 k_ep: str = scene['dst']['k_ep']

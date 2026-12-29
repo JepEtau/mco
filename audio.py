@@ -13,7 +13,7 @@ from parsers import (
     ep_key,
     parsers_logger,
     parse_database,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
     CREDIT_CHAPTERS,
     ChapterAudio,
 )
@@ -88,7 +88,7 @@ def main():
                 force=force
             )
 
-        elif process == 'generate' and chapter in SHARED_CREDIT_CHAPTERS:
+        elif process == 'generate' and chapter in OP_ED_CHAPTERS:
             ch_audio: ChapterAudio = DB[chapter]['audio']
             if edition != ch_audio.src.k_ed:
                 parsers_logger.info(f"Use edition: \'{ch_audio.src.k_ed}\'")
@@ -110,7 +110,7 @@ def main():
     else:
         # All
         if process == 'extract':
-            for _chapter in SHARED_CREDIT_CHAPTERS:
+            for _chapter in OP_ED_CHAPTERS:
                 extract_audio_track(edition=edition, force=force)
 
             extract_audio_track(
@@ -121,14 +121,14 @@ def main():
             )
 
         elif process == 'generate':
-            for _chapter in SHARED_CREDIT_CHAPTERS:
+            for _chapter in OP_ED_CHAPTERS:
                 generate_audio_track(episode=_chapter, force=force)
 
             generate_audio_track(episode=episode, force=force)
 
     # Verify generated audio file
     if arguments.stats:
-        _episode = ep_key(episode) if episode and chapter not in SHARED_CREDIT_CHAPTERS else None
+        _episode = ep_key(episode) if episode and chapter not in OP_ED_CHAPTERS else None
         _chapter = chapter if _episode is not None else chapter
         print(f"\nVerify generated audio file: {_episode}:{_chapter}")
         frame_count = get_frame_count_from_audio_file(episode=_episode, chapter=_chapter)

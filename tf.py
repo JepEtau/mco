@@ -5,7 +5,7 @@ import signal
 import sys
 from parsers import (
     parse_database,
-    SHARED_CREDIT_CHAPTERS,
+    OP_ED_CHAPTERS,
 )
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger as main_logger
@@ -42,7 +42,7 @@ def main():
     if episode < 0 or episode > 39:
         sys.exit(red("Episode must be between 1 and 39"))
 
-    if chapter in SHARED_CREDIT_CHAPTERS:
+    if chapter in OP_ED_CHAPTERS:
         episode = 0
     if episode != 0:
         print(f"Episode: {episode}")
