@@ -1,4 +1,5 @@
 import gc
+import logging
 from pathlib import Path
 import subprocess
 import sys
@@ -35,7 +36,7 @@ from parsers import (
 from video.consolidate_scenes import get_chapter_video
 from .concat_frames import generate_video_concat_file
 from .concat_scenes import concat_scenes
-
+from utils.logger import main_logger as log
 
 
 def generate_lr_scenes(
@@ -49,8 +50,9 @@ def generate_lr_scenes(
     scene_max: int = -1,
     watermark: bool = False,
     edition: str | None = None,
-    debug: bool = False
 ):
+    debug: bool = log.isEnabledFor(logging.DEBUG)
+
     k_ep = ep_key(episode)
     chapters: Chapter = CHAPTERS if single_chapter == '' else [single_chapter]
 
@@ -67,7 +69,7 @@ def generate_lr_scenes(
 
         ch_video.task = ProcessingTask(name=task_name)
         if debug:
-            print(f"\n<<<<<<<<<<<<<<<<<<<<< {k_ch} >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+            log.debug(f"{lightcyan(f"{k_ch}:")} generate LR scene")
 
         # Walk through target scenes
         scenes: list[Scene] = ch_video.scenes
@@ -174,12 +176,12 @@ def generate_lr_scenes(
 
         # Concatenate video clips
         ext: str = vcodec_to_extension[vsettings.codec]
-        episode_video_filepath = Path(DB[k_ep]['cache_path']) / "video" / f"{k_ep}_video{lang_str}{ext}"
+        episode_video_fp = Path(DB[k_ep]['cache_path']) / "video" / f"{k_ep}_video{lang_str}{ext}"
 
         # Force concatenation
         print(
             lightgreen(f"\nConcatenate video clips:\n")
-            + f"\t{episode_video_filepath}\n"
+            + f"\t{episode_video_fp}\n"
         )
         ffmpeg_command: list[str] = [
             ffmpeg_exe,
@@ -187,9 +189,9 @@ def generate_lr_scenes(
             "-loglevel", "warning",
             "-f", "concat",
             "-safe", "0",
-            "-i", concat_fp,
+            "-i", str(concat_fp),
             "-c", "copy",
-            "-y", str(episode_video_filepath)
+            "-y", str(episode_video_fp)
         ]
 
         print(' '.join(ffmpeg_command))

@@ -61,12 +61,13 @@ def consolidate_scene(
     """
     verbose: bool = False
 
-    if task_name != '':
+    if task_name:
         scene['task'] = ProcessingTask(name=task_name)
     task: ProcessingTask = scene['task']
     task_name: TaskName = task.name
     task_name_index: int = TASK_NAMES.index(task_name)
 
+    # First: consolidate source scenes used to generate this one
     scene['src'].consolidate(task_name=task_name, watermark=False)
     primary_src_scene = scene['src'].primary_scene()
 
@@ -92,6 +93,8 @@ def consolidate_scene(
         src_scene: SrcScene = scene['src'].primary_scene()
         loop_effect = scene['effects'].get_effect('loop')
 
+        # We force the count of frames higher than what is needed.
+        # It will be shrinked later
         scene['dst']['count'] = 100
         loop_effect.loop = scene['dst']['count'] - 1
         src_scene.effects = scene['effects']
@@ -107,7 +110,8 @@ def consolidate_scene(
             start=0,
             loop=0
         )
-
+        # We force the count of frames higher than what is needed.
+        # It will be shrinked later.
         scene['dst']['count'] = 280
         loop_effect.loop = (scene['dst']['count'] - in_scene['count'])
         src_scene.effects = Effects([loop_effect])
@@ -119,7 +123,7 @@ def consolidate_scene(
     if k_ch in ['g_asuivre', 'g_doc']:
         # Use following chapter to set this geometry
         ch_geometry: ChapterGeometry = deepcopy(
-            DB[scene['dst']['k_ep']]['video']['target'][k_ch[2:]]['geometry']
+            DB[scene['dst']['k_ep']]['video']['target'][k_ch[2:]].geometry
         )
         if ch_geometry is None:
             raise ValueError(yellow(f"no geometry for chapter: {k_ch}"))

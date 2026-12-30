@@ -50,10 +50,11 @@ def consolidate_scenes(
 
         # Walk through target scenes
         scenes: list[Scene] = ch_video['scenes']
+        ch_frame_count: int = 0
         for scene in scenes:
             if scene_no != -1 and scene['no'] != scene_no:
                 continue
-            pprint_scene_mapping(scene)
+            ch_frame_count += pprint_scene_mapping(scene)
 
             # Consolidate this scene
             consolidate_scene(scene, task_name=task)
@@ -103,6 +104,7 @@ def consolidate_scenes(
                             raise FileNotFoundError(red(f"{src_fp}"))
                         fp.symlink_to(src_fp)
 
+        print(f"  frame count: {ch_frame_count}")
 
         if geometry_stats:
             ch_geometry_stats: ChGeometryStats = ChGeometryStats()

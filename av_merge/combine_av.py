@@ -114,7 +114,7 @@ def concatenate_all(
     simulate: bool = False
 ) -> None:
     k_ep: str = ep_key(k_ep)
-    log.info(lightgreen(f"Concatenate all A/V files:"), lightcyan(f"{k_ep}"))
+    log.info(lightgreen(f"[{k_ep}] Concatenate all A/V files:"))
 
     language = AUDIO_SETTINGS.language
     lang_str = "" if language == 'fr' else f"_{language}"
@@ -130,13 +130,13 @@ def concatenate_all(
     concat_fp = cache_directory / "concat" / f"{k_ep}.txt"
     concat_file = open(concat_fp, "w")
 
-    p = str(Path(DB['g_debut']['cache_path']) / f"g_debut{suffix}{lang_str}.mkv")
+    p = Path(DB['g_debut']['cache_path']) / f"g_debut{suffix}{lang_str}.mkv"
     concat_file.write(f"file \'{p}\' \n")
 
-    p = str(Path(cache_directory) / f"{k_ep}_av{suffix}{lang_str}.mkv")
+    p = Path(cache_directory) / f"{k_ep}_av{suffix}{lang_str}.mkv"
     concat_file.write(f"file \'{p}\' \n")
 
-    p = str(Path(DB['g_fin']['cache_path']) / f"g_fin{suffix}{lang_str}.mkv")
+    p = Path(DB['g_fin']['cache_path']) / f"g_fin{suffix}{lang_str}.mkv"
     concat_file.write(f"file \'{p}\' \n")
 
     concat_file.close()

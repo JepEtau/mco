@@ -15,6 +15,7 @@ from parsers import (
     Chapter,
     DIRECTORIES,
     VIDEO_SETTINGS,
+    AUDIO_SETTINGS,
 )
 from denc import vcodec_to_extension
 

@@ -9,6 +9,7 @@ from parsers import (
     ep_key,
     AUDIO_SETTINGS,
     OP_ED_CHAPTERS,
+    EPISODE_CHAPTERS,
     ProcessingTask,
     scene_no_str,
     Scene,
@@ -148,19 +149,19 @@ def generate_video_concat_file(
         else:
             print(f"  episode: {k_ep_or_g}")
 
-            for k_ch in main_chapter_keys():
+            for k_ch in EPISODE_CHAPTERS:
                 if chapter != '' and k_ch != chapter:
                     continue
 
                 ch_audio: ChapterVideo = DB[k_ep]['audio'][k_ch]
-                if not ch_audio['duration']:
+                if not ch_audio.duration:
                     continue
 
                 ch_video: ChapterVideo = DB[k_ep]['video']['target'][k_ch]
-                if len(ch_video['scenes']) > 1:
-                    concat_file.write(f"file \'{ch_video['task'].video_file}\' \n")
+                if len(ch_video.scenes) > 1:
+                    concat_file.write(f"file \'{ch_video.task.video_file}\' \n")
                 else:
-                    concat_file.write(f"file \'{ch_video['scenes'][0]['task'].video_file}\' \n")
+                    concat_file.write(f"file \'{ch_video.scenes[0]['task'].video_file}\' \n")
 
                 if chapter != '':
                     continue

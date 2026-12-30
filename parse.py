@@ -83,13 +83,14 @@ def main():
             if ch_audio['avsync']:
                 print(blue("  First scene AVsync:"), ch_audio['avsync'])
 
-
+        ch_frame_count: int = 0
         for scene in scenes:
-            pprint_scene_mapping(scene)
+            ch_frame_count += pprint_scene_mapping(scene)
 
             if 'ref' in scene:
                 ref_count += scene['ref']['count']
             target_count += scene['dst']['count']
+        print(f"  frame count: {ch_frame_count}")
 
         if 'ref' not in scene:
             ref_count = 0
@@ -133,7 +134,7 @@ def main():
 
             consolidate_scene(scenes[scene_no], task_name=task)
 
-            pprint(ch_video.keys())
+            # pprint(ch_video)
             pprint(scenes[scene_no])
 
 

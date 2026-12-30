@@ -10,7 +10,7 @@ from parsers import (
     parsers_logger,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
-from utils.logger import main_logger
+from utils.logger import main_logger as log
 from av_merge.combine_av import generate_episode
 from video.lr_scenes import generate_lr_scenes
 
@@ -41,6 +41,9 @@ def main():
     parse_database(episode=episode, language=language)
     gc.collect()
 
+    if debug:
+        log.setLevel(logging.DEBUG)
+
     k_ep = ep_key(episode)
     task: TaskName = 'sim_lr'
 
@@ -54,7 +57,6 @@ def main():
         scene_min=scene_min,
         scene_max=scene_max,
         watermark=arguments.watermark,
-        debug=False,
     )
 
     # Generate the full episode
