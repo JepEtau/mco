@@ -4,6 +4,7 @@ import subprocess
 import sys
 from stat import S_IEXEC
 import time
+from utils.logger import main_logger as log
 
 if sys.platform == "win32":
     mkvmerge_exe = r"C:\Program Files\MKVToolNix\mkvmerge.exe"
