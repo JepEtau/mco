@@ -4,7 +4,7 @@ from hytils import red
 from processing import (
     supported_ffmpeg_filters,
 )
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from nn_inference.model_mgr import ModelManager
 from nnarchs import (
     NnModel
@@ -58,7 +58,7 @@ def get_last_nnmodel(filters: list[Any], model_manager: ModelManager) -> NnModel
 
 
 
-def patch_next_step_no_(frame: McoFrame, model_manager: ModelManager) -> None:
+def patch_next_step_no_(frame: VFrame, model_manager: ModelManager) -> None:
     """Skip following model if possible: Inpaint model,
     """
     if frame.step_no < frame.encoder_step_no:

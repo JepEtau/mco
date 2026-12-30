@@ -1,22 +1,22 @@
 import re
 import sys
 from typing import Any
+from hytils import red
 from nnarchs import (
     nnlib,
     NnModel,
     TrtModel,
     ShapeStrategy,
-    Idtype,
 )
-from utils.media import VideoInfo
-from utils.p_print import *
-from utils.path_utils import path_split
-
+from denc import (
+    Idtype,
+    VideoStream
+)
 
 
 def convert_to_tensorrt(
     arguments: Any,
-    video_info: VideoInfo | None,
+    video_info: VideoStream | None,
     model: NnModel,
     device: str,
     dtype: Idtype,
@@ -44,18 +44,18 @@ def convert_to_tensorrt(
         else:
             opt_size = _str_to_size(arguments.opt_size)
             if opt_size is None:
-                sys.exit(red(f"[E] Erroneous option: {arguments.opt_size}"))
+                raise ValueError(red(f"[E] Erroneous option: {arguments.opt_size}"))
             shape_strategy.opt_size = opt_size
 
         if not arguments.fixed_size:
             min_size = _str_to_size(arguments.min_size)
             if min_size is None:
-                sys.exit(red(f"[E] Erroneous option: {arguments.min_size}"))
+                raise ValueError(red(f"[E] Erroneous option: {arguments.min_size}"))
             shape_strategy.min_size = min_size
 
             max_size = _str_to_size(arguments.max_size)
             if max_size is None:
-                sys.exit(red(f"[E] Erroneous option: {arguments.max_size}"))
+                raise ValueError(red(f"[E] Erroneous option: {arguments.max_size}"))
             shape_strategy.max_size = max_size
 
         else:
@@ -63,7 +63,7 @@ def convert_to_tensorrt(
             shape_strategy.max_size = shape_strategy.opt_size
 
         if not shape_strategy.is_valid():
-            sys.exit(red(f"[E] Erroneous sizes"))
+            raise ValueError(red(f"[E] Erroneous sizes"))
 
     # Optimization
     opt_level = arguments.opt_level
@@ -76,7 +76,7 @@ def convert_to_tensorrt(
         optimization_level=opt_level,
         opset=arguments.opset,
         device=device,
-        out_dir=path_split(model.filepath)[0],
+        out_dir=model.filepath.parent,
     )
 
     return trt_model

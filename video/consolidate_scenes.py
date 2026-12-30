@@ -1,7 +1,6 @@
 from pathlib import Path
 from pprint import pprint
 from hytils import lightcyan, red
-from scene.consolidate import consolidate_scene
 
 from parsers import (
     Chapter,
@@ -16,6 +15,7 @@ from parsers import (
     scene_id_str,
     ChapterVideo,
     OP_ED_CHAPTERS,
+    consolidate_scene
 )
 
 

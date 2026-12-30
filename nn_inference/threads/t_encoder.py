@@ -33,7 +33,7 @@ from nn_inference.toolbox.dh_transfers import (
     dtoh_transfer,
 )
 from nn_inference.model_mgr import ModelManager
-from nn_inference.resource_mgr import McoFrame, BaseThread
+from nn_inference.resource_mgr import VFrame, BaseThread
 from nn_inference.toolbox.filtering import get_encoder_ffmpeg_filters
 from processing.effects import apply_upscale_effects
 from scene.filters import get_ffmpeg_pad_filter, clean_fcomplex
@@ -99,7 +99,7 @@ class EncoderThread(BaseThread):
         self._encoded: int = 0
         scene: Scene | None = None
         src_scene: SrcScene = None
-        frame: McoFrame = None
+        frame: VFrame = None
         received: int = 0
         # try:
         with torch.cuda.stream(cuda_stream):
@@ -115,7 +115,7 @@ class EncoderThread(BaseThread):
                     break
 
                 received += 1
-                frame: McoFrame = input
+                frame: VFrame = input
 
                 if scene is None:
                     # This is a different scene:
@@ -248,7 +248,7 @@ class EncoderThread(BaseThread):
                 )
 
                 in_f_no: int = frame.no
-                in_frame: McoFrame = McoFrame(
+                in_frame: VFrame = VFrame(
                     no=in_f_no,
                     img=out_img,
                     scene=scene,
@@ -262,7 +262,7 @@ class EncoderThread(BaseThread):
                 out_f_no: int = src_scene.start + e_index
                 if debug:
                     print(yellow(f"[V][E] out_f_no: {out_f_no}, {e_index}: send {frame.no}"), flush=True)
-                out_frames: list[McoFrame] = apply_upscale_effects(
+                out_frames: list[VFrame] = apply_upscale_effects(
                     out_f_no=out_f_no, frame=in_frame, out_i=e_index, verbose=debug
                 )
                 [writer_subprocess.stdin.write(f.img) for f in out_frames]
@@ -328,7 +328,7 @@ class EncoderThread(BaseThread):
         self._processing = False
 
 
-    def put_frame(self, frame: McoFrame) -> bool:
+    def put_frame(self, frame: VFrame) -> bool:
         if self._processing:
             self.in_queue.put(frame)
         return True

@@ -1,5 +1,5 @@
 from collections import deque
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 
 
 # frame_warp_cache: dict[int, NnFrame] = OrderedDict()
@@ -9,7 +9,7 @@ class FrameWarpCache(deque):
         super().__init__()
         self._cached_f_no: list[int] = []
 
-    def append(self, f_no: int, x: McoFrame) -> None:
+    def append(self, f_no: int, x: VFrame) -> None:
         self._cached_f_no.append(f_no)
         super().append(x)
 
@@ -17,7 +17,7 @@ class FrameWarpCache(deque):
     def cached(self) -> list[int]:
         return self._cached_f_no
 
-    def popleft(self) -> McoFrame:
+    def popleft(self) -> VFrame:
         self._cached_f_no.pop(0)
         return super().popleft()
 

@@ -16,16 +16,13 @@ from parsers import (
     ProcessingTask,
     VideoSettings,
     DIRECTORIES,
-)
-from scene.consolidate_src import consolidate_src_scene
-from utils.mco_types import (
     ChapterVideo,
     Scene,
+    ffmpeg_metadata,
+    consolidate_src_scene,
+    extract_media_info,
 )
-from utils.mco_utils import ffmpeg_metadata
-from utils.media import (
-    extract_media_info_mco,
-)
+
 from denc import (
     FrameRate,
     frame_to_sexagesimal,
@@ -131,7 +128,7 @@ def main():
     hr_directory.mkdir(exist_ok=True)
 
     # Extract input video info
-    in_video_info: VideoStream = extract_media_info_mco(in_video_path).video
+    in_video_info: VideoStream = extract_media_info(in_video_path).video
     fps: FrameRate = in_video_info['frame_rate_r']
 
     # Seek
@@ -156,7 +153,7 @@ def main():
     is_up_to_date: bool = False
     if os.path.exists(out_filepath):
         is_up_to_date = True
-        out_video_info = extract_media_info_mco(out_filepath)['video']
+        out_video_info = extract_media_info(out_filepath)['video']
         for k, v in scene['task'].video_settings.metadata.items():
             if (k not in out_video_info['metadata']
                 or out_video_info['metadata'][k] != v

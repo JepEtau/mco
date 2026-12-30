@@ -1,13 +1,12 @@
-from __future__ import annotations
 import gc
 import logging
 import signal
+from hytils import lightgreen, red
 from audio import (
     extract_audio_track,
     generate_audio_track,
     get_frame_count_from_audio_file,
 )
-from hytils import lightgreen, red
 from parsers import (
     DB,
     ep_key,

@@ -21,28 +21,27 @@ from parsers import (
     SceneGeometry,
     VideoSettings,
     Chapter,
-)
-from processing.effects import apply_final_effects
-from processing.watermark import add_final_watermark
-
-from utils.mco_types import McoFrame, Scene, ChapterVideo
-from utils.mco_utils import (
+    Scene, ChapterVideo,
     ffmpeg_metadata,
     get_target_video,
     is_first_scene,
     is_last_scene,
-    run_simple_command
+    extract_media_info
 )
-from utils.np_dtypes import np_to_float32, np_to_uint16, np_to_uint8
+from processing.effects import apply_final_effects
+from processing.watermark import add_final_watermark
+from utils.tools import run_simple_command
+
 from denc import (
     VideoStream,
     vcodec_to_extension,
     frame_to_s,
     frame_to_sexagesimal,
     ffmpeg_exe,
+    np_to_float32,
+    np_to_uint16,
+    np_to_uint8
 )
-from utils.media import extract_media_info_mco
-
 
 
 
@@ -130,20 +129,20 @@ def resize_and_effects(
     ):
         img: np.ndarray = resize_to_4_3(np_to_float32(in_img), transformation)
         out_f_no: int = scene['src'].first_frame_no() + out_i
-        out_frame = McoFrame(no=out_f_no, img=img, scene=scene)
-        out_frames: McoFrame = apply_final_effects(
+        out_frame = VFrame(no=out_f_no, img=img, scene=scene)
+        out_frames: VFrame = apply_final_effects(
             out_no=out_f_no,
             frame=out_frame,
             out_i=out_i
         )
-        out_frames: McoFrame
+        out_frames: VFrame
         return [dtype_convert_fct(out_frames.img)]
 
     else:
         # Apply effect before resizing
         out_f_no: int = scene['src'].first_frame_no() + out_i
-        out_frame = McoFrame(no=out_f_no, img=np_to_float32(in_img), scene=scene)
-        out_frame: McoFrame = apply_final_effects(
+        out_frame = VFrame(no=out_f_no, img=np_to_float32(in_img), scene=scene)
+        out_frame: VFrame = apply_final_effects(
             out_no=out_f_no,
             frame=out_frame,
             out_i=out_i
@@ -152,7 +151,7 @@ def resize_and_effects(
         # if isinstance(out_frames, list):
         #     f_prev = None
         #     for f in out_frames:
-        #         f: McoFrame
+        #         f: VFrame
         #         if f is not f_prev:
         #             f.img = resize_to_4_3(f.img, transformation)
         #         f_prev = f
@@ -194,7 +193,7 @@ def generate_final_scene(
         out_pipe_pixfmt = 'bgr48'
 
     # Input video scenes
-    in_video_info: VideoInfo = extract_media_info_mco(in_video_fp)['video']
+    in_video_info: VideoInfo = extract_media_info(in_video_fp)['video']
     in_pipe_shape = in_video_info['shape']
     in_h, in_w = in_pipe_shape[:2]
     in_pipe_dtype: np.dtype = out_pipe_dtype
@@ -358,7 +357,7 @@ def generate_final_scene(
         ofc: int = int(3 * mp.cpu_count() / 4)
         # ofc = 1
         locks = [mp.Lock() for _ in range(ofc + 1)]
-        executor = ThreadPoolExecutor(max_workers=ofc, thread_name_prefix='mco')
+        executor = ThreadPoolExecutor(max_workers=ofc, thread_name_prefix='av_restore')
 
         # Change pixel value range
         # Normalize pixel range
@@ -730,7 +729,7 @@ def generate_final_scene(
         start_time: int = time.time()
         remaining: int = in_frame_count
         ofc: int = min(in_frame_count, int(3 * mp.cpu_count() / 4))
-        # executor = ThreadPoolExecutor(max_workers=ofc, thread_name_prefix='mco')
+        # executor = ThreadPoolExecutor(max_workers=ofc, thread_name_prefix='av_restore')
 
 
         def _d_thread(stream: IO, d_queue: Queue, frame_count: int):
@@ -797,7 +796,7 @@ def generate_final_scene(
                         )
                     )
             else:
-                with ThreadPoolExecutor(max_workers=ofc, thread_name_prefix='mco') as executor:
+                with ThreadPoolExecutor(max_workers=ofc, thread_name_prefix='av_restore') as executor:
                     for out in executor.map(
                         lambda args: resize_and_effects(*args),
                         [(decoded + i, img, scene, transformation, dtype_convert_fct)

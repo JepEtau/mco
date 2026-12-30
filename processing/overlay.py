@@ -4,7 +4,7 @@ import numpy as np
 from pathlib import Path
 
 from hytils import lightcyan
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 
 from parsers import (
     Effects,
@@ -31,7 +31,7 @@ def _load_overlay_cached(filepath: Path) -> np.ndarray:
 
 def apply_overlay_effect(
     effects: Effects,
-    frame: McoFrame,
+    frame: VFrame,
     out_i: int,
 ) -> np.ndarray:
     for effect in effects.get_effects('overlay'):

@@ -13,7 +13,6 @@ from PySide6.QtCore import (
 
 from processing.detect_inner_rect import detect_inner_rect
 from tools.backend.deshake_database import DeshakeDatabase
-from video.consolidate_scenes import get_chapter_video
 
 from ._types import (
     PlaylistProperties,
@@ -24,12 +23,13 @@ from .common_controller import CommonController
 from .user_preferences import UserPreferences
 from logger import log
 from ui.window_deshake import DeshakeWindow
-from utils.mco_types import ChapterVideo, Scene
-from utils.p_print import *
+
 from parsers import (
     DB,
     TaskName,
     DetectInnerRectParams,
+    ChapterVideo,
+    Scene,
 )
 
 

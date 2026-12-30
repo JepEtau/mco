@@ -139,7 +139,7 @@ class BrowserWindow(QMainWindow):
         self.is_closing: bool = False
         self._syncing_selection: bool = False
 
-        self.setWindowTitle("MCO Browser")
+        self.setWindowTitle("Browser")
         set_stylesheet(self)
 
         # Placeholder icon while thumbnails are generated

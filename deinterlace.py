@@ -1,7 +1,5 @@
 import argparse
 import gc
-import logging
-import os
 from pathlib import Path
 from pprint import pprint
 import signal
@@ -10,37 +8,39 @@ import sys
 import time
 from typing import OrderedDict
 from hytils import cyan, lightcyan, lightgreen, red, yellow
-from parsers import (
-    DB,
-    parsers_logger as parse_logger,
-    ep_key,
-    parse_database,
-    all_chapter_keys,
-    get_dependencies,
-    VideoSettings,
-    DIRECTORIES,
-)
-from processing.deint import (
-    calc_deint_hash,
-    deint_command,
-    get_template_script,
-    qtgmc_deint_command,
-    g_deint_algorithms,
-    get_qtgmc_args,
-    generate_avs_script,
-)
-from processing.decoder import decoder_frame_prop
-from utils.arg_parser import extract_and_validate_args
-from utils.mco_types import Inputs
-from utils.media import (
-    extract_media_info_mco,
-)
+
 from denc import (
     MediaStream,
     VideoStream,
     s_to_sexagesimal,
     vcodec_to_extension,
 )
+
+from parsers import (
+    DB,
+    CHAPTERS,
+    ep_key,
+    parse_database,
+    get_dependencies,
+    VideoSettings,
+    DIRECTORIES,
+    extract_media_info,
+    Inputs,
+    calc_deint_hash,
+    get_template_script,
+    get_qtgmc_args,
+)
+
+from processing.deint import (
+    deint_command,
+    qtgmc_deint_command,
+    g_deint_algorithms,
+    generate_avs_script,
+)
+from processing.decoder import decoder_frame_prop
+from utils.arg_parser import extract_and_validate_args
+
+
 from utils.logger import main_logger
 
 
@@ -150,13 +150,13 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             continue
 
         for k_ep in dependencies[k_ed]:
-            for k_c in all_chapter_keys():
-                input: Inputs = DB[k_ep]['video'][k_ed][k_c]['inputs']
-                fp: Path = input.interlaced.filepath
+            for k_c in CHAPTERS:
+                inputs: Inputs = DB[k_ep]['video'][k_ed][k_c].inputs
+                fp: Path = inputs.interlaced.filepath
 
                 segment: tuple[int, int] = (
-                    input.progressive().start,
-                    input.progressive().count
+                    inputs.progressive().start,
+                    inputs.progressive().count
                 )
                 if arguments.full:
                     segment = (0, -1)
@@ -183,10 +183,10 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             raise FileExistsError(red(f"Missing input file: edition: {ed}, episode: {ep}"))
         print(cyan(f"Input:"), f"{in_media_fp}")
         try:
-            in_media_info: MediaStream = extract_media_info_mco(in_media_fp)
+            in_media_info: MediaStream = extract_media_info(in_media_fp)
         except:
             # debug:
-            extract_media_info_mco(in_media_fp)
+            extract_media_info(in_media_fp)
             sys.exit(f"[E] {in_media_fp} is not a valid input media file")
 
         if debug:
@@ -214,9 +214,6 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             print(f"\tc_order: {d_c_order}")
             print(f"\tsize: {d_size}")
 
-        db_directories: dict[str, str] = DIRECTORIES
-
-
         # QTGMC or FFmpeg
         trim_start, trim_count = list(value['segments'])[0]
         main_logger.debug(f"trim: start: {trim_start}, count: {trim_count}")
@@ -227,8 +224,8 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             print(cyan(f"Avisynth+ script template:"), f"{template_script}")
 
             # Create a script from this template
-            cache_dir: str = os.path.join(db_directories['cache'], ep)
-            os.makedirs(cache_dir, exist_ok=True)
+            cache_dir = DIRECTORIES.cache.root / ep
+            cache_dir.mkdir(parents=True, exist_ok=True)
 
             if template_script != '':
                 # Extract QTGMC arguments to create a hashcode
@@ -239,10 +236,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
                 except:
                     print(yellow("failed to fetch QTGMC params"))
                 hashcode, filter_str = calc_deint_hash(qtgmc_args)
-                script_filepath: str = os.path.join(
-                    db_directories['cache_progressive'],
-                    f"{in_media_fp.stem}_{hashcode}.avs"
-                )
+                script_filepath = DIRECTORIES.cache.progressive / f"{in_media_fp.stem}_{hashcode}.avs"
                 if script_filepath == template_script:
                     raise ValueError("Overwriting the original script is not allowed")
 
@@ -256,10 +250,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             print(cyan(f"Avisynth+ script:"), f"{script_filepath}")
 
             # Create the FFmpeg command
-            out_filepath: str = os.path.join(
-                db_directories['cache_progressive'],
-                f"{in_media_fp.stem}_{hashcode}{vcodec_to_extension[vsettings.codec]}"
-            )
+            out_filepath = DIRECTORIES.cache.progressive / f"{in_media_fp.stem}_{hashcode}{vcodec_to_extension[vsettings.codec]}"
             e_command: list[str] = qtgmc_deint_command(
                 in_vi=in_video_info,
                 script=script_filepath,
@@ -279,11 +270,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             })
 
             # Other deinterlacers
-            out_filepath: str = os.path.join(
-                db_directories['cache_progressive'],
-                f"{in_media_fp.stem}_{deint_algo}_{hashcode}{vcodec_to_extension[vsettings.codec]}"
-            )
-
+            out_filepath = DIRECTORIES.cache.progressive / f"{in_media_fp.stem}_{deint_algo}_{hashcode}{vcodec_to_extension[vsettings.codec]}"
             e_command: str = deint_command(
                 in_vi=in_video_info,
                 algo=deint_algo,
@@ -295,24 +282,24 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             )
 
         print(cyan(f"Output:"), f"{out_filepath}")
-        if os.path.exists(out_filepath):
+        if out_filepath.exists():
             success: bool = True
             try:
-                out_video_info = extract_media_info_mco(out_filepath)['video']
+                out_video_info = extract_media_info(out_filepath).video
             except:
                 success = False
             if success:
                 _trim_count: int = (
                     trim_count
                     if trim_count != -1
-                    else in_video_info['frame_count'] - trim_start
+                    else in_video_info.frame_count - trim_start
                 )
                 print(
                     lightgreen(f"Already deinterlaced:"),
-                    f"required: {_trim_count}, deinterlaced: {out_video_info['frame_count']}"
+                    f"required: {_trim_count}, deinterlaced: {out_video_info.frame_count}"
                 )
 
-                if out_video_info['frame_count'] == _trim_count:
+                if out_video_info.frame_count == _trim_count:
                     if arguments.force:
                         print(lightcyan("Force extraction"))
                     else:
@@ -321,7 +308,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
            main_logger.debug(f"{out_filepath} does not exist")
 
         frame_count: int = (
-            in_video_info['frame_count'] - trim_start
+            in_video_info.frame_count - trim_start
             if trim_count == -1
             else trim_count
         )
@@ -331,7 +318,7 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
             print(f"{hashcode} -> {filter_str}")
             print(' '.join(e_command))
 
-        os.makedirs(db_directories['cache_progressive'], exist_ok=True)
+        DIRECTORIES.cache.progressive.mkdir(parents=True, exist_ok=True)
         start_time: float = time.time()
         sub_process = subprocess.Popen(
             e_command,
@@ -350,6 +337,8 @@ Default value for NNEDI deinterlacer is \"nsize=s8x6:nns=n128:qual=slow:etype=s:
                     print(line)
 
         print(cyan("Elapsed time"), f"{s_to_sexagesimal(time.time() - start_time)}")
+
+
 
 if __name__ == "__main__":
     signal.signal(signal.SIGINT, signal.SIG_DFL)

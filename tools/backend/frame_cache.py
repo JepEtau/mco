@@ -13,8 +13,7 @@ from processing.warp import warp_image
 from .dsr_database import DsrDatabase
 from .replace_database import ReplaceDatabase
 from .warp_database import WarpDatabase
-from utils.mco_types import Scene
-from utils.media import extract_media_info_mco
+
 from denc import (
     ffmpeg_exe,
     frame_to_s,
@@ -25,6 +24,8 @@ from parsers import (
     DB,
     get_frame_rate,
     VideoSettings,
+    Scene,
+    extract_media_info,
 )
 from ._types import Frame
 from PySide6.QtWidgets import QApplication
@@ -106,7 +107,7 @@ class FrameCache:
                     # specific to lr task: use a h264 video rather than the deinterlaced one
                     # if scene['task'].name == 'lr':
 
-                    self.video_infos[in_video_fp] = extract_media_info_mco(in_video_fp)['video']
+                    self.video_infos[in_video_fp] = extract_media_info(in_video_fp)['video']
                 vi: VideoInfo = self.video_infos[in_video_fp]
                 frame_rate: float = frame_rate_dec(vi['frame_rate_r'])
                 # pprint(vi)

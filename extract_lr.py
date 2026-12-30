@@ -11,7 +11,7 @@ from parsers import (
 )
 from parsers.episode import parse_episode
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
-from utils.logger import main_logger as main_logger
+from utils.logger import main_logger as log
 from video.extract_scenes import extract_scenes
 
 
@@ -49,7 +49,7 @@ def main():
     simulate: bool = arguments.simulate
 
     if debug:
-        main_logger.setLevel("DEBUG")
+        log.setLevel("DEBUG")
 
     # Parse database
     parse_database(episode=episode, edition=edition)

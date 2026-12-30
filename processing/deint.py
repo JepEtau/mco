@@ -427,7 +427,7 @@ def qtgmc_deint_command(
             ])
             i += 1
 
-    ffmpeg_command.extend([out_filepath, "-y"])
+    ffmpeg_command.extend(["-y", str(out_filepath)])
     return ffmpeg_command
 
 
@@ -447,7 +447,7 @@ def deint_command(
 
     # Chroma interpolation
     chroma_interpolation: str = ""
-    c_order = PIXEL_FORMAT[in_pix_fmt]['c_order']
+    c_order = PIXEL_FORMATS[in_pix_fmt]['c_order']
     if (
         ('yuv' in c_order or 'gray' in c_order)
         and '444' not in in_pix_fmt
@@ -606,6 +606,6 @@ def deint_command(
             "-metadata:s:v:0", f"deint_params=\"{params}\""
         ])
 
-    ffmpeg_command.extend([out_filepath, "-y"])
+    ffmpeg_command.extend(["-y", str(out_filepath)])
     pprint(ffmpeg_command)
     return ffmpeg_command

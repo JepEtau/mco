@@ -1,20 +1,11 @@
 from __future__ import annotations
-from copy import deepcopy
-from pprint import pprint
-import sys
-from hytils import orange, red, yellow
+from hytils import red
+
 from parsers import (
-    DB,
-    scene_key,
+    Filter,
+    VideoSettings,
+    Scene,
 )
-from typing import TYPE_CHECKING
-import warnings
-if TYPE_CHECKING:
-    from utils.mco_types import Scene, ChapterVideo
-    from parsers import (
-        Filter,
-        VideoSettings,
-    )
 
 
 def clean_fcomplex(line: str) -> str:

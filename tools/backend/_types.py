@@ -1,24 +1,20 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
-from typing import Any, Literal, TYPE_CHECKING
+from typing import Literal
 
 import numpy as np
-from utils.mco_types import (
-    Scene,
-)
 from PySide6.QtGui import (
     QPixmap,
 )
 
-if TYPE_CHECKING:
-    from parsers import (
-        ChapterGeometry,
-        DetectInnerRectParams,
-        SceneGeometry,
-        DsrPatch,
-        Warp,
-    )
-
+from parsers import (
+    Scene,
+    ChapterGeometry,
+    DetectInnerRectParams,
+    SceneGeometry,
+    DsrPatch,
+    Warp,
+)
 AppType = Literal['replace', 'geometry', 'deshake', 'browser']
 
 

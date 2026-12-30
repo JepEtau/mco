@@ -6,7 +6,7 @@ from nnarchs import (
     tensor_to_img,
     img_to_tensor,
 )
-from nn_inference.resource_mgr import McoFrame, Singleton
+from nn_inference.resource_mgr import VFrame, Singleton
 from nn_inference.toolbox.dh_transfers import (
     dtoh_transfer_sync,
     htod_transfer_sync,
@@ -63,9 +63,9 @@ class _DHMemory(metaclass=Singleton):
 
 
 def cv2_nlmeans_(
-    frame: McoFrame,
+    frame: VFrame,
     params: str | None,
-) -> McoFrame:
+) -> VFrame:
     verbose : bool = False
 
     h: float = 3
@@ -116,9 +116,9 @@ def cv2_nlmeans_(
 
 
 def cv2_bilateral_(
-    frame: McoFrame,
+    frame: VFrame,
     params: str | None,
-) -> McoFrame:
+) -> VFrame:
     verbose : bool = False
 
     param_list: list[str] = params.split(":")

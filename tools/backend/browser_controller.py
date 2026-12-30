@@ -24,9 +24,9 @@ from parsers import (
     DIRECTORIES,
     ep_key,
     get_frame_rate,
+    Scene,
+    extract_media_info,
 )
-from utils.media import extract_media_info_mco
-from utils.mco_types import Scene
 from denc import (
     frame_to_s,
     ffmpeg_exe,
@@ -89,7 +89,7 @@ class ThumbnailWorker(QThread):
             return self._frame_rates[video_path]
         fps: Fraction | None = None
         try:
-            media_info = extract_media_info_mco(Path(video_path))
+            media_info = extract_media_info(Path(video_path))
             if media_info is not None and media_info.video is not None:
                 raw_fps = media_info.video.frame_rate_r
                 if isinstance(raw_fps, Fraction):
@@ -354,7 +354,7 @@ class BrowserController(CommonController):
         if not video_path or not Path(video_path).is_file():
             return {}
         try:
-            media_info = extract_media_info_mco(Path(video_path))
+            media_info = extract_media_info(Path(video_path))
             if (
                 media_info is not None
                 and media_info.video is not None

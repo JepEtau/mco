@@ -4,12 +4,10 @@ from configparser import ConfigParser
 from copy import deepcopy
 from logger import log
 from pathlib import Path
-from utils.mco_types import Scene
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from scene.src_scene import SrcScene
+
 from parsers import (
-    DIRECTORIES
+    DIRECTORIES,
+    Scene,
 )
 
 

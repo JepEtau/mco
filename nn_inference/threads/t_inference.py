@@ -7,7 +7,7 @@ from typing import Literal
 
 from nn_inference.model_mgr import ModelManager
 from nn_inference.threads.torch_inference import perform_torch_inference
-from nn_inference.resource_mgr import McoFrame, BaseThread
+from nn_inference.resource_mgr import VFrame, BaseThread
 from nn_inference.threads.t_decoder import DecoderThread
 from nn_inference.threads.t_encoder import EncoderThread
 from nnarchs import (
@@ -72,7 +72,7 @@ class InferenceThread(BaseThread):
         self.put_frame(None)
 
 
-    def put_frame(self, frame: McoFrame) -> bool:
+    def put_frame(self, frame: VFrame) -> bool:
         try:
             self.in_queue.put(frame)
             return True

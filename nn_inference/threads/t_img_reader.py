@@ -11,7 +11,7 @@ from nnarchs import (
     flip_r_b_channels,
     to_nchw,
 )
-from ..resource_mgr import McoFrame, BaseThread
+from ..resource_mgr import VFrame, BaseThread
 from denc import load_image
 
 
@@ -68,7 +68,7 @@ class ImgReaderThread(BaseThread):
                 not self._stop_event.is_set()
                 and len(frames) > 0
             ):
-                frame: McoFrame = frames.popleft()
+                frame: VFrame = frames.popleft()
                 img = load_image(frame.in_img_fp)
                 if verbose:
                     print(lightgreen(f"[V][D] Read image: {frame.in_img_fp}"))
@@ -163,7 +163,7 @@ class ImgReaderThread(BaseThread):
             not self._stop_event.is_set()
             and len(frames) > 0
         ):
-            frame: McoFrame = frames.popleft()
+            frame: VFrame = frames.popleft()
             # print(lightgreen(f"[V][D] Read image: {frame.in_img_fp}"))
             img = load_image(frame.in_img_fp)
             img_shape, in_dtype = img.shape, img.dtype

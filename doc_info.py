@@ -15,13 +15,12 @@ from parsers import (
     ep_key,
     get_frame_rate,
     Effect,
-)
-from utils.arg_parser import common_argument_parser
-from utils.mco_types import (
     ChapterAudio,
     Scene,
     ChapterVideo,
 )
+from utils.arg_parser import common_argument_parser
+
 
 StatsKeys = Literal[
     'audio',
@@ -32,6 +31,8 @@ StatsKeys = Literal[
     'gaps',
     'se_loops'
 ]
+
+
 
 def main():
     # Arguments

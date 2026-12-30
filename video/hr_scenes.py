@@ -28,12 +28,7 @@ from parsers.p_print import pprint_scene_mapping
 from scene.filters import patch_filters_for_ccor_
 from scene.generate_hr import UpscalePipeline
 from processing import supported_filters
-from scene.consolidate import consolidate_scene
-from scene.src_scene import SrcScene
-from utils.mco_types import Scene, ChapterVideo
-from utils.mco_utils import (
-    is_up_to_date,
-    extract_media_info_mco,
+from utils.tools import (
     calculate_scene_frame_count,
 )
 from parsers import (
@@ -47,6 +42,12 @@ from parsers import (
     VideoSettings,
     VIDEO_SETTINGS,
     OP_ED_CHAPTERS,
+    consolidate_scene,
+    SrcScene,
+    Scene,
+    ChapterVideo,
+    is_up_to_date,
+    extract_media_info,
 )
 from nn_inference import (
     nnlogger,
@@ -190,7 +191,7 @@ def upscale_scenes(
 
                     in_media_path = progressive_input.filepath
                     if in_media_path not in cached_video_info:
-                        cached_video_info[in_media_path] = extract_media_info_mco(in_media_path).video
+                        cached_video_info[in_media_path] = extract_media_info(in_media_path).video
                         scene['task'].video_settings.metadata.update(cached_video_info[in_media_path].metadata)
                     progressive_input.info = cached_video_info[in_media_path]
 
@@ -288,7 +289,7 @@ def upscale_scenes(
                 continue
 
             # Doc model must not be followed by any model
-            elif filter_str.startswith('mco_doc'):
+            elif filter_str.startswith('upscale_doc'):
                 # Save the output as intermediary file -> patch this file
                 scene['task'].fallback_in_video_files['hr'] = scene['task'].video_file
                 scene['task'].video_file = (
@@ -359,7 +360,7 @@ def upscale_scenes(
                 else ch_video['scenes'][scene_no]['filters'][task_name]
             )
 
-            if 'mco_doc' in filters.sequence:
+            if 'upscale_doc' in filters.sequence:
                 # consolidate_initial_doc(ch_video, debug=debug)
                 upscale_doc_scenes(
                     scenes=scenes_to_upscale_doc,

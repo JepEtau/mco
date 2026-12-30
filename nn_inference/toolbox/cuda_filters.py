@@ -9,15 +9,15 @@ from gpu_algos import (
     gpu_resize_to_,
     gpu_resize_,
 )
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from hytils import purple
 
 
 
 def gaussian_noise_(
-    frame: McoFrame,
+    frame: VFrame,
     params: str | None,
-) -> McoFrame:
+) -> VFrame:
 
     param_list: list[str] = params.split(":")
     mean, sigma = 0., 0.1
@@ -35,9 +35,9 @@ def gaussian_noise_(
 
 
 def darker_thinner_(
-    frame: McoFrame,
+    frame: VFrame,
     params: str | None,
-) -> McoFrame:
+) -> VFrame:
     args: dict[str, int] = {}
     verbose: bool = False
 
@@ -74,7 +74,7 @@ def darker_thinner_(
 
 
 
-def gpu_rotate_90_(frame: McoFrame, k: int | None = 1) -> McoFrame:
+def gpu_rotate_90_(frame: VFrame, k: int | None = 1) -> VFrame:
     if k is None:
         k = 1
     elif k < 0:
@@ -113,9 +113,9 @@ def _create_gaussian_kernel(
 
 
 def unsharp_mask_(
-    frame: McoFrame,
+    frame: VFrame,
     params: str = ""
-) -> McoFrame:
+) -> VFrame:
     """
     Apply unsharp masking to a tensor, inplace operation
 
@@ -161,7 +161,7 @@ def unsharp_mask_(
     return frame
 
 
-def save_tensor_for_ccor_(frame: McoFrame):
+def save_tensor_for_ccor_(frame: VFrame):
     # print(f"save tensor for step={frame.step_no}?")
     ccorr_ref_step_no: int = -1
     for step in frame.sequence[frame.step_no:]:
@@ -180,9 +180,9 @@ def save_tensor_for_ccor_(frame: McoFrame):
 
 
 def color_correction_(
-    frame: McoFrame,
+    frame: VFrame,
     params: str = "",
-) -> McoFrame:
+) -> VFrame:
     if frame.ccor_ref is None:
         raise ValueError("Reference fraeme has not be saved for color correction")
 
@@ -214,10 +214,10 @@ def color_correction_(
     return frame
 
 
-def mco_gpu_resize_to_(
-    frame: McoFrame,
+def vframe_gpu_resize_to_(
+    frame: VFrame,
     params: str = "",
-) -> McoFrame:
+) -> VFrame:
     gpu_resize_to_(
         frame=frame,
         out_size=tuple(map(int, params.split("x")))[::-1],
@@ -225,10 +225,10 @@ def mco_gpu_resize_to_(
     )
 
 
-def mco_gpu_resize_(
-    frame: McoFrame,
+def vframe_gpu_resize_(
+    frame: VFrame,
     params: str = "",
-) -> McoFrame:
+) -> VFrame:
     gpu_resize_(
         frame=frame,
         out_size=tuple(map(int, params.split("x")))[::-1],

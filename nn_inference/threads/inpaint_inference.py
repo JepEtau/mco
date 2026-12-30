@@ -5,7 +5,7 @@ from torch import Tensor
 import torch
 
 from nn_inference.model_mgr import ModelManager
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from processing.dsr import generate_dsr_mask
 from nnarchs.utils.torch_tensor import to_nchw
 from nnarchs import (
@@ -16,12 +16,11 @@ from nnarchs import (
 
 @torch.inference_mode
 def perform_inpaint_inference(
-    frame: McoFrame,
+    frame: VFrame,
     in_tensor: Tensor,
     model_manager: ModelManager,
 ) -> Tensor:
 
-    # Specific to MCO
     # Generate a binary mask
     mask_img: np.ndarray | None = generate_dsr_mask(
         scene=frame.scene['src'].scenes()[frame.src_scene_index].in_scene,

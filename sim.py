@@ -9,7 +9,7 @@ from parsers import (
     OP_ED_CHAPTERS,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
-from utils.logger import main_logger as main_logger
+from utils.logger import main_logger as log
 from av_merge.combine_av import combine_av_tracks, concatenate_all
 from av_merge.chapters import add_chapters
 from video.lr_scenes import generate_lr_scenes
@@ -35,8 +35,8 @@ def main():
     simulate: bool = arguments.simulate
 
     if debug:
-        main_logger.addHandler(logging.StreamHandler(sys.stdout))
-        main_logger.setLevel("DEBUG")
+        log.addHandler(logging.StreamHandler(sys.stdout))
+        log.setLevel("DEBUG")
 
 
     # Parse database
@@ -64,7 +64,6 @@ def main():
             k_ep=episode,
             k_ch=chapter,
             task=task,
-            force=True,
             simulate=simulate
         )
 
@@ -74,7 +73,6 @@ def main():
                 k_ep='',
                 k_ch=k,
                 task=task,
-                force=True,
                 simulate=simulate
             )
 
@@ -82,7 +80,6 @@ def main():
             k_ep=episode,
             k_ch='',
             task=task,
-            force=True,
             simulate=simulate
         )
 

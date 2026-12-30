@@ -4,7 +4,7 @@ import subprocess
 from threading import Event, Thread
 import numpy as np
 from hytils import  lightgreen, purple
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from denc import (
     np_to_float32,
     np_to_uint16,
@@ -43,7 +43,7 @@ class LrEncoderThread(Thread):
         self.in_queue: Queue = Queue(1)
 
 
-    def put_frame(self, frame: McoFrame) -> bool:
+    def put_frame(self, frame: VFrame) -> bool:
         self.in_queue.put(frame)
         return True
 
@@ -61,13 +61,13 @@ class LrEncoderThread(Thread):
                     print(purple("[V][E] Received Null tensor"))
                 break
 
-            frame: McoFrame = input
+            frame: VFrame = input
 
             # print(lightgreen(f"    ({self.e_index}) encode: {frame.no}, {frame.tensor.shape}, {frame.tensor.dtype}"))
 
             # effect are made on np.ndarray
             in_f_no: int = frame.no
-            mco_frame = McoFrame(
+            v_frame = VFrame(
                 no=in_f_no,
                 tensor=frame.tensor,
                 scene=self.scene,
@@ -77,12 +77,12 @@ class LrEncoderThread(Thread):
             # Watermark
             if self.watermark:
                 out_img: np.ndarray = add_watermark(
-                    frame=mco_frame,
+                    frame=v_frame,
                     no=in_f_no
                 )
-                mco_frame.tensor = out_img
+                v_frame.tensor = out_img
 
-            mco_frame.tensor = np_to_float32(mco_frame.tensor)
+            v_frame.tensor = np_to_float32(v_frame.tensor)
 
 
             # Apply upscale effects (loops)
@@ -90,7 +90,7 @@ class LrEncoderThread(Thread):
             out_f_no: int = src_scene.start + self.e_index
             out_frames = apply_upscale_effects(
                 out_f_no=out_f_no,
-                frame=mco_frame,
+                frame=v_frame,
                 out_i=self.e_index,
             )
             # print(f"upscale effects: {len(out_frames)}")
@@ -103,7 +103,7 @@ class LrEncoderThread(Thread):
             for out_frame in  out_frames:
                 out_f_no: int = src_scene.start + self.e_index
 
-                out_frame: McoFrame = apply_final_effects(
+                out_frame: VFrame = apply_final_effects(
                     out_f_no=out_f_no,
                     frame=out_frame,
                     out_i=self.e_index

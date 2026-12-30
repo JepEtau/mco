@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from hytils import blue, yellow
 from nn_inference.threads.inpaint_inference import perform_inpaint_inference
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from nn_inference.threads.t_encoder import EncoderThread
 from nn_inference.toolbox.cuda_filters import save_tensor_for_ccor_
 from nn_inference.toolbox.filtering import apply_cuda_filters_
@@ -48,7 +48,7 @@ def perform_torch_inference(self: InferenceThread) -> None:
             if input is None or self._stop_event.is_set():
                 print(yellow("input is none or stop required"))
                 break
-            frame: McoFrame = input
+            frame: VFrame = input
 
             # Get model
             model_key: str = frame.sequence[frame.step_no]
@@ -179,7 +179,7 @@ def perform_torch_inference(self: InferenceThread) -> None:
             if action == 'last':
                 # Put the same frame except the tensor
                 # so that the inference will generate a new frame
-                frame = McoFrame(
+                frame = VFrame(
                     no=out_f_no,
                     tensor=None,
                     sequence=copy(frame.sequence),

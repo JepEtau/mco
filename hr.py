@@ -13,7 +13,7 @@ from parsers import (
     TaskName,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
-from utils.logger import main_logger as main_logger
+from utils.logger import main_logger as log
 from video.hr_scenes import upscale_scenes
 try:
     import winsound
@@ -48,7 +48,7 @@ def main():
     simulate: bool = arguments.simulate
 
     if arguments.debug:
-        main_logger.setLevel("DEBUG")
+        log.setLevel("DEBUG")
 
     # Parse database
     #   use ep01 for generiques if not specified

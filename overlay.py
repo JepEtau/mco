@@ -6,10 +6,10 @@ import subprocess
 import sys
 import time
 from processing.deint import _clean_str
-from utils.logger import main_logger as main_logger
+from utils.logger import main_logger as log
 from utils.media import (
     VideoInfo,
-    extract_media_info_mco,
+    extract_media_info,
     str_to_video_codec,
 )
 from utils.p_print import *
@@ -64,8 +64,8 @@ def main():
     print(lightcyan("video 1:"), in1_fp)
     print(lightcyan("opacity:"), f"{opacity:.02f}")
 
-    in0_vi: VideoInfo = extract_media_info_mco(in0_fp)['video']
-    in1_vi: VideoInfo = extract_media_info_mco(in1_fp)['video']
+    in0_vi: VideoInfo = extract_media_info(in0_fp)['video']
+    in1_vi: VideoInfo = extract_media_info(in1_fp)['video']
 
     out_fp: str = absolute_path(arguments.output)
     if not arguments.output:

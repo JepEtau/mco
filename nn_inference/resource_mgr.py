@@ -2,20 +2,21 @@ from __future__ import annotations
 import abc
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from pprint import pprint
 from threading import Thread
 from rich.progress import Progress
-from typing import Any, Iterable, Mapping, Type, TYPE_CHECKING
+from typing import Any, Iterable, Mapping, Type
 from torch import Tensor
 
-if TYPE_CHECKING:
-    from utils.mco_types import Scene
-    from denc import ProgressThread
-
-from denc import NnFrame
+from denc import (
+    NnFrame,
+    ProgressThread,
+)
+from parsers import (
+    Scene
+)
 
 @dataclass(slots=True)
-class McoFrame(NnFrame):
+class VFrame(NnFrame):
     # nodes are a sequence
     sequence: list[list | tuple | str] = field(default_factory=list)
     step_no: int = 0
@@ -90,7 +91,7 @@ class BaseThread(abc.ABC, Thread):
         pass
 
 
-    def put_frame(self, frame: McoFrame) -> None:
+    def put_frame(self, frame: VFrame) -> None:
         pass
 
 

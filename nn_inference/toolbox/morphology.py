@@ -12,7 +12,11 @@ morph_operation: dict[str, int] = {
     'gradient': cv2.MORPH_GRADIENT
 }
 MorphologyOperations = Literal[
-    'erosion', 'dilation', 'opening', 'closing', 'gradient'
+    'erosion',
+    'dilation',
+    'opening',
+    'closing',
+    'gradient'
 ]
 
 
@@ -24,7 +28,9 @@ morph_shape: dict[str, int] = {
 }
 
 MorphologyShapes = Literal[
-    'square', 'ellipse', 'cross'
+    'square',
+    'ellipse',
+    'cross'
 ]
 
 

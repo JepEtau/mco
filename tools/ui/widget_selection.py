@@ -49,10 +49,10 @@ from backend._types import (
     Selection,
 )
 
-from utils.mco_types import Scene
 from .ui.ui_widget_selection import Ui_SelectionWidget
 from parsers import (
-    all_chapter_keys,
+    CHAPTERS,
+    Scene,
     ep_key,
     SceneGeometryStat
 )

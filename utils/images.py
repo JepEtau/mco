@@ -1,19 +1,16 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
-from pprint import pprint
-import sys
 
 from hytils import red
-from scene.src_scene import SrcScene
 
-from .mco_utils import get_scene_cache_dir, get_scene_dirname
-from parsers import DB
-
-from typing import TYPE_CHECKING, Iterator
-if TYPE_CHECKING:
-    from utils.mco_types import Scene
-
+from parsers import (
+    DB,
+    Scene,
+    SrcScene,
+    get_scene_cache_dir,
+    get_scene_dirname,
+)
 
 IMG_FILENAME_TEMPLATE = "%s_%%05d__%s__%02d%s.png"
 

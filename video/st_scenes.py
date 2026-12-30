@@ -7,13 +7,9 @@ from pprint import pprint
 
 from hytils import lightcyan
 from parsers.p_print import pprint_scene_mapping
-from scene.consolidate import consolidate_scene
 from scene.filters import clean_fcomplex
-from utils.mco_types import Scene, ChapterVideo
-from utils.mco_utils import scene_id_str
-from utils.p_print import *
-from utils.path_utils import absolute_path, path_split
-from utils.tools import ffmpeg_exe
+
+from denc import ffmpeg_exe
 from parsers import (
     DB,
     Chapter,
@@ -21,6 +17,10 @@ from parsers import (
     ep_key,
     TaskName,
     ProcessingTask,
+    consolidate_scene,
+    Scene,
+    ChapterVideo,
+    scene_id_str,
 )
 
 

@@ -14,7 +14,7 @@ sys.path.append(
 
 if os.name == 'nt':
     import ctypes
-    myappid = "mco.browser"
+    myappid = "avrestore.browser"
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 
 

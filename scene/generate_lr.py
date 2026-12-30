@@ -8,7 +8,7 @@ from threading import Event, Thread
 import numpy as np
 import time
 from hytils import lightcyan, lightgreen, purple, red, yellow
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from parsers import (
     VideoSettings,
     SceneDsr,
@@ -19,7 +19,7 @@ from parsers import (
     get_target_video,
     is_first_scene,
     calculate_scene_frame_count,
-    extract_media_info_mco,
+    extract_media_info,
     ffmpeg_metadata,
     is_up_to_date,
 )
@@ -60,7 +60,7 @@ def generate_lr_scene(
         .progressive()
         .filepath
     )
-    in_vi: VideoStream = extract_media_info_mco(in_video_fp).video
+    in_vi: VideoStream = extract_media_info(in_video_fp).video
     in_h, in_w, c = in_vi.shape
 
 
@@ -383,7 +383,7 @@ def generate_lr_scene(
             # print(f"{img.shape}, {img.dtype}")
 
             # Create a frame object
-            frame: McoFrame = McoFrame(
+            frame: VFrame = VFrame(
                 no=f_no,
                 tensor=img,
                 last=False,
@@ -395,7 +395,7 @@ def generate_lr_scene(
 
             # Wrap frame
             # print(f"\n{purple(f"f_no: ")} {f_no}")
-            frames: list[McoFrame] = []
+            frames: list[VFrame] = []
             if (
                 'warp' in in_scene
                 and f_no in in_scene['warp']
@@ -429,7 +429,7 @@ def generate_lr_scene(
                     print(f"This frame is the reference, wrap every frame in cache until")
                     ref_frame = frame
                     while frame_warp_cache.cached:
-                        pop_frame: McoFrame = frame_warp_cache.popleft()
+                        pop_frame: VFrame = frame_warp_cache.popleft()
                         if pop_frame.no in in_scene['warp']:
                             print(lightgreen(f"wrap {pop_frame.no} with ref {ref_frame.no}"))
 
@@ -530,7 +530,7 @@ class ImageWriter(Thread):
         )
         os.makedirs(self.img_directory, exist_ok=True)
 
-    def put_frame(self, frame: McoFrame) -> bool:
+    def put_frame(self, frame: VFrame) -> bool:
         self.in_queue.put(frame)
         return True
 
@@ -548,13 +548,13 @@ class ImageWriter(Thread):
                     print(purple("[V][E] Received Null tensor"))
                 break
 
-            frame: McoFrame = input
+            frame: VFrame = input
 
             print(lightgreen(f"    ({e_index}) write: {frame.no}, {frame.tensor.shape}, {frame.tensor.dtype}"))
 
             # effect are made on np.ndarray
             in_f_no: int = frame.no
-            mco_frame = McoFrame(
+            v_frame = VFrame(
                 no=in_f_no,
                 img=np_to_float32(frame.tensor),
                 scene=self.scene,
@@ -566,7 +566,7 @@ class ImageWriter(Thread):
             out_f_no: int = src_scene.start + e_index
             out_frames = apply_upscale_effects(
                 out_f_no=out_f_no,
-                frame=mco_frame,
+                frame=v_frame,
                 out_i=e_index,
             )
             # print(f"upscale effects: {len(out_frames)}")

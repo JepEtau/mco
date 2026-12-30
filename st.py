@@ -8,7 +8,7 @@ from parsers import (
     parsers_logger,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
-from utils.logger import main_logger as main_logger
+from utils.logger import main_logger as log
 from video.st_scenes import st_scenes
 
 

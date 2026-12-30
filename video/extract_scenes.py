@@ -5,11 +5,9 @@ import time
 from pprint import pprint
 
 from hytils import lightcyan, lightgreen, purple, red
-from scene.consolidate_src import consolidate_src_scene
 from scene.extract import extract_scene
 from utils.logger import main_logger
-from utils.mco_types import Scene, ChapterVideo
-from utils.mco_utils import run_simple_command
+from utils.tools import run_simple_command
 from denc import (
     ffmpeg_exe,
     s_to_sexagesimal,
@@ -17,7 +15,7 @@ from denc import (
 from parsers import (
     DB,
     Chapter,
-    all_chapter_keys,
+    CHAPTERS,
     ep_key,
     TaskName,
     ProcessingTask,
@@ -26,6 +24,9 @@ from parsers import (
     get_chapter_video,
     VIDEO_SETTINGS,
     OP_ED_CHAPTERS,
+    Scene,
+    ChapterVideo,
+    consolidate_src_scene,
 )
 
 

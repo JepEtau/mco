@@ -12,10 +12,10 @@ from parsers import (
     Chapter,
     get_chapter_video,
     OP_ED_CHAPTERS,
+    ChapterVideo,
 )
 from utils.arg_parser import common_argument_parser
-from utils.logger import main_logger as main_logger
-from utils.mco_types import ChapterVideo
+from utils.logger import main_logger as log
 from video.hr_scenes import upscale_scenes
 from video.concat_scenes import concat_scenes
 
@@ -31,8 +31,8 @@ def main():
     arguments = parser.parse_args()
 
     if arguments.debug:
-        main_logger.addHandler(logging.StreamHandler(sys.stdout))
-        main_logger.setLevel("DEBUG")
+        log.addHandler(logging.StreamHandler(sys.stdout))
+        log.setLevel("DEBUG")
 
     ep_no: int = arguments.episode
     chapter: str = arguments.chapter

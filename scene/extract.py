@@ -5,7 +5,7 @@ import subprocess
 
 import numpy as np
 from hytils import blue, lightgreen, purple, red, yellow
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from parsers import (
     DB,
     get_frame_rate,
@@ -14,15 +14,17 @@ from parsers import (
 )
 from processing.watermark import add_watermark
 from scene.filters import do_watermark
-from utils.mco_types import Scene
-from utils.mco_utils import run_simple_command
+from utils.tools import run_simple_command
 from denc import (
     FrameRate, frame_to_s, frame_to_sexagesimal,
     ffmpeg_exe,
     VideoStream,
     VideoCodec,
 )
-from utils.media import extract_media_info_mco
+from parsers import (
+    extract_media_info,
+    Scene,
+)
 
 
 
@@ -44,12 +46,12 @@ def extract_scene(
 
     # Output video file
     out_video_fp = scene['task'].video_file
-    in_video_info: VideoStream = extract_media_info_mco(in_video_fp).video
+    in_video_info: VideoStream = extract_media_info(in_video_fp).video
 
     # Return if already extracted
     if not force and out_video_fp.exists():
         try:
-            out_video_info: VideoStream = extract_media_info_mco(out_video_fp).video
+            out_video_info: VideoStream = extract_media_info(out_video_fp).video
             if out_video_info['frame_count'] == scene['count']:
                 return True
         except:
@@ -78,7 +80,7 @@ def extract_scene(
     # k_ed_ref = db['ep01']['audio']['src']['k_ed']
     # if scene['k_ed'] == k_ed_ref:
     #     in_video_fp: str = scene['inputs']['interlaced']['filepath']
-    #     in_video_info: VideoInfo = extract_media_info_mco(in_video_fp)['video']
+    #     in_video_info: VideoInfo = extract_media_info(in_video_fp)['video']
     #     start: int = scene['start']
 
     # Output directory
@@ -133,7 +135,7 @@ def extract_scene(
     pixfmt_args: list[str] = ["-pix_fmt", vsettings.pix_fmt.value]
 
     if do_watermark(scene=scene):
-        video_info = extract_media_info_mco(in_video_fp).video
+        video_info = extract_media_info(in_video_fp).video
         h, w, c = video_info['shape']
         pipe_pixfmt = 'bgr24'
         nbytes = math.prod(video_info['shape'])
@@ -207,7 +209,7 @@ def extract_scene(
                 count=nbytes
             ).reshape((h, w, c))
             out_img: np.ndarray = add_watermark(
-                McoFrame(no=frame_no, img=in_img, scene=scene),
+                VFrame(no=frame_no, img=in_img, scene=scene),
                 no=frame_no
             )
             frame_no += 1

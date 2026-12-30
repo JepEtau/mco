@@ -8,7 +8,7 @@ from parsers import (
     parsers_logger,
 )
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
-from utils.logger import main_logger as main_logger
+from utils.logger import main_logger as log
 from av_merge.combine_av import generate_episode
 from video.lr_scenes import generate_lr_scenes
 
@@ -34,7 +34,7 @@ def main():
     force: bool = arguments.force
 
     if debug:
-        main_logger.setLevel("DEBUG")
+        log.setLevel("DEBUG")
 
     # Parse database
     parse_database(episode=episode, language=language, debug=arguments.verbose)

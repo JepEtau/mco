@@ -1,39 +1,30 @@
 from __future__ import annotations
 from collections import OrderedDict
 from configparser import ConfigParser
-from copy import copy, deepcopy
+from copy import deepcopy
 import re
-import sys
 from logger import log
-import os
 from pathlib import Path
 from pprint import pprint
 
-from utils.p_print import lightgreen, red
 from ._types import (
     GeometryAction,
     GeometryActionParameter,
     Selection,
     TargetSceneGeometry,
 )
-from utils.mco_types import (
-    Scene,
-    ChapterVideo,
-    VideoSrc,
-)
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from scene.src_scene import SrcScene
 
 from parsers import (
     ChapterGeometry,
     DetectInnerRectParams,
-    Chapter,
     OP_ED_CHAPTERS,
     NON_CREDIT_CHAPTERS,
     DB,
     SceneGeometry,
     DIRECTORIES,
+    Scene,
+    ChapterVideo,
+    SrcScene,
 )
 
 

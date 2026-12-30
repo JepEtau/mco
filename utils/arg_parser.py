@@ -147,11 +147,6 @@ def extract_and_validate_args(
         - debug
     Note: do not parse here the argument because of optional one
     """
-    # if arguments.debug:
-    #     mco_logger.setLevel(logging.DEBUG)
-    # else:
-    #     mco_logger.setLevel(logging.INFO)
-
     episode: int = arguments.episode
     chapter: str = arguments.chapter
     if episode == 0 and chapter == '':

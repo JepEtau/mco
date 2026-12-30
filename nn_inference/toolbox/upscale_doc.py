@@ -1,7 +1,7 @@
 from __future__ import annotations
 from copy import deepcopy
 from enum import Enum
-import math
+from pathlib import Path
 import re
 import subprocess
 from typing import IO, Literal
@@ -12,11 +12,11 @@ import time
 
 import numpy as np
 
-from hytils import lightcyan
+from hytils import lightcyan, lightgreen, purple, red
+
+from utils.logger import main_logger as log
 from scene.consolidate import consolidate_scene
-from scene.src_scene import SrcScene
-from utils.mco_types import ChapterVideo, Scene
-from utils.media import extract_media_info_mco
+
 from denc import (
     vcodec_to_extension,
     FrameRate,
@@ -24,6 +24,8 @@ from denc import (
     frame_to_sexagesimal,
     s_to_sexagesimal,
     ffmpeg_exe,
+    VideoStream,
+    PIXEL_FORMATS,
 )
 from parsers import (
     clean_ffmpeg_filter,
@@ -34,6 +36,11 @@ from parsers import (
     pprint_scene_mapping,
     scene_no_str,
     Effect,
+    DIRECTORIES,
+    SrcScene,
+    ChapterVideo,
+    Scene,
+    extract_media_info,
 )
 
 if sys.platform == 'win32':
@@ -77,7 +84,7 @@ def set_topaz_environment() -> None:
         is_topaz_env_set = True
 
 
-def _get_consolidated_progressive_fp(ch_video: ChapterVideo) -> str:
+def _get_consolidated_progressive_fp(ch_video: ChapterVideo) -> Path:
     scenes: list[Scene] = ch_video['scenes']
     first_scene: Scene = scenes[0]
 
@@ -85,14 +92,10 @@ def _get_consolidated_progressive_fp(ch_video: ChapterVideo) -> str:
 
     # Output video filename
     k_ed, k_ep, k_ch, _ = first_scene['src'].primary_scene()['k_ed_ep_ch_no']
-    cache_path: str = os.path.join(
-        DIRECTORIES.cache_doc'],
-        'progressive'
-    )
-    os.makedirs(cache_path, exist_ok=True)
-    out_video_fp: str = os.path.join(
-        cache_path,
-        f"{k_ep}_{k_ch}_{k_ed}_{first_scene['task'].hash}{vcodec_to_extension[vsettings.codec]}"
+    cache_path: Path = DIRECTORIES.cache.doc / "progressive"
+    cache_path.mkdir(parents=True, exist_ok=True)
+    out_video_fp = (
+        cache_path / f"{k_ep}_{k_ch}_{k_ed}_{first_scene['task'].hash}{vcodec_to_extension[vsettings.codec]}"
     )
     return out_video_fp
 
@@ -106,18 +109,13 @@ def upscale_doc_scene(
     force: bool = False,
 ) -> None:
 
-    in_video_fp: str = scene['task'].in_video_file
-    out_video_fp: str = scene['task'].video_file
+    in_video_fp = scene['task'].in_video_file
+    out_video_fp = scene['task'].video_file
     task_name = scene['task'].name
 
-    os.makedirs(path_split(out_video_fp)[0], exist_ok=True)
-    # print(
-    #     lightcyan(f"scene {scene['no']:02}:"),
-    #     f"{in_video_fp}, {seek_start} ({seek_count}) -> {out_video_fp}"
-    # )
-
-    in_video_info: VideoInfo = extract_media_info_mco(in_video_fp)['video']
-    fps: FrameRate = in_video_info['frame_rate_r']
+    out_video_fp.parent.mkdir(parents=True, exist_ok=True)
+    in_video_info: VideoStream = extract_media_info(in_video_fp).video
+    fps: FrameRate = in_video_info.frame_rate_r
 
     # Reset metadata
     scene["task"].video_settings.metadata = {}
@@ -129,7 +127,7 @@ def upscale_doc_scene(
         and os.path.getmtime(in_video_fp) < os.path.getmtime(out_video_fp)
     ):
         try:
-            out_video_info = extract_media_info_mco(out_video_fp)['video']
+            out_video_info = extract_media_info(out_video_fp).video
             if (
                 out_video_info['frame_count'] == seek_count
             ):
@@ -143,7 +141,7 @@ def upscale_doc_scene(
             pass
 
     if not upscaled:
-        in_h, in_w = in_video_info['shape'][:2]
+        in_h, in_w = in_video_info.shape[:2]
         out_h, out_w = 2 * in_h, 2 * in_w
 
         prenoise: float = 1
@@ -152,7 +150,7 @@ def upscale_doc_scene(
 
         doc_filter: str = scene['filters'][task_name].sequence.split(",")[-1]
         params: re.Match
-        if params := re.search(re.compile(r"mco_doc=(\d):(\d):(\d)"), doc_filter):
+        if params := re.search(re.compile(r"upscale_doc=(\d):(\d):(\d)"), doc_filter):
             prenoise = int(params.group(1)) / 100.
             grain = float(params.group(2)) / 100.
             gsize = int(params.group(3))
@@ -175,7 +173,7 @@ def upscale_doc_scene(
         """
 
         # # Add padding
-        # in_h, in_w = in_video_info['shape'][:2]
+        # in_h, in_w = in_video_info.shape'][:2]
         vsettings: VideoSettings = DB['vsettings'][task_name]
         # if task_name == 'hr' and scene['dst']['k_ch'] != 'g_doc':
         #     pad: int = vsettings.pad
@@ -215,11 +213,10 @@ def upscale_doc_scene(
 
             "-movflags", "frag_keyframe+empty_moov+delay_moov+use_metadata_tags+write_colr",
             "-bf", "0",
-            "-y", out_video_fp
+            "-y", str(out_video_fp)
         ]
 
-        print(lightcyan("FFmpeg command:"), ' '.join(ffmpeg_command))
-        print()
+        log.debug(lightcyan("FFmpeg command:"), ' '.join(ffmpeg_command))
         if sys.platform == 'win32':
             start_time: float = time.time()
             ffmpeg_subprocess: subprocess.Popen = subprocess.Popen(
@@ -292,7 +289,7 @@ def upscale_doc_chapter(
     task_name: TaskName = scene['task'].name
 
     # Input video file
-    in_video_fp: str = src_scene['scene']['task'].in_video_file
+    in_video_fp: Path = src_scene['scene']['task'].in_video_file
     if not os.path.exists(in_video_fp):
         raise ValueError(f"missing {in_video_fp}")
     virtual_scene['task'].in_video_file = in_video_fp
@@ -312,13 +309,7 @@ def upscale_doc_chapter(
     basename = f"{k_ep}_{k_ch}__{k_ed}"
     suffix = f"_{task_name}"
     ext: str = vcodec_to_extension[vsettings.codec]
-    out_ch_video_fp = absolute_path(
-        os.path.join(
-            virtual_scene['cache'],
-            task_name,
-            f"{basename}{suffix}{ext}"
-        )
-    )
+    out_ch_video_fp: Path = virtual_scene['cache'] / task_name / f"{basename}{suffix}{ext}"
     virtual_scene['task'].video_file = out_ch_video_fp
 
     # Upscale this chapter
@@ -331,15 +322,10 @@ def upscale_doc_chapter(
     )
 
     # Create a folder for color grading
-    os.makedirs(
-        os.path.abspath(
-            os.path.join(path_split(out_ch_video_fp)[0], os.pardir, 'cg')
-        ),
-        exist_ok=True
-    )
+    (out_ch_video_fp.parent / "cg").mkdir(parents=True, exist_ok=True)
 
     # Split upscaled video into scenes
-    in_video_info: VideoInfo = extract_media_info_mco(out_ch_video_fp)['video']
+    in_video_info: VideoStream = extract_media_info(out_ch_video_fp).video
     for scene in scenes:
         # Only one src scene per scene
         src_scene = scene['src'].primary_scene()['scene']
@@ -354,10 +340,10 @@ def upscale_doc_chapter(
 
         # Discard if already exists
         if (
-            os.path.exists(out_video_fp)
-            and os.path.getmtime(in_video_fp) < os.path.getmtime(out_video_fp)
+            out_video_fp.exists()
+            and in_video_fp.stat().st_mtime < out_video_fp.stat().st_mtime
         ):
-            out_video_info = extract_media_info_mco(out_video_fp)['video']
+            out_video_info = extract_media_info(out_video_fp).video
             if (
                 out_video_info['frame_count'] == seek_count
             ):
@@ -367,14 +353,13 @@ def upscale_doc_chapter(
                 else:
                     print(lightcyan("Force extraction"))
 
-        # Split
-        os.makedirs(path_split(out_video_fp)[0], exist_ok=True)
+        out_video_fp.parent.mkdir(parents=True, exist_ok=True)
         print(
             lightcyan(f"scene {scene['no']:02}:"),
             f"{in_video_fp}, {seek_start} ({seek_count}) -> {out_video_fp}"
         )
 
-        fps: FrameRate = in_video_info['frame_rate_r']
+        fps: FrameRate = in_video_info.frame_rate_r
         ffmpeg_command: list[str] = [
             ffmpeg_exe,
             "-hide_banner",
@@ -387,11 +372,9 @@ def upscale_doc_chapter(
             "-an",
             "-sn",
             "-map_metadata", "-1",
-            out_video_fp, "-y"
+            "-y", str(out_video_fp)
         ]
-        print()
-        if debug:
-            print(lightcyan("FFmpeg command:"), ' '.join(ffmpeg_command))
+        log.debug(lightcyan("FFmpeg command:"), ' '.join(ffmpeg_command))
         start_time: float = time.time()
         ffmpeg_subprocess: subprocess.Popen = subprocess.Popen(
             ffmpeg_command,
@@ -413,17 +396,17 @@ def upscale_doc_chapter(
             for line in stdout.decode('utf-8').split('\n'):
                 print(line)
 
-        print(cyan("Extracted in"), f"{s_to_sexagesimal(time.time() - start_time)}")
+        print(lightcyan("Extracted in"), f"{s_to_sexagesimal(time.time() - start_time)}")
         print()
 
         # For debug
         if not sys.platform == 'win32':
-            fp: str = out_video_fp.replace("_hr", "_hr_cg").replace("/hr", "/cg")
-            if os.path.exists(fp) and os.path.islink(fp):
-                os.unlink(fp)
-            if not os.path.exists(out_video_fp):
-                raise FileNotFoundError(red(f"{out_video_fp}"))
-            os.symlink(out_video_fp, fp)
+            fp = Path(str(out_video_fp).replace("_hr", "_hr_cg").replace("/hr", "/cg"))
+            if fp.is_symlink():
+                fp.unlink()
+            if not out_video_fp.exists():
+                raise FileNotFoundError(red(str(out_video_fp)))
+            fp.symlink_to(out_video_fp)
 
 
 
@@ -505,7 +488,6 @@ def upscale_doc_scenes(
 def consolidate_initial_doc(
     ch_video: ChapterVideo,
     debug: bool = False,
-    force: bool = False,
 ) -> None:
     scenes: list[Scene] = ch_video['scenes']
     first_scene: Scene = scenes[0]
@@ -515,7 +497,7 @@ def consolidate_initial_doc(
     vsettings: VideoSettings = DB['vsettings']['initial']
 
     # Output video filename
-    out_video_fp: str = _get_consolidated_progressive_fp(ch_video)
+    out_video_fp: Path = _get_consolidated_progressive_fp(ch_video)
     print(lightcyan(f"files:"), f"{in_video_fp} -> {out_video_fp}")
 
     # Calculate number of frames
@@ -532,21 +514,21 @@ def consolidate_initial_doc(
     print(lightcyan(f"consolidated framecount:"), f"{frame_count}")
 
     # Ignore if already exists
-    if os.path.exists(out_video_fp):
+    if out_video_fp.exists():
         try:
-            out_video_info: VideoInfo = extract_media_info_mco(out_video_fp)['video']
-            if out_video_info['frame_count'] == frame_count:
+            out_video_info = extract_media_info(out_video_fp).video
+            if out_video_info.frame_count == frame_count:
                 print(lightgreen("Already extracted"))
                 return
         except:
             pass
 
     # Input video scenes
-    in_video_info: VideoInfo = extract_media_info_mco(in_video_fp)['video']
-    in_pipe_shape = in_video_info['shape']
+    in_video_info = extract_media_info(in_video_fp).video
+    in_pipe_shape = in_video_info.shape
     in_h, in_w = in_pipe_shape[:2]
     in_pipe_dtype = np.uint8
-    in_pipe_pixfmt = in_video_info['pix_fmt']
+    in_pipe_pixfmt = in_video_info.pix_fmt
     # in_pipe_nbytes: int = (
     #     in_h * in_w * PIXEL_FORMAT[in_pipe_pixfmt]['pipe_bpp']
     # ) // 8
@@ -559,12 +541,12 @@ def consolidate_initial_doc(
     if debug or True:
         print(lightcyan(f"Input:"))
         print(f"  video file: {in_video_fp}")
-        print(f"  frame_count: {in_video_info['frame_count']}")
+        print(f"  frame_count: {in_video_info.frame_count}")
         print(f"  dimensions: {in_w}x{in_h}")
         print(f"  pipe dtype: {in_pipe_dtype}")
         print(f"  pipe pixfmt: {in_pipe_pixfmt}")
         print(f"  pipe nbytes: {in_pipe_nbytes}")
-        pprint(PIXEL_FORMAT[in_pipe_pixfmt])
+        pprint(PIXEL_FORMATS[in_pipe_pixfmt])
 
         print(lightcyan(f"Output:"))
         print(f"  video file: {out_video_fp}")
@@ -587,17 +569,16 @@ def consolidate_initial_doc(
 
         "-i", "pipe:0",
 
-        "-vcodec", str_to_video_codec[vsettings.codec].value,
+        "-vcodec", vsettings.codec.value,
         *vsettings.codec_options,
         "-pix_fmt", vsettings.pix_fmt,
         "-color_range", "limited",
 
-        "-y",
-        out_video_fp
+        "-y", str(out_video_fp)
     ]
-    if debug:
-        print(purple(f"[V][E] command: "), " ".join(encoder_command))
-    os.makedirs(path_split(out_video_fp)[0], exist_ok=True)
+    log.debug(purple(f"[V][E] command: "), " ".join(encoder_command))
+
+    out_video_fp.parent.mkdir(parents=True, exist_ok=True)
     e_subprocess: subprocess.Popen = None
     try:
         e_subprocess = subprocess.Popen(
@@ -622,12 +603,12 @@ def consolidate_initial_doc(
         src_seek_count: int = src_scene['count']
 
         src_seek_start_args = (
-            ["-ss", f"{frame_to_sexagesimal(src_seek_start, frame_rate=in_video_info['frame_rate_r'])}"]
+            ["-ss", f"{frame_to_sexagesimal(src_seek_start, frame_rate=in_video_info.frame_rate_r)}"]
             if src_seek_start and src_seek_count
             else []
         )
         src_seek_count_args = (
-            ["-t", f"{frame_to_s(src_seek_count, frame_rate=in_video_info['frame_rate_r'])}"]
+            ["-t", f"{frame_to_s(src_seek_count, frame_rate=in_video_info.frame_rate_r)}"]
             if src_seek_count
             else []
         )
@@ -706,7 +687,6 @@ def consolidate_initial_doc(
 
 def consolidate_initial_doc_scenes(
     ch_video: ChapterVideo,
-    debug: bool = False,
     force: bool = False,
 ) -> None:
     scenes: list[Scene] = ch_video['scenes']
@@ -724,17 +704,10 @@ def consolidate_initial_doc_scenes(
 
         # Output video filename
         k_ed, k_ep, k_ch, _ = primary_src_scene['k_ed_ep_ch_no']
-        cache_path: str = os.path.join(
-            DIRECTORIES.cache_doc'],
-            k_ep,
-            'initial'
-        )
-        os.makedirs(cache_path, exist_ok=True)
+        cache_path: Path = DIRECTORIES.cache.doc / k_ep / "initial"
+        cache_path.mkdir(parents=True, exist_ok=True)
 
-        out_video_fp: str = os.path.join(
-            cache_path,
-            f"{k_ep}_{k_ch}_{scene_no_str(scene)}__{k_ed}{vcodec_to_extension[vsettings.codec]}"
-        )
+        out_video_fp = cache_path / f"{k_ep}_{k_ch}_{scene_no_str(scene)}__{k_ed}{vcodec_to_extension[vsettings.codec]}"
 
         print(lightcyan(f"files:"), f"{in_video_fp} -> {out_video_fp}")
 
@@ -754,7 +727,7 @@ def consolidate_initial_doc_scenes(
         # Ignore if already exists
         if os.path.exists(out_video_fp):
             try:
-                out_video_info: VideoInfo = extract_media_info_mco(out_video_fp)['video']
+                out_video_info: VideoStream = extract_media_info(out_video_fp).video
                 if out_video_info['frame_count'] == frame_count:
                     print(lightgreen("Already extracted"), out_video_fp)
                     if not force:
@@ -765,11 +738,11 @@ def consolidate_initial_doc_scenes(
                 pass
 
         # Input video scenes
-        in_video_info: VideoInfo = extract_media_info_mco(in_video_fp)['video']
-        in_pipe_shape = in_video_info['shape']
+        in_video_info: VideoStream = extract_media_info(in_video_fp).video
+        in_pipe_shape = in_video_info.shape
         in_h, in_w = in_pipe_shape[:2]
         in_pipe_dtype = np.uint8
-        in_pipe_pixfmt = in_video_info['pix_fmt']
+        in_pipe_pixfmt = in_video_info.pix_fmt
         # in_pipe_nbytes: int = (
         #     in_h * in_w * PIXEL_FORMAT[in_pipe_pixfmt]['pipe_bpp']
         # ) // 8
@@ -779,15 +752,15 @@ def consolidate_initial_doc_scenes(
         out_pipe_dtype: np.dtype = in_pipe_dtype
         out_pipe_pixfmt: str = in_pipe_pixfmt
 
-        if debug or True:
+        if :
             print(lightcyan(f"Input:"))
             print(f"  video file: {in_video_fp}")
-            print(f"  frame_count: {in_video_info['frame_count']}")
+            print(f"  frame_count: {in_video_info.frame_count}")
             print(f"  dimensions: {in_w}x{in_h}")
             print(f"  pipe dtype: {in_pipe_dtype}")
             print(f"  pipe pixfmt: {in_pipe_pixfmt}")
             print(f"  pipe nbytes: {in_pipe_nbytes}")
-            pprint(PIXEL_FORMAT[in_pipe_pixfmt])
+            pprint(PIXEL_FORMATS[in_pipe_pixfmt])
 
             print(lightcyan(f"Output:"))
             print(f"  video file: {out_video_fp}")
@@ -822,16 +795,15 @@ def consolidate_initial_doc_scenes(
             "-i", "pipe:0",
             *filter_complex,
 
-            "-vcodec", str_to_video_codec[vsettings.codec].value,
+            "-vcodec", vsettings.codec.value,
             *vsettings.codec_options,
             "-pix_fmt", vsettings.pix_fmt,
             "-color_range", "limited",
 
-            "-y",
-            out_video_fp
+            "-y", str(out_video_fp)
         ]
-        if debug:
-            print(purple(f"[V][E] command: "), " ".join(encoder_command))
+        log.debug(purple(f"[V][E] command: "), " ".join(encoder_command))
+
         os.makedirs(path_split(out_video_fp)[0], exist_ok=True)
         e_subprocess: subprocess.Popen = None
         try:
@@ -851,12 +823,12 @@ def consolidate_initial_doc_scenes(
         src_seek_count: int = src_scene['count']
 
         src_seek_start_args = (
-            ["-ss", f"{frame_to_sexagesimal(src_seek_start, frame_rate=in_video_info['frame_rate_r'])}"]
+            ["-ss", f"{frame_to_sexagesimal(src_seek_start, frame_rate=in_video_info.frame_rate_r)}"]
             if src_seek_start and src_seek_count
             else []
         )
         src_seek_count_args = (
-            ["-t", f"{frame_to_s(src_seek_count, frame_rate=in_video_info['frame_rate_r'])}"]
+            ["-t", f"{frame_to_s(src_seek_count, frame_rate=in_video_info.frame_rate_r)}"]
             if src_seek_count
             else []
         )
@@ -887,8 +859,7 @@ def consolidate_initial_doc_scenes(
             print(red(f"[D][W] Unexpected error: {type(e)}"))
             return False
         print(lightcyan(f"Src scene no. {src_scene['no']}"))
-        if debug:
-            print(purple(f"  Decoder command:"), ' '.join(d_command))
+        log.debug(purple(f"  Decoder command:"), ' '.join(d_command))
 
         # SE loop
         start_loop: int = 0

@@ -9,8 +9,6 @@ from PySide6.QtCore import (
 )
 
 from processing.warp import warp_image
-from scene.src_scene import SrcScene
-
 
 from ._types import (
     CurrentFrame,
@@ -31,13 +29,13 @@ from .user_preferences import UserPreferences
 
 from logger import log
 from ui.window_replace import ReplaceWindow
-from utils.mco_types import Scene
-from utils.p_print import *
+
 from parsers import (
     DsrPatch,
     SceneDsr,
     TaskName,
     Warp,
+    SrcScene
 )
 
 

@@ -1,14 +1,14 @@
 from collections.abc import Callable
 from typing import Any
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from .cuda_filters import (
     gaussian_noise_,
     darker_thinner_,
     gpu_rotate_90_,
     unsharp_mask_,
     color_correction_,
-    mco_gpu_resize_to_,
-    mco_gpu_resize_,
+    vframe_gpu_resize_to_,
+    vframe_gpu_resize_,
 )
 from .cv2_filters import (
     cv2_bilateral_,
@@ -31,8 +31,8 @@ _cuda_functions: dict[str, Callable[..., object]] = {
     'cv2_nlmeans': cv2_nlmeans_,
     'darker_thinner': darker_thinner_,
     'gaussian_noise': gaussian_noise_,
-    'resize': mco_gpu_resize_,
-    'resize_to': mco_gpu_resize_to_,
+    'resize': vframe_gpu_resize_,
+    'resize_to': vframe_gpu_resize_to_,
     'rotate90': gpu_rotate_90_,
     'unsharp_mask': unsharp_mask_,
     'ccorr': color_correction_,
@@ -41,7 +41,7 @@ _cuda_functions: dict[str, Callable[..., object]] = {
 
 
 def apply_cuda_filters_(
-    frame: McoFrame,
+    frame: VFrame,
     verbose: bool = False
 ) -> None:
     """Inline modification of the frame"""
@@ -77,7 +77,7 @@ def apply_cuda_filters_(
 
 
 def apply_cpu_filters_(
-    frame: McoFrame,
+    frame: VFrame,
     verbose: bool = False
 ) -> None:
     """Inline modification of the frame: np.ndarray only"""

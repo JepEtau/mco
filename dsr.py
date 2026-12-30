@@ -9,7 +9,7 @@ from parsers import (
     OP_ED_CHAPTERS,
 )
 from utils.arg_parser import common_argument_parser
-from utils.logger import main_logger as main_logger
+from utils.logger import main_logger as log
 from video.hr_scenes import upscale_scenes
 
 
@@ -83,8 +83,8 @@ def main():
     arguments = parser.parse_args()
 
     if arguments.debug:
-        main_logger.addHandler(logging.StreamHandler(sys.stdout))
-        main_logger.setLevel("DEBUG")
+        log.addHandler(logging.StreamHandler(sys.stdout))
+        log.setLevel("DEBUG")
 
     episode: int = arguments.episode
     chapter: str = arguments.chapter

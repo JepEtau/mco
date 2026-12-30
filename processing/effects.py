@@ -7,10 +7,9 @@ from PIL import Image
 from pprint import pprint
 
 from hytils import lightcyan, red, yellow
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from .overlay import apply_overlay_effect
 from .blend_images import blend_images
-from scene.consolidate import consolidate_scene
 from .title_effect import apply_title_effect
 
 
@@ -23,14 +22,14 @@ from parsers import (
     ProcessingTask,
     Scene,
     SrcScene,
-    extract_media_info_mco,
+    extract_media_info,
+    consolidate_scene
 )
 from denc import (
     FrameRate,
     frame_to_s,
     frame_to_sexagesimal,
     ffmpeg_exe,
-    load_image_fp32,
     VideoStream,
     FShape,
     np_to_float32,
@@ -40,15 +39,15 @@ from denc import (
 )
 
 
-cached_frame: McoFrame | None = None
-cached_overlay: McoFrame | None = None
+cached_frame: VFrame | None = None
+cached_overlay: VFrame | None = None
 
 
 def apply_final_effects(
     out_f_no: int,
-    frame: McoFrame,
+    frame: VFrame,
     out_i: int
-) -> McoFrame:
+) -> VFrame:
     debug: bool = False
     # out_i is the index in the final scene from 0 to end
     # out_f_no is the f_no from start of the src scene
@@ -95,7 +94,7 @@ def apply_final_effects(
                     raise DeprecationWarning(f"remove all uint8")
                     out_img = np_to_uint8(out_img)
 
-                frame = McoFrame(
+                frame = VFrame(
                     no=out_f_no,
                     tensor=out_img,
                     scene=scene
@@ -122,7 +121,7 @@ def apply_final_effects(
                 out_i=out_i,
                 debug=debug
             )
-            frame = McoFrame(
+            frame = VFrame(
                 no=frame.no,
                 tensor=blended,
                 scene=frame.scene
@@ -160,7 +159,7 @@ def apply_final_effects(
                     img_out = np_to_uint16(img_out)
                 elif frame.tensor.dtype == np.uint8:
                     img_out = np_to_uint8(img_out)
-                return McoFrame(no=frame.no, tensor=img_out, scene=scene)
+                return VFrame(no=frame.no, tensor=img_out, scene=scene)
 
         if effects.has_effect('fadein') or effects.has_effect('loop_and_fadein'):
             effect: Effect = effects.get_effect('fadein')
@@ -178,7 +177,7 @@ def apply_final_effects(
                     img_out = np_to_uint16(img_out)
                 elif frame.tensor.dtype == np.uint8:
                     img_out = np_to_uint8(img_out)
-                return McoFrame(no=frame.no, tensor=img_out, scene=scene)
+                return VFrame(no=frame.no, tensor=img_out, scene=scene)
             # else:
             #     return None
 
@@ -188,10 +187,10 @@ def apply_final_effects(
 
 def   apply_upscale_effects(
     out_f_no: int,
-    frame: McoFrame,
+    frame: VFrame,
     out_i: int,
     verbose: bool = False
-) -> list[McoFrame]:
+) -> list[VFrame]:
     """This function apply all loop effects. This is important to do it
     when upscaling to allow adding temporal grain (non static).
     This is also used by doc to loop over the first/last frame (se_loop).
@@ -259,7 +258,7 @@ def   apply_upscale_effects(
                     if in_dtype != np.float32:
                         initial_img: np.ndarray = np_to_float32(frame.tensor)
 
-                    out_frames: list[McoFrame] = [frame]
+                    out_frames: list[VFrame] = [frame]
                     in_h, in_w = frame.tensor.shape[:2]
                     for i in range(effect.loop):
                         # Recalulate factor at every iteration: linear
@@ -288,7 +287,7 @@ def   apply_upscale_effects(
                         elif in_dtype == np.uint16:
                             zoomed = np_to_uint8(zoomed)
 
-                        out_frames.append(McoFrame(
+                        out_frames.append(VFrame(
                             no=frame.no + i,
                             tensor=np.ascontiguousarray(zoomed),
                             scene=frame.scene,
@@ -317,12 +316,12 @@ def coef_table(
 
 
 
-def extract_last_frame_fp32(scene: Scene) -> McoFrame:
+def extract_last_frame_fp32(scene: Scene) -> VFrame:
     in_video_fp = scene['task'].video_file
     if not in_video_fp.exists():
         raise ValueError(red(f"Missing file:") + f"{in_video_fp}")
 
-    in_video_info: VideoStream = extract_media_info_mco(in_video_fp).video
+    in_video_info: VideoStream = extract_media_info(in_video_fp).video
     final_shape: FShape = in_video_info.shape
     frame_no: int = in_video_info.frame_count - 1
 
@@ -397,7 +396,7 @@ def extract_last_frame_fp32(scene: Scene) -> McoFrame:
             pprint(stderr)
             raise
 
-    return McoFrame(frame_no, img, scene)
+    return VFrame(frame_no, img, scene)
 
 
 

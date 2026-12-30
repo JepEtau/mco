@@ -23,7 +23,7 @@ class UserPreferences(QObject):
         settings = QSettings(
             QSettings.Format.IniFormat,
             QSettings.Scope.UserScope,
-            "mco", tool)
+            "avrestore", tool)
         self.tool = tool
 
         # Default
@@ -152,7 +152,7 @@ class UserPreferences(QObject):
         settings = QSettings(
             QSettings.Format.IniFormat,
             QSettings.Scope.UserScope,
-            "mco", self.tool)
+            "avrestore", self.tool)
 
         # (Mandatory) Viewer
         settings.setValue(
@@ -209,7 +209,7 @@ class UserPreferences(QObject):
         settings = QSettings(
             QSettings.Format.IniFormat,
             QSettings.Scope.UserScope,
-            "mco", self.tool)
+            "avrestore", self.tool)
         settings.setValue('selection/episode', episode)
         settings.setValue('selection/part', k_ch)
         settings.sync()

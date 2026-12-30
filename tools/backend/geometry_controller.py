@@ -1,10 +1,8 @@
 from __future__ import annotations
-import sys
 from typing import override
 
 import numpy as np
 
-from pprint import pprint
 import time
 from PySide6.QtCore import (
     Signal,
@@ -26,8 +24,7 @@ from .common_controller import CommonController
 from .user_preferences import UserPreferences
 from logger import log
 from ui.window_geometry import GeometryWindow
-from utils.mco_types import ChapterVideo, Scene
-from utils.p_print import *
+
 from parsers import (
     SceneGeometryStat,
     DB,
@@ -35,6 +32,8 @@ from parsers import (
     TaskName,
     ChGeometryStats,
     DetectInnerRectParams,
+    ChapterVideo,
+    Scene,
 )
 
 

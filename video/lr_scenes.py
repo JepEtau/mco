@@ -14,7 +14,6 @@ from denc import (
 )
 
 from hytils import lightcyan, lightgreen, purple, red
-from scene.consolidate import consolidate_scene
 from scene.generate_lr import generate_lr_scene
 from parsers import (
     DB,
@@ -31,6 +30,7 @@ from parsers import (
     ChapterVideo,
     is_final_up_to_date,
     OP_ED_CHAPTERS,
+    consolidate_scene,
     CHAPTERS,
 )
 from video.consolidate_scenes import get_chapter_video

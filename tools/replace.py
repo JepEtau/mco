@@ -17,7 +17,7 @@ from parsers import (
 
 if os.name == 'nt':
     import ctypes
-    myappid = "mco.replace"
+    myappid = "avrestore.replace"
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 
 

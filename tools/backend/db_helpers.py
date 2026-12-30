@@ -6,15 +6,13 @@ from parsers import (
     DB,
     TaskName,
     calc_hash,
-    ep_key,
-    Chapter,
-    all_chapter_keys,
+    CHAPTERS,
     ProcessingTask,
-    pprint_scene_mapping,
     OP_ED_CHAPTERS,
+    Scene,
+    ChapterVideo,
+    consolidate_scene,
 )
-from utils.mco_types import Scene, ChapterVideo
-from scene.consolidate import consolidate_scene
 from denc import (
     s_to_sexagesimal,
 )
@@ -26,10 +24,9 @@ def consolidate_target(
     task: TaskName = 'initial',
     debug: bool = False
 ):
-    chapters: Chapter = all_chapter_keys()
     start_time = time.time()
 
-    for k_ch in chapters:
+    for k_ch in CHAPTERS:
         hashes_str = ''
 
         ch_video: ChapterVideo

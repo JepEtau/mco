@@ -32,7 +32,7 @@ from nnarchs import (
     is_cuda_available,
 )
 from parsers import Filter, Scene
-from utils.mco_utils import calculate_scene_frame_count
+from utils.tools import calculate_scene_frame_count
 
 
 @dataclass

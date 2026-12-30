@@ -5,7 +5,7 @@ import torch
 from typing import TYPE_CHECKING
 
 from hytils import cyan
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from nn_inference.threads.t_decoder import DecoderThread
 from nn_inference.threads.t_encoder import EncoderThread
 from nn_inference.threads.t_helpers import patch_next_step_no_
@@ -37,7 +37,7 @@ def perform_tensorrt_inference(self: InferenceThread):
             input = in_queue.get(block=True)
             if input is None or self._stop_event.is_set():
                 break
-            frame: McoFrame = input
+            frame: VFrame = input
 
 
             # Save tensor if this frame tensor will be used as ref

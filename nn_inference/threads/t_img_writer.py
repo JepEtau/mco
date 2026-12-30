@@ -6,7 +6,7 @@ from threading import Event
 import torch
 from torch import Tensor
 from hytils import purple
-from nn_inference.resource_mgr import McoFrame, BaseThread
+from nn_inference.resource_mgr import VFrame, BaseThread
 from nn_inference.toolbox.dh_transfers import dtoh_transfer
 from denc import write_image
 from typing import Callable
@@ -64,7 +64,7 @@ class ImgWriterThread(BaseThread):
                         print(purple("[V][E] Received Null tensor"))
                     break
 
-                frame: McoFrame = input
+                frame: VFrame = input
                 d_img: torch.tensor = tensor_to_img(
                     tensor=frame.tensor,
                     img_dtype=img_dtype,
@@ -93,7 +93,7 @@ class ImgWriterThread(BaseThread):
         self._processing = False
 
 
-    def put_frame(self, frame: McoFrame) -> bool:
+    def put_frame(self, frame: VFrame) -> bool:
         if self._processing:
             self.in_queue.put(frame)
         return True

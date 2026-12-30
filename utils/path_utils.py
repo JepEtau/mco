@@ -5,6 +5,7 @@ from parsers import (
     ep_key,
     DB,
     OP_ED_CHAPTERS,
+    DIRECTORIES,
 )
 
 
@@ -23,10 +24,10 @@ def makedirs(
 
     directory: Path
     if type == 'video':
-        directory = DB[k]['cache_path'] / 'video'
+        directory = DIRECTORIES.cache.root / k / 'video'
 
     elif type == 'concat':
-        directory = DB[k]['cache_path'] / "concat"
+        directory = DIRECTORIES.cache.root / k / "concat"
 
     else:
         raise ValueError(f"Wrong type: {type}")

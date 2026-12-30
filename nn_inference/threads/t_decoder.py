@@ -39,7 +39,7 @@ from nnarchs import (
     img_to_tensor,
 )
 from nn_inference.model_mgr import ModelManager
-from nn_inference.resource_mgr import McoFrame, BaseThread
+from nn_inference.resource_mgr import VFrame, BaseThread
 from denc import (
     FShape,
     FrameRate,
@@ -404,7 +404,7 @@ class DecoderThread(BaseThread):
                     )
 
                     # Create a frame object
-                    frame: McoFrame = McoFrame(
+                    frame: VFrame = VFrame(
                         no=f_no,
                         tensor=d_tensor.clone(),
                         last=False,

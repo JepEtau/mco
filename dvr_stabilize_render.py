@@ -13,7 +13,7 @@ import sys
 import time
 
 from hytils import lightcyan, red, yellow
-from utils.mco_utils import calculate_scene_frame_count, scene_id_str
+from utils.tools import calculate_scene_frame_count
 DVR_PLUGIN_LOADED = False
 from pydvr import (
     DVR,
@@ -48,11 +48,14 @@ from parsers import (
     parse_database,
     get_chapter_video,
     ProcessingTask,
+    scene_id_str,
     pprint_scene_mapping,
+    extract_media_info,
+    consolidate_scene,
+    Scene,
+    ChapterVideo,
 )
-from utils.media import extract_media_info_mco
-from scene.consolidate import consolidate_scene
-from utils.mco_types import Scene, ChapterVideo
+
 from utils.arg_parser import common_argument_parser
 from utils.logger import main_logger
 
@@ -213,7 +216,7 @@ def main():
             dst_frame_count: int = calculate_scene_frame_count(scene)
             in_video_info: VideoStream | None =  None
             try:
-                in_video_info = extract_media_info_mco(in_video_fp).video
+                in_video_info = extract_media_info(in_video_fp).video
                 print(f"  input video file: {in_video_info['frame_count']} frames")
                 if in_video_info['frame_count'] != dst_frame_count:
                     raise ValueError(f"Error: {scene_id}, input file has wrong number of frames")
@@ -223,7 +226,7 @@ def main():
             print(yellow(f"Scene to generate: {dst_frame_count} frames"))
             out_video_info: VideoStream | None =  None
             try:
-                out_video_info = extract_media_info_mco(out_video_fp).video
+                out_video_info = extract_media_info(out_video_fp).video
                 print(f"  output video file: {out_video_info['frame_count']} frames")
                 if out_video_info['frame_count'] != dst_frame_count:
                     do_append = True

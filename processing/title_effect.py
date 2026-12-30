@@ -4,7 +4,7 @@ import numpy as np
 from pathlib import Path
 
 from hytils import yellow
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 
 from denc import (
     np_to_float32,
@@ -38,7 +38,7 @@ def _load_title(filepath: Path) -> tuple[np.ndarray, np.ndarray]:
 
 
 def apply_title_effect(
-    frame: McoFrame,
+    frame: VFrame,
     effect: Effect,
     out_f_no: int,
     out_i: int,

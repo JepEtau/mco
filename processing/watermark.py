@@ -8,7 +8,7 @@ from PIL import (
     ImageFont,
 )
 from denc import np_to_uint8, np_to_uint16, np_to_float32
-from nn_inference.resource_mgr import McoFrame
+from nn_inference.resource_mgr import VFrame
 from utils.tools import font_dir
 from parsers import (
     scene_no_str,
@@ -30,7 +30,7 @@ class WatermarkAlignment(Enum):
 
 
 
-def add_watermark(frame: McoFrame | np.ndarray, no: int) -> np.ndarray | None:
+def add_watermark(frame: VFrame | np.ndarray, no: int) -> np.ndarray | None:
     """Add edition, episode, scene no, frame no
     no is the frame no.
     """
@@ -160,7 +160,7 @@ def _add_initial_scene_watermak(pil_image: PilImage.Image, scene: Scene, no: int
 
 
 
-def add_final_watermark(frame: McoFrame | np.ndarray, no: int) -> np.ndarray | None:
+def add_final_watermark(frame: VFrame | np.ndarray, no: int) -> np.ndarray | None:
     """Add edition, episode, scene no, frame no
     no is the frame no.
     """

@@ -7,32 +7,15 @@ from parsers import (
     get_frame_rate,
     DIRECTORIES,
     AUDIO_SETTINGS,
+    CHAPTER_NAMES,
 )
-from utils.mco_utils import run_simple_command
+from utils.tools import run_simple_command
 from denc import frame_to_sexagesimal, ms_to_frame
 from utils.tools import mkvmerge_exe
 from utils.logger import main_logger as log
 
 
 
-CHAPTER_NAMES: dict[str, tuple[str]] = {
-    'en': [
-        "Opening credits",
-        "Previously...",
-        "Episode",
-        "To follow...",
-        "Documentary",
-        "End credits",
-    ],
-    'fr': [
-        "Générique de début",
-        "Précédemment...",
-        "Episode",
-        "A suivre...",
-        "Documentaire",
-        "Générique de fin",
-    ],
-}
 
 
 

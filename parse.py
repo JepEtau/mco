@@ -19,9 +19,10 @@ from parsers import (
     parsers_logger,
     OP_ED_CHAPTERS,
     AUDIO_SETTINGS,
+    consolidate_scene,
 )
 
-from scene.consolidate import consolidate_scene
+
 from utils.arg_parser import common_argument_parser, extract_and_validate_args
 from video.consolidate_scenes import get_chapter_video
 

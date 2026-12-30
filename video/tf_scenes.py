@@ -13,7 +13,6 @@ from denc import (
 
 from hytils import lightcyan, lightgreen, red, yellow
 from parsers.p_print import pprint_scene_mapping
-from scene.consolidate import consolidate_scene
 from video.consolidate_scenes import get_chapter_video
 from .st_scenes import convert_video_for_evaluation
 from parsers import (
@@ -27,9 +26,10 @@ from parsers import (
     ProcessingTask,
     Scene,
     VideoSettings,
-    extract_media_info_mco,
+    extract_media_info,
     ffmpeg_metadata,
     scene_id_str,
+    consolidate_scene
 )
 
 
@@ -112,8 +112,8 @@ def tf_scenes(
                 do_process = True
 
             else:
-                out_vi = extract_media_info_mco(out_fp)['video']['frame_count']
-                in_vi = extract_media_info_mco(in_fp)['video']['frame_count']
+                out_vi = extract_media_info(out_fp)['video']['frame_count']
+                in_vi = extract_media_info(in_fp)['video']['frame_count']
                 if out_vi != in_vi:
                     print(yellow(f"{scene_id} has to be updated (reason: frame count differs)"))
                     do_process = True
@@ -161,7 +161,7 @@ def tf_scenes(
                 print(lightcyan("VS command:"))
                 print(lightgreen(' '.join(vs_command)))
 
-            in_vi: VideoStream = extract_media_info_mco(in_fp).video
+            in_vi: VideoStream = extract_media_info(in_fp).video
             f_rate = in_vi['frame_rate_r']
             frame_rate = str(f_rate)
             if isinstance(f_rate, tuple | list):

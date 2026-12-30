@@ -17,7 +17,7 @@ from parsers import (
     Scene,
 )
 
-from utils.mco_utils import run_simple_command
+from utils.tools import run_simple_command
 from utils.path_utils import makedirs
 from utils.logger import main_logger
 

@@ -3,7 +3,7 @@ import sys
 
 from hytils import purple, red, yellow
 
-main_logger: logging.Logger = logging.getLogger("mco_logger")
+main_logger: logging.Logger = logging.getLogger("avrestore_logger")
 
 _LEVEL_COLORS = {
     logging.ERROR: red,

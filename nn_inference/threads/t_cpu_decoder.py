@@ -16,15 +16,14 @@ from nn_inference.toolbox.filtering import get_decoder_ffmpeg_filters
 from .t_cpu_encoder import CpuEncoderThread
 from processing.frame_cache import FrameCache
 from scene.filters import clean_fcomplex
-from utils.mco_utils import calculate_scene_frame_count
+from utils.tools import calculate_scene_frame_count
 if TYPE_CHECKING:
     from .t_inference import InferenceThread
     from parsers import Filter
 
-from nn_inference.resource_mgr import McoFrame, BaseThread
+from nn_inference.resource_mgr import VFrame, BaseThread
 from nn_inference.model_mgr import ModelManager
 
-from utils.mco_types import Scene, Inputs
 from parsers import get_loop_nframes
 from denc import (
     VideoStream,
@@ -32,6 +31,9 @@ from denc import (
     frame_to_s,
     frame_to_sexagesimal,
     ffmpeg_exe,
+)
+from parsers import (
+    Scene, Inputs
 )
 
 @dataclass
@@ -346,7 +348,7 @@ class CpuDecoderThread(BaseThread):
                     d_tensor = np.ascontiguousarray(d_tensor.astype(tensor_dtype))
 
                     # Create a frame object
-                    frame: McoFrame = McoFrame(
+                    frame: VFrame = VFrame(
                         no=f_no,
                         tensor=d_tensor,
                         last=False,

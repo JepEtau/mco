@@ -16,7 +16,7 @@ from parsers import (
 from utils.logger import main_logger as log
 
 from audio import get_frame_count_from_audio_file
-from utils.mco_utils import run_simple_command
+from utils.tools import run_simple_command
 from utils.path_utils import makedirs
 from video.consolidate_scenes import get_chapter_video
 from video.utils import get_frame_count_from_video_file
@@ -30,7 +30,6 @@ def combine_av_tracks(
     k_ep: str,
     k_ch: Chapter = '',
     task: TaskName = 'lr',
-    force: bool = False,
     simulate: bool = False
 ):
     k_ep_or_g: str = ''
@@ -173,7 +172,6 @@ def generate_episode(
             k_ep=k_ep,
             k_ch=chapter,
             task=task_name,
-            force=force,
             simulate=simulate
         )
 
@@ -184,7 +182,6 @@ def generate_episode(
                 k_ep='',
                 k_ch=k_ch,
                 task=task_name,
-                force=force,
                 simulate=simulate,
             )
 
@@ -192,7 +189,6 @@ def generate_episode(
             k_ep=k_ep,
             k_ch='',
             task=task_name,
-            force=force,
             simulate=simulate,
         )
 

@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication
 
 if os.name == 'nt':
     import ctypes
-    myappid = "mco.deshake"
+    myappid = "avrestore.deshake"
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 
 

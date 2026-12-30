@@ -15,15 +15,17 @@ from denc import (
     ffmpeg_exe,
 )
 from parsers import VideoSettings
-from nn_inference.resource_mgr import McoFrame, BaseThread
+from nn_inference.resource_mgr import VFrame, BaseThread
 from nn_inference.toolbox.filtering import get_encoder_ffmpeg_filters
 from processing.effects import apply_upscale_effects
 from scene.filters import get_ffmpeg_pad_filter, clean_fcomplex
-from scene.src_scene import SrcScene
-from utils.mco_types import McoFrame, Scene
-from utils.mco_utils import (
-    ffmpeg_metadata,
+from utils.tools import (
     calculate_scene_frame_count,
+)
+from parsers import (
+    Scene,
+    SrcScene,
+    ffmpeg_metadata,
 )
 
 
@@ -56,7 +58,7 @@ class CpuEncoderThread(BaseThread):
         self._encoded: int = 0
         scene: Scene | None = None
         src_scene: SrcScene = None
-        frame: McoFrame = None
+        frame: VFrame = None
         if True:
         # with torch.cuda.stream(cuda_stream):
             while not self._stop_event.is_set():
@@ -70,7 +72,7 @@ class CpuEncoderThread(BaseThread):
                     writer_subprocess = None
                     break
 
-                frame: McoFrame = input
+                frame: VFrame = input
 
                 if scene is None:
                     # This is a different scene:
@@ -222,7 +224,7 @@ class CpuEncoderThread(BaseThread):
 
 
                 in_f_no: int = frame.no
-                in_frame: McoFrame = McoFrame(
+                in_frame: VFrame = VFrame(
                     no=in_f_no,
                     img=out_img,
                     scene=frame.scene,
@@ -236,7 +238,7 @@ class CpuEncoderThread(BaseThread):
 
                 src_scene: SrcScene = frame.scene['src'].scenes()[frame.src_scene_index]
                 out_f_no: int = src_scene.start + e_index
-                out_frames: list[McoFrame] = apply_upscale_effects(
+                out_frames: list[VFrame] = apply_upscale_effects(
                     out_f_no=out_f_no, frame=in_frame, out_i=e_index
                 )
                 [writer_subprocess.stdin.write(f.img) for f in out_frames]
@@ -303,7 +305,7 @@ class CpuEncoderThread(BaseThread):
         self._processing = False
 
 
-    def put_frame(self, frame: McoFrame) -> bool:
+    def put_frame(self, frame: VFrame) -> bool:
         if self._processing:
             self.in_queue.put(frame)
         return True
