@@ -92,7 +92,7 @@ def main():
 
 
     project_name = "ep01_episode"
-    db_name = "mco"
+    db_name = "avr"
 
     if DVR_PLUGIN_LOADED:
         global dvr
@@ -255,9 +255,9 @@ def main():
     dvr.select_page("deliver")
     render: Render = project.render
     if arguments.compare:
-        preset: str = "mco_cg_mp4"
+        preset: str = "avr_cg_mp4"
     else:
-        preset: str = "mco_cg"
+        preset: str = "avr_cg"
     render.load_preset(preset)
     render.export_audio = False
     render.delete_all_render_jobs()

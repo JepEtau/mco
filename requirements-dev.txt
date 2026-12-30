@@ -2,5 +2,5 @@
 -e ../nnarchs
 -e ../denc
 -e ../hytils
--e ../mco_parsers
+-e ../db_parsers
 
