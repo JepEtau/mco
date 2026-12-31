@@ -68,8 +68,6 @@ def main():
         pprint(ch_audio)
 
         k_ed: str = ch_video['default_src']['k_ed']
-        if k_ed != 'k':
-            raise ValueError(red(f"edition for {k_ep}:{k_ch} is erroneous: {k_ed}"))
         ch_src_video: ChapterVideo = DB[k_ep]['video'][k_ed][k_ch]
         origin_video_count: int = (
             ch_src_video['scenes'][-1]['start']

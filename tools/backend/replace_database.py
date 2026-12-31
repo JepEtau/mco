@@ -8,6 +8,7 @@ from pathlib import Path
 from parsers import (
     DIRECTORIES,
     Scene,
+    DB
 )
 
 
@@ -173,7 +174,7 @@ class ReplaceDatabase:
 
             # Update the config file, select section
             k_section = '.'.join((k_ed, k_ep, k_ch))
-            in_scene: Scene = db[k_ep]['video'][k_ed][k_ch]['scenes'][int(src_scene_no)]
+            in_scene: Scene = DB[k_ep]['video'][k_ed][k_ch]['scenes'][int(src_scene_no)]
             initial_replace = in_scene['replace']
 
             # Remove replacements that are not used anymore
@@ -192,10 +193,7 @@ class ReplaceDatabase:
                         config_replace.add_section(k_section)
 
                     # Do not save the frames automatically replaced
-                    if (
-                        in_scene['k_ed'] == 'j'
-                        and f_no in (in_scene['start'], in_scene['start'] + in_scene['count'] - 1)
-                    ):
+                    if f_no in (in_scene['start'], in_scene['start'] + in_scene['count'] - 1):
                         continue
 
                     config_replace.set(k_section, f"{f_no}", f"{by}")

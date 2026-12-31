@@ -45,13 +45,12 @@ def main():
         type=int,
         default=0,
         required=True,
-        help="from 1 to 39"
     )
 
     parser.add_argument(
         "--edition",
         "-ed",
-        choices=['f', 'k', 's', 'j', 's0'],
+        type=str,
         default='',
         required=False,
         help="Use this edition"

@@ -3,6 +3,7 @@ import gc
 import logging
 import signal
 import sys
+from hytils import red
 from parsers import (
     parse_database,
     TaskName,
@@ -20,7 +21,7 @@ def main():
     parser.add_argument(
         "--edition",
         "-ed",
-        choices=['f', 'k', 's'],
+        type=str,
         default='',
         required=False,
         help="Use this edition as source rather than the one selected in database"

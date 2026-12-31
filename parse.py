@@ -94,6 +94,7 @@ def main():
         print(f"  frame count: {ch_frame_count}")
 
         if 'ref' not in scene:
+            raise
             ref_count = 0
             k_ep_or_g = 'ep01' if k_ch in OP_ED_CHAPTERS else k_ep
             _k_ed = (
@@ -138,25 +139,6 @@ def main():
             # pprint(ch_video)
             pprint(scenes[scene_no])
 
-
-        if False:
-            if k_ch == 'episode':
-                for scene in scenes:
-                    src_scenes: SrcScenes = scene['src'].scenes()
-                    if len(src_scenes) > 1:
-                        print(f"{scene['no']:03} -> ", end= "")
-                        for s in src_scenes:
-                            _k_ed, _k_ep, _k_ch, _no = s['k_ed_ep_ch_no']
-                            print(f"{_no}, ", end ="")
-
-                        print()
-                    else:
-                        s = src_scenes[0]
-                        _k_ed, _k_ep, _k_ch, _no = s['k_ed_ep_ch_no']
-                        if _k_ed == 'j':
-                            print(f"{scene['no']:03} -> {_k_ed}:{_no: 3}")
-                        else:
-                            print(f"{scene['no']:03} -> {_k_ed}")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ from parsers import (
     get_frame_rate,
     DIRECTORIES,
     AUDIO_SETTINGS,
-    CHAPTER_NAMES,
+    Chapter,
 )
 from utils.tools import run_simple_command
 from denc import frame_to_sexagesimal, ms_to_frame
@@ -26,6 +26,8 @@ def add_chapters(
 ) -> None:
     k_ep: str = ep_key(k_ep)
     fps = get_frame_rate()
+
+    target_video = DB[k_ep]['video']['target']
 
     # Add chapters to the video file
     language = AUDIO_SETTINGS.language
@@ -49,27 +51,30 @@ def add_chapters(
     index: str = 0
     count: str = 0
 
+    k_ch: Chapter = 'g_debut'
+    label = DB[k_ch]['video'].label
     chapters_file.write(f"CHAPTER0{index}=00:00:00.000\n")
-    chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][0]}\n")
+    chapters_file.write(f"CHAPTER0{index}NAME={label}\n")
     count += DB['g_debut']['audio'].count
 
     k_ch = 'prec'
     if DB[k_ep]['audio'][k_ch].duration > 0:
+        label = target_video[k_ch].name
         index += 1
         chapters_file.write(f"CHAPTER0{index}={frame_to_sexagesimal(count, fps)}0\n")
-        chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][1]}\n")
+        chapters_file.write(f"CHAPTER0{index}NAME={label}\n")
 
-        video_count = DB[k_ep]['video']['target'][k_ch].avsync
-        video_count += DB[k_ep]['video']['target'][k_ch].count
+        video_count = target_video[k_ch].avsync
+        video_count += target_video[k_ch].count
         count += video_count
 
     k_ch = 'episode'
-    # print(f"{chapter}: {count}")
     index += 1
+    label = target_video[k_ch].label
     chapters_file.write(f"CHAPTER0{index}={frame_to_sexagesimal(count, fps)}0\n")
-    chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][2]}\n")
-    video_count = DB[k_ep]['video']['target'][k_ch].avsync
-    video_count += DB[k_ep]['video']['target'][k_ch].count
+    chapters_file.write(f"CHAPTER0{index}NAME={label}\n")
+    video_count = target_video[k_ch].avsync
+    video_count += target_video[k_ch].count
     video_count += ms_to_frame(DB[k_ep]['audio'][k_ch].silence, fps)
     count += video_count
 
@@ -77,8 +82,9 @@ def add_chapters(
     # print(f"{chapter}: {count}")
     if DB[k_ep]['audio'][k_ch].duration > 0:
         index += 1
+        label = target_video[k_ch].label
         chapters_file.write(f"CHAPTER0{index}={frame_to_sexagesimal(count, fps)}0\n")
-        chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][3]}\n")
+        chapters_file.write(f"CHAPTER0{index}NAME={label}\n")
 
         audio_duration = DB[k_ep]['audio']['g_'+k_ch].avsync
         audio_duration += DB[k_ep]['audio']['g_'+k_ch].duration
@@ -89,8 +95,9 @@ def add_chapters(
     k_ch = 'doc'
     # print(f"{chapter}: {count}")
     index += 1
+    label = target_video[k_ch].label
     chapters_file.write(f"CHAPTER0{index}={frame_to_sexagesimal(count, fps)}0\n")
-    chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][4]}\n")
+    chapters_file.write(f"CHAPTER0{index}NAME={label}\n")
 
     audio_duration = DB[k_ep]['audio']['g_'+k_ch].avsync
     audio_duration += DB[k_ep]['audio']['g_'+k_ch].duration
@@ -100,9 +107,9 @@ def add_chapters(
 
     index += 1
     k_ch = 'g_fin'
-    # print(f"{chapter}: {count}")
+    label = DB[k_ch]['video'].label
     chapters_file.write(f"CHAPTER0{index}={frame_to_sexagesimal(count, fps)}0\n")
-    chapters_file.write(f"CHAPTER0{index}NAME={CHAPTER_NAMES[language][5]}\n")
+    chapters_file.write(f"CHAPTER0{index}NAME={label}\n")
 
     chapters_file.close()
 

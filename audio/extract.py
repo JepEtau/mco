@@ -76,7 +76,7 @@ def extract_audio_track(
             "-vn"
         ]
 
-        # AWFULL but necessary to keep 24bit audio for the 'b' edition
+        # AWFULL but necessary to keep 24bit audio
         # TODO: do a ffprobe before ?
         if "b_ep" in str(in_filepath):
             ffmpeg_command.extend(["-c:a", "copy"])

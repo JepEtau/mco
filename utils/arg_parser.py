@@ -7,6 +7,7 @@ from parsers import (
     TASK_NAMES,
     TaskName,
     OP_ED_CHAPTERS,
+    EDITIONS,
 )
 
 
@@ -19,7 +20,6 @@ def common_argument_parser(
     parser.add_argument(
         "--edition",
         "-ed",
-        choices=('j', 'f', 'k', 's', 's0'),
         default="",
         required=False,
         help="Filter by edition"
@@ -31,7 +31,6 @@ def common_argument_parser(
         type=int,
         default=0,
         required=False,
-        help="from 1 to 39"
     )
 
     parser.add_argument(
